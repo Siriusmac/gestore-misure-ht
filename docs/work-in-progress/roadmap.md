@@ -1,10 +1,9 @@
-# Roadmap
+# Roadmap dopo integrazione v0.2.0
 
-1. Consolidare prototipo originale, test sintetici, documentazione e primo deploy Pages. Registrare l'esito reale in current-state.md.
-2. Completare il collaudo prioritario Safari e ottenere un'esportazione TopView della stessa registrazione per la validazione numerica.
-3. Analizzare staticamente l'installer in locale, estrarre senza esecuzione e ricercare metadati e definizioni. Non pubblicare componenti proprietari. Validare timestamp, cadenza, sei byte residui e ordinamento degli estremi.
-4. Separare decoder e UI senza cambiare interpretazioni. Esporre livelli di evidenza e preservare i dati grezzi per il riuso futuro in Brainergy CRM.
-5. Validare progressivamente correnti, potenze, energie, fattore di potenza, cos φ, armoniche, THD e squilibri. Interpretare ANO solo con evidenze.
-6. Aggiungere multicanale, zoom, intervalli, statistiche selettive, Excel, report energetici e altri modelli soltanto dopo la validazione dei relativi parametri. Introdurre Montserrat locale nella successiva revisione UI.
+1. **Completato:** prototipo iniziale e primo deploy v0.1.0; ricerca statica di HED, PER, ANO, metadati e griglia temporale.
+2. **Implementato in v0.2.0:** decoder puro separato, mantissa signed, header e timestamp, 385 canali logici / 539 valori, stati dei marcatori, eccezioni degli estremi, CSV contestuali e residui ANO separati. Verificare il deploy effettivo in current-state.md.
+3. **Validazione necessaria:** confronto con esportazione TopView della medesima registrazione, altri campioni, sentinelle, unità e scale ancora sconosciute, polarità, anomalie dpf/frequenza e accuratezza dell'orologio. Ampliare i profili soltanto con evidenze.
+4. **Integrazione futura:** API del decoder riutilizzabile in Brainergy CRM; migliorare prestazioni su file molto grandi e verificare altri browser/configurazioni.
+5. **Funzionalità successive:** multicanale, zoom, intervalli, statistiche selettive, Excel, report energetici, ulteriori strumenti HT e Montserrat ospitato localmente.
 
-La priorità resta l'affidabilità dei dati. Non considerare questa lista un insieme di funzionalità già supportate.
+Il superamento dei test strutturali non certifica l'accuratezza metrologica o la conformità professionale del lettore.

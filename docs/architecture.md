@@ -1,17 +1,35 @@
-# Architettura — v0.1.0
+# Architettura — v0.2.0
 
-## Dati verificati
+## Componenti indipendenti
 
-`index.html` contiene HTML, CSS e JavaScript vanilla inline, senza import, fetch o dipendenze esterne. File API legge gli input; DataView decodifica i numeri; Canvas traccia tre serie; Blob e URL temporanei producono i CSV. I testi provenienti dagli input sono inseriti con textContent, senza HTML interpretato.
+`index.html` carica quattro script classici locali con defer e un CSS. La modalità classica consente sia HTTP/Pages sia apertura file:// senza import ES soggetti alle restrizioni delle origini locali. Nessun font remoto, upload, telemetria, fetch applicativo o dipendenza runtime esterna.
 
-HED e PER sono obbligatori, ANO è facoltativo. Il caricamento azzera i dati precedenti e una versione progressiva impedisce a una lettura asincrona precedente di sostituire una selezione più recente. La verifica del formato è conservativa rispetto al campione disponibile.
+- **channels.js:** genera il modello del profilo per famiglie elettriche, evitando di incorporare la tabella completa estratta da TopView. Produce 385 canali logici e 539 descrittori scalari consecutivi; i campi ausiliari conservano etichette con significato operativo non validato. Mantiene etichette, unità supportate o sconosciute e livelli di evidenza.
+- **decoder.js:** API pura utilizzabile come `HTDecoder` nel browser e tramite require in Node. `decodeRecording({hed, per, ano})` controlla configurazione, calendario, conteggio e coda prima di restituire header, descrittori, campioni, timestamp, qualità e ANO. Non dipende dal DOM.
+- **export.js:** produce CSV del canale e di tutti i campi senza dipendere dalla UI; conserva valori e stati.
+- **app.js:** selezione file, letture asincrone, filtro famiglie, grafici Canvas, tabella e download Blob. Una versione progressiva impedisce a una lettura obsoleta di sostituire i dati più recenti. Errori di importazione azzerano la vista precedente.
+- **style.css:** layout adattabile, font di sistema, colori per tema chiaro/scuro.
 
-## Ipotesi supportate e limiti
+Il decoder e il modello espongono CommonJS in Node e namespace nel browser, senza strumenti di build. Il futuro riuso in Brainergy CRM non richiede la UI corrente.
 
-Il decoder usa mantissa unsigned big endian di 16 bit ed esponente signed di 8 bit: M × 10^E. I controlli di plausibilità non certificano la correttezza semantica. Il prototipo scarta M=65535 ed esponenti con valore assoluto maggiore di 12: sono euristiche, non regole ufficiali. Il controllo di ordinamento sul primo gruppo richiede almeno il 90% di record coerenti.
+## Contratto del decoder
 
-Il grafico usa tutti i record, la tabella i primi 100. L'importazione e l'esportazione materializzano i dati in memoria; file molto grandi non sono ancora collaudati. Il decoder ignora sei byte per record e non ricostruisce timestamp. Nessun aggregato implica conformità a norme di qualità della rete.
+Supporto conservativo: HED da 195 byte, PQA820, DataType 0x2F, sistema esatto 0x22 e maschera corrispondente al profilo completo ricostruito dalle regole dei canali. Non si generalizza la selezione a sottoinsiemi non validati. Dimensione PER esatta: conteggio HED × 1.617 + 40 byte FF. I 539 campi coprono tutto il record.
 
-## Evoluzione pianificata
+`fieldSample(record, index)` restituisce valore signed, mantissa, esponente e stato. FFFF00 conserva −1 con stato `marcatore_candidato_FFFF00`: non diventa automaticamente null. Non si applica il vecchio taglio degli esponenti a ±12. `usable` decide separatamente l'inclusione nelle statistiche. `quality` conta marcatori ed eccezioni fra Avg/Max/Min, senza correggerle o respingere il file su una soglia di plausibilità.
 
-Separare parser binario puro, metadati con livello di evidenza, stato dell'importazione, grafici ed esportazione. Una futura API del decoder deve essere riutilizzabile in Brainergy CRM senza DOM. Conservare il funzionamento locale, l'assenza di upload e la compatibilità Safari. Montserrat locale rimane un intervento successivo: il prototipo usa il font di sistema.
+`timestamp(record)` usa inizio+(record×periodo) con indice da zero. L'aritmetica usa coordinate Date.UTC e accessori UTC soltanto per evitare conversioni dipendenti dal Mac: il risultato è una stringa civile senza Z o offset. Non viene attribuito UTC alla registrazione. Fine di copertura = inizio+N×periodo, ultimo timestamp = inizio+(N−1)×periodo.
+
+ANO conserva tutti i blocchi grezzi. Soltanto la variante strutturale da 16 byte può ricevere attribuzione: blocchi entro il conteggio dichiarato, numero d'ordine coincidente e frequenza nominale 50 Hz per i timestamp a mezzi cicli. Gli altri restano senza timestamp. Varianti ignote non impediscono la lettura del PER.
+
+## Esportazione e riservatezza
+
+CSV con quattro colonne contestuali: record, tempo dello strumento senza fuso, periodo e validazione strutturale non certificata. Il CSV selezionato distingue un valore da una tripla. Il CSV completo ha 1.082 colonne: quattro contestuali più 539 coppie valore/stato. Le unità sconosciute rimangono etichettate. La casella di inclusione dei marcatori modifica soltanto grafico e statistiche, non i valori esportati.
+
+Il runtime non espone seriale, etichetta cliente o intera intestazione HED. Il nome base dei file resta visibile localmente e viene usato come nome di download. I testi vengono inseriti con textContent. Le registrazioni e i materiali TopView non sono inclusi nella distribuzione.
+
+## Limiti aperti
+
+Lettura e CSV sono in memoria; file molto grandi richiedono ulteriori prove. Il successo dei controlli strutturali non certifica precisione, segni, calibrazione, unità ancora ignote, accuratezza dell'orologio o compatibilità con altre configurazioni. Mancano il confronto con esportazione TopView e altri campioni. Montserrat locale resta futuro.
+
+Lo strumento Python di ricerca resta separato dal runtime. Riceve eventuali CSV proprietari esternamente e produce report soltanto fuori dal repository. Nessun binario TopView viene eseguito.

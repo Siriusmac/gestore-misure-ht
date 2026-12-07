@@ -1,32 +1,35 @@
-# Stato corrente — 7 dicembre 2026
+# Stato corrente — 7 dicembre 2026, integrazione v0.2.0
 
-## Versione e repository
+## Implementazione
 
-v0.1.0, repository pubblico `Siriusmac/gestore-misure-ht`, branch `main`. Recuperato dal commit iniziale `a1c4c24`, che conteneva soltanto README.md. Prototipo originale recuperato dal file locale fornito dall'utente; registrazioni e installer restano esterni al checkout.
+Decoder separato e indipendente da DOM e TopView in `src/decoder.js`, modello generato per famiglie in `src/channels.js`, CSV in `src/export.js`, UI in `src/app.js` e CSS locale. Nessuna tabella proprietaria completa, database, DLL, installer, disassemblato o registrazione è stato incluso nel progetto.
 
-## Implementato e verificato
+La v0.2.0 integra mantissa signed big endian × 10^int8, campi temporali HED e 385 canali logici su 539 valori fisici: 77 triple Avg/Max/Min, 306 singoli e due ausiliari. La generazione indipendente del modello è stata confrontata localmente con tutti i 539 codici e offset del report esterno.
 
-Importazione HED/PER e ANO facoltativo, controlli dei nomi e della struttura, grafico a tre serie, selezione di sette canali presunti o 179 gruppi, tabella dei primi 100 record, statistiche e CSV del singolo gruppo o di tutti i gruppi. Nessun timestamp applicato.
+Supporto limitato al profilo ricostruito: PQA820, HED 195 byte, DataType 0x2F, sistema 0x22 e maschera completa. Configurazioni differenti sono respinte prima della mappatura. Il controllo PER richiede conteggio HED coerente e coda FF.
 
-Consolidamento: nome Gestore Misure HT, versione visibile, avviso sulle eccezioni nell'ordine degli estremi, protezione contro caricamenti asincroni obsoleti, reset coerente in caso di errore, input adattato agli schermi stretti, favicon senza richieste aggiuntive. Nessuna modifica alla formula sperimentale di decodifica.
+## Incertezze visibili
+
+- Tutti i canali hanno evidenza strutturale e note; unità e scale non validate restano indicate come tali. Polarità P/Q/S e convenzioni Pf/dpf non vengono promosse a interpretazioni certificate.
+- Timestamp ricostruiti, ora dello strumento senza fuso. Ultimo record distinto dalla fine esclusiva della copertura. Nessuna conversione al fuso del Mac.
+- FFFF00 conserva −1 con stato di marcatore candidato. Escluso inizialmente dal grafico/statistiche, ispezionabile con casella; tabella e CSV preservano valore e stato. FFFF con altro esponente non viene scartato.
+- Eccezioni nell'ordine degli estremi contate e mostrate senza riordino. Sul campione reale il canale freq conserva le 82 eccezioni note.
+- ANO distingue blocchi dichiarati, aggiuntivi e ordini non coincidenti. I sette residui del campione non ricevono il timestamp corrente. Varianti ignote restano grezze senza bloccare PER.
+- Manca confronto con CSV/Excel TopView, altri campioni e calibrazione. Nessuna validazione professionale o metrologica dichiarata.
 
 ## Test eseguiti
 
-- 12 test Node sul JavaScript effettivo del prototipo con DOM simulato e dati interamente sintetici: importazione, input errati, scala, CSV, null, ANO, tabella, gruppi e concorrenza. Tutti superati.
-- Chrome 158.0.8127.108 tramite Playwright, pagina locale: importazione sintetica e campione reale da 1.880 record, selezione canali, 179 gruppi, download dei due CSV sintetici, gestione PER troncato e reset. Verifiche visive desktop 1280×900 e mobile 390×844; nessun overflow orizzontale, nessun errore JavaScript/console dopo le correzioni.
-- Traffico osservato durante l'importazione: soltanto GET della pagina, nessuna richiesta di upload o verso altre origini.
-- Browser plugin non disponibile nella sessione; usato Playwright con Chrome già installato, senza installare dipendenze nel progetto.
-- SafariDriver ha rifiutato la sessione perché “Allow remote automation” è disabilitato. Safari reale resta **non collaudato**; non sono state modificate le impostazioni del browser.
-- Ispezione locale dei tre file reali: documentata nelle schede del formato. Nessuna fixture reale pubblicata.
-
-## Anomalie e incertezze
-
-Sei byte residui per record PER non interpretati, 82 eccezioni all'ordinamento presunto nel gruppo 7, intervallo di cinque secondi non validato. Mantissa sentinella ed esponenti esclusi sono euristiche del prototipo. Manca confronto con CSV/Excel TopView. Gli altri gruppi restano senza nomi.
-
-Prima analisi statica ed estrazione selettiva completate senza esecuzione. Individuati due database Access con metadati di sistemi, strumenti e canali; la struttura dei primi ordinali sostiene le prime sette ipotesi. La coincidenza fra 539 campi e 1.617 byte è una pista, non una mappatura validata. Vedere [TopView-static](../reverse-engineering/TopView-static.md). Le triple dei gruppi successivi potrebbero riunire grandezze diverse: nessuna nuova etichetta è stata applicata.
+- 20 test Node sintetici su modello, decoder, esportazione e UI, tutti superati.
+- 11 test Python sintetici di ricerca, tutti superati. Totale 31 test locali.
+- Confronto locale completo con la registrazione reale: 539 codici e offset, conteggio 1.880, timestamp, 82 eccezioni frequenza e sette residui ANO coerenti con il report di ricerca.
+- Chrome 158.0.8127.108, Playwright, pagina locale: importazione sintetica e reale, segno, 385 canali, 539 campi, filtro famiglie, singoli/triple, marcatori, due CSV sintetici, errori PER e maschera; desktop 1280×1000 e mobile 390×844 senza overflow orizzontale. Nessun errore console o richiesta di upload/altre origini.
+- Browser plugin non disponibile nella sessione; usato Playwright con Chrome installato. Nessuna dipendenza runtime aggiunta.
+- Safari reale 27.2 (22625.2.8.11.9), interfaccia MCP ufficiale: importazione sintetica e reale tramite File API/DataTransfer, valori signed, timestamp, 385 canali, 539 campi, singoli/triple, marcatori e PER invalido verificati. Due CSV sintetici scaricati e controllati su disco (102 righe, rispettivamente 9 e 1.082 colonne); file generati dal test rimossi dopo il controllo. Console senza errori o avvisi, nessuna richiesta dopo il caricamento degli asset. Layout desktop 1280×1000 e mobile 390×844 senza overflow orizzontale. Il selettore file nativo non è stato automatizzato: non confondere il test File API con il collaudo manuale del pannello di scelta.
 
 ## Pubblicazione
 
-Primo deploy completato dal commit `eef94ca`, push su `main` eseguito. GitHub Pages configurato con sorgente `main`, percorso `/`, modalità branch (`legacy`). URL https://siriusmac.github.io/gestore-misure-ht/ verificato con HTTP 200 e contenuto identico a index.html locale.
+Base remota iniziale: commit c01dd14 su main, Pages built dalla root. L'utente ha ora autorizzato esplicitamente commit, push e deploy della v0.2.0. Il risultato finale della pubblicazione deve essere registrato dopo la verifica effettiva.
 
-Test sintetici remoti superati (run 47882237905); deploy riuscito (run 47882264686). Collaudo Playwright ripetuto sulla pagina pubblica con esito positivo: caricamento, registrazione reale da 1.880 record, fixture sintetica, grafici, gruppi, due CSV sintetici, errori degli input, desktop e mobile, nessuna richiesta di upload e nessun errore console. Safari resta da provare.
+## Ripristino Safari
+
+L’utente ha autorizzato l’automazione soltanto per i test e completato l’autenticazione di Safari. WebDriver aveva restituito timeout, quindi è stata usata l’interfaccia MCP ufficiale del browser reale. Al termine l’opzione «Consenti automazione remota e agenti esterni» è stata riportata a **0 (disattivata)** e verificata nell’interfaccia nativa. Nessuna altra opzione di sviluppo è stata abilitata.

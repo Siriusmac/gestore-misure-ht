@@ -1,5 +1,9 @@
 # TopView — prima analisi statica, 7 dicembre 2026
 
+## Aggiornamento: confronto con i file PQA820
+
+La ricerca successiva ha ricostruito campi HED, periodo di integrazione, griglia temporale, disposizione dei 539 valori e mantissa signed del percorso nativo. Le ipotesi e le voci sconosciute riportate sotto descrivono la prima ricognizione; gli esiti aggiornati sono in [HED](PQA820-HED.md), [PER](PQA820-PER.md), [ANO](PQA820-ANO.md) e [mappatura](channel-mapping.md). La v0.2.0 integra i risultati tramite un decoder indipendente e mantiene visibili i limiti di validazione.
+
 ## Metodo e materiali
 
 Installer originale mantenuto fuori dal repository. Nessun componente Windows è stato eseguito. Usati `innoextract 1.9` e MDB Tools `1.0.1`, installati soltanto nell'ambiente di sviluppo. Nessuna dipendenza aggiunta alla webapp.
@@ -43,3 +47,19 @@ mdb-schema /tmp/ht-topview-static/extracted/app/HTRecordings.dat
 ```
 
 Eventuali esportazioni `mdb-export` devono restare locali. Non eseguire gli estratti e non trasferirli nel repository.
+
+## Evidenze statiche della seconda ricerca
+
+Analisi locale con dnfile 0.18.0, dncil 1.0.2, pefile 2024.8.26 e Capstone 5.0.9, installati in una cartella temporanea esterna. Sono parser e disassemblatori: gli assembly e le DLL TopView non sono stati eseguiti. Disassemblati e tabelle proprietarie restano locali; nel repository vengono documentati soltanto riscontri del formato e strumenti indipendenti.
+
+| Componente e punto osservato | Riscontro |
+| --- | --- |
+| Topview.exe, HTData.LoadRecordingData, MethodDef 13794, RVA 0x22A450 | Layout HED e letture del conteggio e del periodo |
+| Topview.exe, HTData.IntDate, MethodDef 13830 | Conversione dell'anno breve con soglia 80 |
+| Topview.exe, VbDllInterface.Set_MaxNumChannel, MethodDef 13420 | Maschera da 26 byte per il DataType esaminato |
+| Topview.exe, frmEnergyConsumptions.setDates, MethodDef 12917, RVA 0x1F487C | Fine di copertura tramite AddSeconds(N × periodo) |
+| HTRecordings.dll, RVA 0x967B e 0x9694–0x96CC | Timestamp di riga ricostruito come inizio + (riga−1) × periodo, con conversione in giorni OLE |
+| HTRecordings.dll, routine RVA 0x9D40, in particolare 0x9DEC–0x9E90 | Mantissa signed VB Integer e potenza di dieci con esponente signed |
+| Topview.exe, LoadDataFromAnomaliesFile / Convert_VoltageAnomalies, MethodDef 13793/13444 | Conteggio dichiarato, campi ANO e scala temporale a mezzo ciclo |
+
+Gli RVA si riferiscono esclusivamente ai binari dell'installer esaminato e possono cambiare con altre versioni. Il valore della ricerca deriva dalla concordanza fra struttura, codice statico e controlli numerici, non da una verifica in esecuzione o da documentazione ufficiale.

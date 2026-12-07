@@ -20,3 +20,9 @@ Prima di intervenire leggere README.md, docs/work-in-progress/current-state.md e
 - Verificare anche input malformati e importazioni successive; documentare i limiti dei test. Non trasformare il confronto con un solo campione in una specifica ufficiale.
 - Aggiornare current-state.md, roadmap.md e handoff.md alla fine di ogni sessione significativa. Registrare anomalie e operazioni realmente eseguite, senza dichiarare push/deploy prima della verifica.
 - L'autorizzazione del 7 dicembre 2026 copre commit, push su main e primo deploy Pages dalla root. Non estenderla automaticamente a futuri deploy o modifiche distruttive.
+
+## Aggiornamento autorizzazioni e decoder v0.2.0
+
+La richiesta successiva del 7 dicembre 2026 autorizza esplicitamente integrazione signed, timestamp e canali, test Safari, commit, push e nuovo deploy Pages. L’utente ha inoltre autorizzato l’automazione remota Safari soltanto temporaneamente per i test: ripristinare lo stato disattivato al termine e verificarlo. Nessuna autorizzazione a pubblicare materiali originali o proprietari.
+
+Per le modifiche eseguire sia i test Node sia `python3 -m unittest discover -s tests -p 'test_*.py'`. Non ampliare automaticamente il decoder a configurazioni diverse da DataType 0x2F, sistema 0x22 e maschera completa attualmente verificata. Non occultare i marcatori candidati nei CSV o riordinare gli estremi per nascondere le eccezioni.
