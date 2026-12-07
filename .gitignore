@@ -1,0 +1,23 @@
+# Originali e dati riservati: mai nella cronologia Git.
+*.[eE][xX][eE]
+*.[hH][eE][dD]
+*.[pP][eE][rR]
+*.[aA][nN][oO]
+*.csv
+*.xlsx
+*.xls
+*.zip
+*.7z
+*.dmg
+private/
+local-data/
+vendor/
+output/
+test-results/
+playwright-report/
+node_modules/
+.env
+.env.*
+*.log
+.DS_Store
+__pycache__/
