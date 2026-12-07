@@ -15,10 +15,14 @@ Il prototipo è stato fornito separatamente dopo la richiesta iniziale. È stato
 
 ## Prossime verifiche
 
-Prima completare e verificare la pubblicazione iniziale. Poi collaudare Safari reale, ottenere un'esportazione TopView della stessa registrazione, analizzare staticamente i componenti dell'installer e chiarire i sei byte residui e gli estremi del gruppo 7. Non assegnare nuovi nomi ai canali senza confronto.
+Prima pubblicazione verificata su https://siriusmac.github.io/gestore-misure-ht/ dal commit `eef94ca`; test remoti e deploy riusciti. Collaudare Safari reale, ottenere un'esportazione TopView della stessa registrazione, proseguire dalle tabelle Access già estratte (vedere TopView-static.md) e chiarire i sei byte residui e gli estremi del gruppo 7. Non assegnare nuovi nomi ai canali senza confronto.
 
 L'app resta sperimentale e monolitica. Non confondere i 179 gruppi interpretati con l'intero record da 1.617 byte. Non usare l'intervallo ipotizzato per generare date. La tabella è intenzionalmente limitata a 100 righe, mentre CSV e grafico elaborano tutti i record.
 
 ## Autorizzazioni
 
 L'utente ha esplicitamente autorizzato commit, push su main e primo deploy GitHub Pages dalla root. Installer e registrazioni sono limitati all'ambiente locale. Non sono autorizzate pubblicazioni dei materiali originali né esecuzioni del software Windows.
+
+## Materiali locali temporanei
+
+Prima estrazione statica in `/private/tmp/ht-topview-static`: componenti selezionati, elenchi e CSV dei metadati, da non pubblicare. Strumenti locali disponibili: innoextract 1.9 e MDB Tools 1.0.1. La cartella è temporanea; riprodurre dall’installer se assente. Le tabelle suggeriscono 537 valori principali più due campi speciali: non modificare il decoder sulla sola coincidenza numerica.

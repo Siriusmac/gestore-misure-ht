@@ -28,3 +28,7 @@ Sei byte finali di ogni record, gruppi oltre quelli plausibili, metadati tempora
 ## Test
 
 `tools/inspect_sample.py` ripete conteggi e controlli locali senza esportare misure. I test sintetici esercitano importazione, ordinamento iniziale e CSV, senza validare la semantica elettrica. Necessario un confronto sistematico con CSV/Excel TopView della medesima registrazione.
+
+## Nuova pista dai metadati statici
+
+Vedere [TopView-static](TopView-static.md): 539 campi fisici nei metadati di un sistema trifase, di cui due con ordinali speciali; 539 × 3 coincide con il passo ipotizzato. I sei byte finali restano sconosciuti. I gruppi oltre quelli iniziali potrebbero contenere tre parametri diversi: la suddivisione in 179 triple non implica 179 canali elettrici con estremi. Nessuna associazione aggiuntiva è validata.

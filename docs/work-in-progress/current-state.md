@@ -23,8 +23,10 @@ Consolidamento: nome Gestore Misure HT, versione visibile, avviso sulle eccezion
 
 Sei byte residui per record PER non interpretati, 82 eccezioni all'ordinamento presunto nel gruppo 7, intervallo di cinque secondi non validato. Mantissa sentinella ed esponenti esclusi sono euristiche del prototipo. Manca confronto con CSV/Excel TopView. Gli altri gruppi restano senza nomi.
 
-Installer verificato staticamente come PE32 Intel 80386 con firma Inno Setup Setup Data (5.5.7). Nessuna esecuzione. Estrazione e analisi dei componenti non ancora completate.
+Prima analisi statica ed estrazione selettiva completate senza esecuzione. Individuati due database Access con metadati di sistemi, strumenti e canali; la struttura dei primi ordinali sostiene le prime sette ipotesi. La coincidenza fra 539 campi e 1.617 byte è una pista, non una mappatura validata. Vedere [TopView-static](../reverse-engineering/TopView-static.md). Le triple dei gruppi successivi potrebbero riunire grandezze diverse: nessuna nuova etichetta è stata applicata.
 
 ## Pubblicazione
 
-In preparazione: push e attivazione Pages dalla root di `main` devono ancora essere verificati. Aggiornare questa sezione dopo il controllo effettivo dell'URL pubblico.
+Primo deploy completato dal commit `eef94ca`, push su `main` eseguito. GitHub Pages configurato con sorgente `main`, percorso `/`, modalità branch (`legacy`). URL https://siriusmac.github.io/gestore-misure-ht/ verificato con HTTP 200 e contenuto identico a index.html locale.
+
+Test sintetici remoti superati (run 47882237905); deploy riuscito (run 47882264686). Collaudo Playwright ripetuto sulla pagina pubblica con esito positivo: caricamento, registrazione reale da 1.880 record, fixture sintetica, grafici, gruppi, due CSV sintetici, errori degli input, desktop e mobile, nessuna richiesta di upload e nessun errore console. Safari resta da provare.

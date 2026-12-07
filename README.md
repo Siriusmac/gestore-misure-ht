@@ -39,7 +39,7 @@ Lo strumento stampa soltanto riscontri strutturali aggregati. Non copia gli orig
 
 ## Documentazione
 
-- [Architettura](docs/architecture.md)
+- [Architettura](docs/architecture.md) e [prima analisi statica TopView](docs/reverse-engineering/TopView-static.md)
 - [HED](docs/reverse-engineering/PQA820-HED.md), [PER](docs/reverse-engineering/PQA820-PER.md), [ANO](docs/reverse-engineering/PQA820-ANO.md), [mappatura gruppi](docs/reverse-engineering/channel-mapping.md)
 - [Stato](docs/work-in-progress/current-state.md), [roadmap](docs/work-in-progress/roadmap.md), [handoff](docs/work-in-progress/handoff.md)
 
