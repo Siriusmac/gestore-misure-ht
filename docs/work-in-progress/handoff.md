@@ -2,6 +2,8 @@
 
 ## Ripresa
 
+Rilascio v0.2.0 pubblicato e verificato su https://siriusmac.github.io/gestore-misure-ht/ dal commit di implementazione c55bfd1. Test GitHub e deploy riusciti, asset pubblici identici al sorgente, flusso completo ripetuto sulla pagina pubblica. L'eventuale commit successivo documenta gli esiti. Safari ripristinato con automazione disattivata e stato verificato.
+
 Leggere AGENTS.md, README.md, current-state.md e le schede HED/PER/ANO/channel-mapping. Verificare sempre Git, test e stato effettivo Pages. La nuova implementazione separa decoder, modello, esportazioni e interfaccia; nessuna dipendenza runtime esterna e nessun software Windows richiesto.
 
 ## Contratti da preservare

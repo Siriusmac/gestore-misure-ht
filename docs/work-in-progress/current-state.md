@@ -28,7 +28,11 @@ Supporto limitato al profilo ricostruito: PQA820, HED 195 byte, DataType 0x2F, s
 
 ## Pubblicazione
 
-Base remota iniziale: commit c01dd14 su main, Pages built dalla root. L'utente ha ora autorizzato esplicitamente commit, push e deploy della v0.2.0. Il risultato finale della pubblicazione deve essere registrato dopo la verifica effettiva.
+Versione v0.2.0 pubblicata dal commit di implementazione **c55bfd1** su main, con commit e push eseguiti dopo i controlli di riservatezza. GitHub Pages pubblica dalla root di main. Test remoti riusciti (run 47936157799) e deploy riuscito (run 47936156764).
+
+URL https://siriusmac.github.io/gestore-misure-ht/ verificato con HTTP 200: index.html e tutti i cinque asset src corrispondono byte per byte ai sorgenti locali collaudati. Il collaudo Chrome sulla pagina pubblica ha superato importazione sintetica e reale, valori signed, timestamp, selezione canali, CSV, errori PER/configurazione e desktop/mobile, senza errori console o upload. Verificata anche l'apertura diretta file:// in Chrome.
+
+La documentazione di esito puo' avere un commit successivo a c55bfd1; non cambia i moduli runtime collaudati. Nessun originale o materiale proprietario pubblicato.
 
 ## Ripristino Safari
 
