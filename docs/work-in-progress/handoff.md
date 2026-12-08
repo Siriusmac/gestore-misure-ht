@@ -4,7 +4,15 @@
 
 L'utente ha autorizzato commit, push su main e deploy Pages delle modifiche successive a 369a1b1. Il rilascio riguarda esclusivamente documentazione: REA/Ghidra, consumatori .NET, binding C1Chart, percorso GDATA e recupero del selettore Safari. Runtime e versione v0.2.0 invariati; nessuna nuova regola del decoder. Consultare prima [GDATA-static.md](../reverse-engineering/GDATA-static.md), poi i rapporti collegati. Restano aperti origine dei Min/Max dpf a 1, semantica universale FFFF00 e validazione mediante export della stessa registrazione.
 
-Prima della pubblicazione: remoto main verificato a 369a1b1, Pages built dalla root di main. Gli esiti di commit/push/deploy di questa richiesta saranno verificati dopo l'invio; le sezioni successive registrano le sessioni precedenti e i rispettivi stati storici. Nessun originale o materiale proprietario da pubblicare. Nessun nuovo collaudo browser richiesto da modifiche solo documentali.
+Pubblicazione verificata: commit **d47ed43**, push su main riuscito. [Test remoti 48046479995](https://github.com/Siriusmac/gestore-misure-ht/actions/runs/48046479995) e [deploy Pages 48046478855](https://github.com/Siriusmac/gestore-misure-ht/actions/runs/48046478855) completati con successo. HTTP 200 e corrispondenza byte per byte verificati per index.html, tutti i cinque asset src e il nuovo rapporto GDATA. Questo aggiornamento documentale registra gli esiti del rilascio; le sezioni successive conservano gli stati storici delle ricerche.
+
+### Test Node — pubblicazione
+
+20 test sintetici locali superati; suite remota riuscita.
+
+### Test Python — pubblicazione
+
+11 test sintetici locali superati; suite remota riuscita. Diff/staged e link controllati prima del commit: soltanto otto documenti, nessun originale o materiale proprietario incluso. Nessun nuovo collaudo browser per modifiche solo documentali. Il workflow Pages gestito da GitHub segnala una deprecazione del runtime Node 20 in upload-artifact@v4, eseguito automaticamente con Node 24; build e deploy riusciti, nessuna dipendenza runtime della webapp interessata.
 
 ## Sessione precedente: origine dpf e binding, 8 dicembre 2026
 
