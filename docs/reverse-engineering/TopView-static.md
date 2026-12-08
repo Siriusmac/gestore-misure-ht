@@ -1,5 +1,9 @@
 # TopView — prima analisi statica, 7 dicembre 2026
 
+## Approfondimento successivo con REA/Ghidra
+
+Il [rapporto REA/Ghidra](REA-Ghidra-findings.md) documenta la nuova ricerca statica sulle incertezze della v0.2.0: conversione numerica, FFFF00, canali ausiliari nascosti, scarti degli estremi e limiti del decompilatore VB6. Le sezioni storiche sotto restano una cronaca delle prime osservazioni e non sostituiscono i risultati aggiornati.
+
 ## Aggiornamento: confronto con i file PQA820
 
 La ricerca successiva ha ricostruito campi HED, periodo di integrazione, griglia temporale, disposizione dei 539 valori e mantissa signed del percorso nativo. Le ipotesi e le voci sconosciute riportate sotto descrivono la prima ricognizione; gli esiti aggiornati sono in [HED](PQA820-HED.md), [PER](PQA820-PER.md), [ANO](PQA820-ANO.md) e [mappatura](channel-mapping.md). La v0.2.0 integra i risultati tramite un decoder indipendente e mantiene visibili i limiti di validazione.

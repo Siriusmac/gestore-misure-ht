@@ -1,4 +1,64 @@
-# Stato corrente — 7 dicembre 2026, integrazione v0.2.0
+# Stato corrente — 8 dicembre 2026, ricerca dopo integrazione v0.2.0
+
+## Pubblicazione della ricerca — 8 dicembre 2026
+
+L'utente ha autorizzato commit, push su main e deploy Pages delle modifiche successive a 369a1b1. Il rilascio riguarda esclusivamente documentazione: REA/Ghidra, consumatori .NET, binding C1Chart, percorso GDATA e recupero del selettore Safari. Runtime e versione v0.2.0 invariati; nessuna nuova regola del decoder. Consultare prima [GDATA-static.md](../reverse-engineering/GDATA-static.md), poi i rapporti collegati. Restano aperti origine dei Min/Max dpf a 1, semantica universale FFFF00 e validazione mediante export della stessa registrazione.
+
+Prima della pubblicazione: remoto main verificato a 369a1b1, Pages built dalla root di main. Gli esiti di commit/push/deploy di questa richiesta saranno verificati dopo l'invio; le sezioni successive registrano le sessioni precedenti e i rispettivi stati storici. Nessun originale o materiale proprietario da pubblicare. Nessun nuovo collaudo browser richiesto da modifiche solo documentali.
+
+## Origine dpf e binding del grafico — approfondimento successivo dell'8 dicembre
+
+La [nuova ricerca](../reverse-engineering/dpf-origin-and-chart-binding.md) segue la colonna Single nel binding C1Chart: lettura tramite PropertyDescriptor, conversione a double e copia verso i dati della serie. Nel ramo finito −1 è preservato, senza trasformazione in Hole/NaN/zero. Il controllo IsHole della serie non tratta tutti i negativi come buchi. Resta non verificato il disegno finale in ogni vista/configurazione. L'esclusione iniziale dei candidati nella webapp è una politica prudente esplicita, non una replica provata di TopView.
+
+Sul campione le 894 eccezioni sono concentrate nei due dpf totali “+”; le sei serie dpf di fase “+” hanno 5.853 triple confrontabili senza eccezioni e senza Min = Max = 1. In 610/198 eccezioni totali tutti e tre gli Avg di fase sono diversi da FFFF00: la sola fase candidata indisponibile non spiega il fenomeno. Gli estremi totali non sono sempre 1: negli altri 555/487 record confrontabili rispettano l'ordine e almeno un estremo è diverso da 1. Le otto serie “−” non hanno triple confrontabili, quindi non sono validate.
+
+Esaminati anche i metodi gestiti di trasferimento/salvataggio: buffer scritto come porzione di byte o copia del file, senza una normalizzazione dpf a 1 individuata. Non stabilito quale percorso abbia prodotto il campione; la provenienza e la produzione nativa/firmware restano aperte. Non attribuire la causa al firmware e non promuovere 1 a sentinella.
+
+Nuovi confronti REA/dncil concordanti su nove metodi C1Chart e quattro TopView. Gli originali e i disassemblati restano fuori dal repository. Nessun componente TopView/DLL eseguito; runtime, UI e CSV invariati. Modifiche documentali precedenti preservate. Pages corrente verificato `built`, root main, HTTP 200; nessun nuovo commit/push/deploy.
+
+### Test Node — origine dpf e binding
+
+20 test sintetici superati con `node --test tests/*.test.cjs`.
+
+### Test Python — origine dpf e binding
+
+11 test sintetici superati con `python3 -m unittest discover -s tests -p 'test_*.py'`. Aggregati, hash invariati di originali/binari, link e diff verificati. Solo documentazione modificata; nessun nuovo collaudo browser o Safari e nessuna validazione metrologica dichiarata.
+
+## Consumatori .NET — 8 dicembre
+
+Ricerca statica proseguita su tabella, grafico, export e analisi energetica. Il checkout iniziale conteneva soltanto la documentazione della precedente ricerca non committata; queste modifiche sono state preservate. Pages corrente verificato `built`, root main e HTTP 200. Nessun componente TopView/DLL eseguito, nessuna modifica runtime o Safari.
+
+Il [rapporto sui consumatori .NET](../reverse-engineering/NET-consumers.md) distingue i percorsi: grafico e tabella/export ricevono i dati importati senza un confronto esplicito con −1 nei metodi controllati. Verificata anche la libreria C1Chart inclusa: Hole predefinito pari a Single.MaxValue, distinto da −1, con controlli per NaN/infinito; non completata la traccia del rendering finale. L'analisi energetica scarta invece i dpf Avg negativi e ricalcola riepilogo ed estremi dagli Avg. Se non vi sono campioni ammessi scrive −1. Non è un riconoscimento specifico dei byte FFFF00.
+
+Sul campione, i 664/1.160 Avg negativi dei due dpf totali controllati coincidono con FFFF00. Le anomalie dei Min/Max originali a 1 restano senza causa verificata. Serve distinguere export dei record e riepiloghi energetici nel futuro confronto con TopView; non riordinare gli estremi o cambiare il decoder sulla base di questa sola ricerca.
+
+Evidenze REA per 295 metodi di quattro tipi, con copertura completa per la selezione; concordanza di tutti gli offset/opcode degli otto metodi principali con dncil e 18 ancore specifiche controllate. Due PropBag XML letti con parsing statico delimitato delle stringhe .resources, senza deserializzare oggetti. Dossier e risultati reali restano fuori dal repository. Nessun nuovo commit/push/deploy.
+
+### Test Node — consumatori .NET
+
+20 test sintetici superati con `node --test tests/*.test.cjs`. Nessuna modifica a sorgenti runtime o test.
+
+### Test Python — consumatori .NET
+
+11 test sintetici superati con `python3 -m unittest discover -s tests -p 'test_*.py'`. Concordanza REA/dncil verificata anche su sei metodi C1Chart, oltre agli otto TopView. Hash invariati, link locali e diff controllati. I test non sono una validazione metrologica; nessun nuovo collaudo Safari o browser.
+
+## Approfondimento statico del 7–8 dicembre con REA/Ghidra
+
+Eseguita ricerca con REA 7.0.0, Ghidra 12.2 e JDK 25 ARM64, preparati fuori dal repository. Il decompilatore Ghidra per questo Mac è stato compilato dai sorgenti inclusi. Nessun componente TopView è stato eseguito; nessuna modifica a runtime, configurazione Codex o Safari. Il checkout iniziale era pulito su main, commit 369a1b1; Pages risultava `built` dalla root di main e rispondeva HTTP 200.
+
+Nuovi riscontri: TopView include PQA820 fra gli strumenti per cui nasconde V_bat/I_bat; le relative unità nei metadati UI sono vuote. Il percorso .NET di importazione usa inoltre −1 come ripiego in caso di eccezione nell'assegnazione della cella, senza dimostrare la semantica dei byte FFFF00. Nella conversione nativa non è stato trovato un riconoscimento esplicito di FFFF00 come mancante.
+
+Il controllo decimale esatto conferma 82 eccezioni freq, tutte con Avg inferiore a Min = Max di 0,01 Hz; le 661/233 eccezioni dei due dpf totali hanno tutte Min = Max = 1 e media inferiore. Questi scarti non derivano dall'aritmetica JavaScript. Le cause nel firmware o nelle convenzioni dei canali restano sconosciute. Nessun riordino o nuova regola applicato al decoder.
+
+Riscontri, coordinate, ipotesi e limiti del decompilatore sono separati nel [rapporto REA/Ghidra](../reverse-engineering/REA-Ghidra-findings.md). Dossier e materiali proprietari restano nelle cartelle temporanee esterne. La ricerca aggiorna soltanto documentazione locale; nessun nuovo commit, push o deploy eseguito in questa sessione.
+
+### Test Node di questa sessione
+
+`node --test tests/*.test.cjs`: 20 test sintetici superati. Nessun file runtime o test modificato; il risultato verifica il contratto esistente, non la validità metrologica delle nuove osservazioni.
+
+### Test Python di questa sessione
+
+`python3 -m unittest discover -s tests -p 'test_*.py'`: 11 test sintetici superati. Verificati anche gli offset CIL documentati contro le evidenze REA, gli hash invariati dei bersagli, i link documentali locali e `git diff --check`. Nessun nuovo collaudo browser: intervento solo documentale, Safari non utilizzato.
 
 ## Implementazione
 
@@ -37,3 +97,23 @@ La documentazione di esito puo' avere un commit successivo a c55bfd1; non cambia
 ## Ripristino Safari
 
 L’utente ha autorizzato l’automazione soltanto per i test e completato l’autenticazione di Safari. WebDriver aveva restituito timeout, quindi è stata usata l’interfaccia MCP ufficiale del browser reale. Al termine l’opzione «Consenti automazione remota e agenti esterni» è stata riportata a **0 (disattivata)** e verificata nell’interfaccia nativa. Nessuna altra opzione di sviluppo è stata abilitata.
+
+
+## Sessione 8 dicembre 2026: GDATA e selettore Safari
+
+Il [rapporto GDATA](../reverse-engineering/GDATA-static.md) segue staticamente Read_SingleRecordBlock fino alla ricezione seriale ReadFile o al buffer socket, quindi al chiamante .NET che salva il segmento nel PER. Nessun calcolo dpf o assegnazione degli estremi a 1 identificato nel percorso selezionato. Il produttore delle misure e la provenienza del campione restano sconosciuti: non attribuire la causa al firmware. Otto decompilazioni REA/Ghidra controllate contro hash, offset e istruzioni; nessun bersaglio eseguito. Evidenze proprietarie fuori dal repository.
+
+**Selettore file Safari:** sul sito Pages, Safari reale 27.2 (22625.2.8.11.9) mostrava il caricamento bloccato da uno stato modale con pannello non visibile. Dopo Esc e nuovo clic sull'input nativo, il pannello «Scegli i file da caricare» è comparso, verificato nell'interfaccia e confermato dall'utente. Non dimostrata una causa di posizionamento fuori schermo. Nessuna modifica al pulsante, alle impostazioni Safari o all'automazione remota; pannello lasciato aperto all'utente. Non eseguita una nuova importazione né un nuovo test di grafici/CSV/console in questa sessione.
+
+PDF della stessa registrazione utile come riferimento, distinguendo tabella dei record da riepilogo energetico e grafico aggregato. Richiedere timestamp, Avg/Min/Max, unità e impostazioni; preferire anche CSV/Excel dei record. Nessun documento ancora ricevuto o confrontato.
+
+Webapp invariata. Main al commit 369a1b1; Pages verificato built dalla root di main e HTTP 200. Modifiche documentali locali delle sessioni precedenti conservate; nessun nuovo commit, push o deploy.
+
+
+### Test Node — sessione GDATA
+
+`node --test tests/*.test.cjs`: 20 test sintetici superati. Nessun sorgente runtime o test modificato.
+
+### Test Python — sessione GDATA
+
+`python3 -m unittest discover -s tests -p 'test_*.py'`: 11 test sintetici superati. Controllo GDATA locale superato: hash, associazione del metodo selezionato, otto offset sorgente, sei ancore, dichiarazione ReadFile e otto risultati REA. Link locali validi, `git diff --check` superato, nessun file staged; otto documenti modificati/non tracciati, senza identificativo del campione o segreti nei pattern controllati. Verifiche strutturali, non validazione metrologica. Il collaudo Safari di questa sessione è limitato alla visibilità del pannello nativo descritta sopra.
