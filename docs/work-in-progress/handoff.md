@@ -12,7 +12,7 @@ Nei moduli per famiglia, «Visualizza grafico» apre il pannello chiuso per impo
 
 **Verifica browser e PDF.** Chrome 159.0.8154.58 e WebKit 26.5 automatizzato, desktop 1280×960 e mobile 390×844. Verificati tre campi, rifiuto delle estensioni errate, sostituzione del PER malformato, apertura e chiusura del grafico, soglie, due CSV e PDF. Ogni motore ha prodotto lo stesso PDF su desktop e mobile. Poppler ha verificato la pagina A4 orizzontale e il rendering. Safari reale resta da verificare.
 
-**Pubblicazione.** Prima del rilascio, main locale e remoto coincidevano al commit `46493f8`, con Pages in stato built. Gli esiti della v0.3.2 saranno registrati dopo la verifica.
+**Pubblicazione.** La v0.3.2 è stata pubblicata da main con il commit `0d9d99d`. [GitHub Actions](https://github.com/Siriusmac/gestore-misure-ht/actions/runs/49023896640) e [Pages](https://github.com/Siriusmac/gestore-misure-ht/actions/runs/49023895162) completati con successo. La pagina e tutti e sette gli asset runtime hanno risposto HTTP 200 e coincidono byte per byte con il commit. Sul sito pubblico, Chrome 159 ha verificato l’intero flusso con dati sintetici a 1280×960 e 390×844, incluso il download di un PDF identico alle due larghezze. Poppler conferma una pagina A4 orizzontale da 841,89 × 595,28 punti. Safari reale resta da verificare.
 
 ## v0.3.1 — riordino di Misure
 
