@@ -12,7 +12,7 @@ Rimossi dall’interfaccia il dettaglio singolo e il box ANO. Entrambe le esport
 
 **Verifica browser.** Chrome 159.0.8154.58 e WebKit 26.5 automatizzato su desktop 1280×960 e mobile 390×844, in modalità scura. Verificati ordine dei controlli, intervallo prima dell’aggiunta, due famiglie e quattro curve, scale colorate, soglie, cursore, eliminazione famiglia, CSV, PER invalido e nuovo import. Nessun errore console né richieste esterne. Safari reale resta da verificare per questo riordino.
 
-**Pubblicazione.** Prima del rilascio, main locale e remoto coincidevano al commit `50f0581`, con Pages in stato built. Gli esiti del rilascio v0.3.1 saranno registrati dopo la verifica.
+**Pubblicazione.** La v0.3.1 è stata pubblicata da main con il commit `2ca04c2`. [GitHub Actions](https://github.com/Siriusmac/gestore-misure-ht/actions/runs/49022569774) e [Pages](https://github.com/Siriusmac/gestore-misure-ht/actions/runs/49022568201) hanno completato i controlli. Pagina e sei asset runtime pubblici hanno risposto HTTP 200 e coincidono byte per byte con il commit. Sul sito pubblico, Chrome 159 ha ripetuto il flusso con fixture sintetiche a 1280×960 e 390×844. Confermati i moduli per famiglia, le scale colorate, le soglie, l’intervallo comune, il cursore, l’eliminazione della famiglia e le due esportazioni. Nessun errore console o richiesta esterna. Safari reale resta da verificare.
 
 ## v0.3.0 — confronto multicanale
 
