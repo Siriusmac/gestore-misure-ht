@@ -6,7 +6,7 @@ La versione raccoglie la scelta Manuale/Assistita dopo l'importazione, la ricerc
 
 Integrata l'icona generata nell'altra chat del progetto. Il file `assets/favicon.png` da 32 × 32 è usato nella scheda del browser. `assets/apple-touch-icon.png` da 180 × 180 è dichiarato per l'aggiunta alla schermata Home. Entrambi sono copie dei PNG preparati nella chat dell'icona. Il PNG di lavorazione in `generated_images/` resta locale.
 
-**Pubblicazione.** Prima del rilascio, main locale e remoto coincidevano al commit `bffe2c4` e Pages risultava built. Le sezioni seguenti documentano il lavoro locale precedente. I risultati della pubblicazione saranno registrati dopo la verifica.
+**Pubblicazione.** La v0.4.0 è stata pubblicata da main con il commit `c61f457`. [GitHub Actions](https://github.com/Siriusmac/gestore-misure-ht/actions/runs/49026918542) e [Pages](https://github.com/Siriusmac/gestore-misure-ht/actions/runs/49026916961) completati con successo. La pagina, i nove asset in src e i due PNG pubblici coincidono byte per byte con il commit. Chrome 159 ha caricato entrambe le icone e ripetuto con dati sintetici il flusso assistito a 1280×960 e 390×844, incluso il download di un PDF di 27 pagine A4 orizzontali. Verificato il collegamento dell’icona Home nel markup. L’aggiunta effettiva alla schermata Home di iPhone/iPad e Safari reale restano da collaudare. Le sezioni seguenti conservano lo storico del lavoro locale.
 
 ## Riepilogo e report della modalità assistita
 
