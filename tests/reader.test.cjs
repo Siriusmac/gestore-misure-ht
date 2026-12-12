@@ -10,11 +10,12 @@ const source = fs.readFileSync(path.join(__dirname, '../src/app.js'), 'utf8');
 function app() {
   const elements = new Map(), canvas = new Proxy({}, { get: () => () => {} });
   function element(tag = '') {
-    let value = '', text = '';
+    let value = '', text = '', files = [];
     return { tag, hidden: true, checked: false, children: [], clientWidth: 1000, style: {},
       focus() {}, setAttribute() {},
       get value() { return tag === 'select' && !this.children.some(child => child.value === value) ? this.children[0]?.value || '' : value; },
-      set value(v) { value = String(v); }, get textContent() { return text; }, set textContent(v) { text = String(v); },
+      set value(v) { value = String(v); if (tag.startsWith('file-') && !value) files = []; },
+      get files() { return files; }, set files(v) { files = v; }, get textContent() { return text; }, set textContent(v) { text = String(v); },
       append(x) { this.children.push(x); }, replaceChildren(...children) { this.children = children; value = ''; },
       click() {}, remove() {}, getContext() { return canvas; } };
   }
@@ -25,7 +26,11 @@ function app() {
     HTDecoder: decoder, HTExport: exporter, HTComparison: require('../src/comparison.js'), Blob, setTimeout() {},
     URL: { createObjectURL(blob) { exported = blob; return 'blob:synthetic'; }, revokeObjectURL() {} } });
   vm.runInContext(source, context);
-  return { get, exported: () => exported, async load(files) { get('files').files = files; await get('files').onchange(); } };
+  return { get, exported: () => exported, async load(files) {
+    for (const ext of ['hed', 'per', 'ano']) get('file-' + ext).files =
+      files.filter(file => file.name.toLowerCase().endsWith('.' + ext));
+    await get('file-per').onchange();
+  } };
 }
 
 test('UI importa, espone i riferimenti temporali e non mostra identificativi HED', async () => {
@@ -54,15 +59,37 @@ test('CSV del canale conserva il marcatore e il suo valore anche senza il box di
   assert.match(await a.exported().text(), /;-1;marcatore_candidato_FFFF00/);
 });
 
-test('UI errori: input incompleto, nomi diversi, duplicati e PER invalido azzerano i dati', async () => {
+test('UI errori: input incompleto, nomi diversi e PER invalido azzerano i dati', async () => {
   const f = fixture();
   for (const files of [[], [f.files[0]], [fixture(2, 'a').files[0], fixture(2, 'b').files[1]],
-    [...f.files, f.files[0]], [f.files[0], f.file('PER', f.per.slice(0, -1))]]) {
+    [f.files[0], f.file('PER', f.per.slice(0, -1))]]) {
     const a = app(); await a.load(f.files); await a.load(files);
     assert.equal(a.get('data').hidden, true); assert.equal(a.get('compare-window').hidden, true);
     assert.equal(a.get('compare-series').children.length, 0); assert.equal(a.get('meta').textContent, '');
     assert.doesNotMatch(a.get('status').textContent, /File aperti/);
   }
+});
+
+test('i tre campi rifiutano il file con estensione errata prima di leggerlo', async () => {
+  const a = app(), f = fixture();
+  for (const ext of ['per', 'hed', 'ano']) {
+    await a.load(f.files);
+    const input = a.get('file-' + ext);
+    let read = false;
+    input.files = [{ name: 'synthetic.csv', async arrayBuffer() { read = true; return f.per.buffer; } }];
+    await input.onchange();
+    assert.match(a.get('status').textContent, new RegExp('file \\.' + ext.toUpperCase()));
+    assert.equal(input.files.length, 0);
+    assert.equal(read, false);
+    assert.equal(a.get('data').hidden, true);
+  }
+  await a.load(f.files);
+  a.get('file-ano').files = [f.file('ANO', f.ano)];
+  await a.get('file-ano').onchange();
+  assert.equal(a.get('clear-ano').hidden, false);
+  await a.get('clear-ano').onclick();
+  assert.equal(a.get('file-ano').files.length, 0);
+  assert.equal(a.get('data').hidden, false);
 });
 
 test('UI mantiene l’importazione recente anche se la precedente termina o fallisce tardi', async () => {

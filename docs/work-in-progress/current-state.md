@@ -1,4 +1,18 @@
-# Stato corrente — v0.3.1, riordino di Misure
+# Stato corrente — v0.3.2, importazione separata e PDF
+
+## v0.3.2 — selettori separati, moduli richiudibili ed export PDF
+
+PER, HED e ANO hanno campi singoli con filtro per estensione e convalida prima della lettura. HED e PER sono obbligatori. ANO è facoltativo e può essere rimosso dal suo controllo. I nomi base devono coincidere. Una nuova scelta annulla il risultato di eventuali letture precedenti.
+
+Nei moduli per famiglia, «Visualizza grafico» apre il pannello chiuso per impostazione iniziale. Il riepilogo resta visibile. «Esporta PDF» genera localmente una pagina A4 orizzontale con l’intero riepilogo, le scale colorate, la legenda, l’intervallo e le soglie. Il formato usa un’immagine ad alta risoluzione e prescinde dalla larghezza o dallo scorrimento del grafico sullo schermo. Rimosse le note ripetute nei moduli.
+
+**Test Node.** 24 test sintetici superati. Verificato il rifiuto delle estensioni errate prima di accedere ai contenuti e la rimozione dell’ANO facoltativo.
+
+**Test Python.** 11 test sintetici superati.
+
+**Verifica browser e PDF.** Chrome 159.0.8154.58 e WebKit 26.5 automatizzato, desktop 1280×960 e mobile 390×844. Verificati tre campi, rifiuto delle estensioni errate, sostituzione del PER malformato, apertura e chiusura del grafico, soglie, due CSV e PDF. Ogni motore ha prodotto lo stesso PDF su desktop e mobile. Poppler ha verificato la pagina A4 orizzontale e il rendering. Safari reale resta da verificare.
+
+**Pubblicazione.** Prima del rilascio, main locale e remoto coincidevano al commit `46493f8`, con Pages in stato built. Gli esiti della v0.3.2 saranno registrati dopo la verifica.
 
 ## v0.3.1 — riordino di Misure
 

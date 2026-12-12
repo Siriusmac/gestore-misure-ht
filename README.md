@@ -1,12 +1,12 @@
 # Gestore Misure HT
 
-Webapp indipendente **v0.3.1** per registrazioni HT Instruments, con elaborazione locale nel browser e priorità a Safari su macOS. Nessun servizio a pagamento, dipendenza runtime esterna, codice proprietario o software Windows necessario.
+Webapp indipendente **v0.3.2** per registrazioni HT Instruments, con elaborazione locale nel browser e priorità a Safari su macOS. Nessun servizio a pagamento, dipendenza runtime esterna, codice proprietario o software Windows necessario.
 
 Applicazione: https://siriusmac.github.io/gestore-misure-ht/
 
 ## Utilizzo
 
-Aprire il sito oppure `index.html` con la cartella `src` accanto. Selezionare insieme HED e PER dello stesso rilievo; ANO è facoltativo. Il selettore accetta tutti i file per evitare filtri dipendenti dal sistema operativo: estensioni, nomi, struttura e configurazione vengono verificati dal lettore.
+Aprire il sito oppure `index.html` con la cartella `src` accanto. Caricare PER e HED dello stesso rilievo nei rispettivi campi. ANO è facoltativo e si può rimuovere con il suo pulsante. Ogni campo accetta soltanto l’estensione indicata. Il lettore verifica anche nomi, struttura e configurazione.
 
 La versione supporta **PQA820, DataType 0x2F, sistema 0x22 e la maschera del profilo trifase completo ricostruito**. Le altre configurazioni vengono rifiutate prima di assegnare i canali. Non è un lettore universale per tutti i formati HT.
 
@@ -16,7 +16,7 @@ Scegliere famiglia e canale per vedere grafico, tabella e statistiche. Sono disp
 
 In **Misure**, scegli una famiglia e un canale. Premi **Aggiungi il canale selezionato** sulla stessa riga. L’intervallo di data e ora è comune a tutte le famiglie e si apre alla prima scelta. Puoi confrontare fino a otto canali.
 
-Ogni famiglia raccoglie regolazioni, soglie e grafico. I canali della stessa unità condividono la scala nel grafico della famiglia. Nel riepilogo tutte le curve sono sovrapposte, ciascuna con la scala Y del proprio colore. Il cursore e l'intervallo sono sincronizzati. Il pulsante **Elimina** rimuove la famiglia dal confronto.
+Ogni famiglia raccoglie regolazioni e soglie. Apri **Visualizza grafico** per vedere il grafico della famiglia. I canali della stessa unità condividono la scala nel grafico della famiglia. Nel riepilogo tutte le curve sono sovrapposte, ciascuna con la scala Y del proprio colore. Il cursore e l'intervallo sono sincronizzati. Il pulsante **Elimina** rimuove la famiglia dal confronto.
 
 Scegli la statistica e, se serve, una soglia superiore o inferiore per ogni canale. I campioni FFFF00 restano esclusi dai grafici e dalle soglie. I CSV li conservano con il valore e lo stato originali.
 
@@ -33,6 +33,8 @@ Scegli la statistica e, se serve, una soglia superiore o inferiore per ogni cana
 Il lettore resta sperimentale: i risultati non sono ancora validati per diagnosi professionali. Le registrazioni non vengono inviate a server. La pagina e i suoi script sono scaricati normalmente dal sito, mentre tutti i file selezionati restano nel browser.
 
 ## Esportazioni
+
+**Esporta PDF** scarica il grafico riepilogativo in una pagina A4 orizzontale, con le curve, le scale colorate, le soglie e l’intervallo selezionato. Il grafico è un’immagine ad alta risoluzione e include tutte le scale anche se il pannello sullo schermo è scorrevole.
 
 CSV UTF-8 con BOM, separatore `;`, virgola decimale. Il CSV del canale contiene valori singoli oppure la tripla effettiva, timestamp senza fuso, periodo, unità o indicazione di mancata validazione, stati e controllo dell'ordine degli estremi. Il CSV completo contiene 539 valori e 539 stati per ogni record, oltre ai quattro campi contestuali.
 

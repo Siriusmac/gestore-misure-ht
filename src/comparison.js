@@ -101,7 +101,7 @@
       position = 0;
       panels = [];
       for (const id of ['compare-series', 'compare-plots', 'compare-values']) $(id).replaceChildren();
-      for (const id of ['compare-message', 'compare-time', 'compare-window-label']) $(id).textContent = '';
+      for (const id of ['compare-message', 'compare-time', 'compare-window-label', 'pdf-status']) $(id).textContent = '';
       controls.hidden = form.hidden = $('compare-window-label').hidden = true;
       if (next) {
         firstInput.min = lastInput.min = next.header.start;
@@ -154,10 +154,15 @@
       remove.setAttribute('aria-label', 'Elimina famiglia ' + name);
       header.append(remove);
       const settings = element('div'), charts = element('div');
+      const details = element('details');
+      details.className = 'family-chart-toggle';
+      details.append(element('summary', 'Visualizza grafico'));
       charts.className = 'family-charts';
+      details.append(charts);
+      details.ontoggle = () => { if (details.open) drawCursor(); };
       module.append(header);
       module.append(settings);
-      module.append(charts);
+      module.append(details);
       const family = { name, module, settings, charts, codes: new Set() };
       remove.onclick = () => removeEntries(family, [...family.codes], name + ' eliminata dal confronto.');
       families.set(name, family);
@@ -202,9 +207,6 @@
       const summary = element('p');
       summary.setAttribute('aria-live', 'polite');
       box.append(summary);
-      const evidence = element('p', channel.evidence + ' ' + channel.note);
-      evidence.className = 'muted series-evidence';
-      box.append(evidence);
       entries.set(channel.code, { channel, color, role, direction, limit, summary, box, data: null, threshold: null });
       family.codes.add(channel.code);
       family.settings.append(box);
@@ -299,13 +301,16 @@
     function paint(panel) {
       const { canvas, axes } = panel;
       const width = canvas.clientWidth, height = 254, ratio = window.devicePixelRatio || 1;
+      if (!width) return;
       canvas.width = width * ratio;
       canvas.height = height * ratio;
       const ctx = canvas.getContext('2d');
       ctx.scale(ratio, ratio);
-      const { left, right, spacing, leftCount } = frame(width, axes.length), top = 29, bottom = 219;
+      drawChart(ctx, axes, width, height, window.getComputedStyle(document.body).color, true);
+    }
+    function drawChart(ctx, axes, width, height, ink, withCursor) {
+      const { left, right, spacing, leftCount } = frame(width, axes.length), top = 29, bottom = height - 35;
       const x = r => left + (right - left) * (last === first ? .5 : (r - first) / (last - first));
-      const ink = window.getComputedStyle(document.body).color;
       ctx.fillStyle = ink;
       ctx.font = '11px system-ui';
       ctx.fillText(recording.timestamp(first).slice(11), left, height - 12);
@@ -346,8 +351,49 @@
         ctx.fillStyle = ink;
         ctx.fillText('Nessun valore valutabile', left + 6, 48);
       }
-      ctx.strokeStyle = ink;
-      line(ctx, x(position), top, x(position), bottom);
+      if (withCursor) {
+        ctx.strokeStyle = ink;
+        line(ctx, x(position), top, x(position), bottom);
+      }
+    }
+    function summaryImage() {
+      if (!recording || !entries.size) return null;
+      const canvas = element('canvas');
+      const width = 1120, height = 720;
+      canvas.width = width * 2;
+      canvas.height = height * 2;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(2, 2);
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, width, height);
+      ctx.fillStyle = '#172234';
+      ctx.font = 'bold 25px system-ui';
+      ctx.fillText('Riepilogo delle misure · PQA820', 22, 38);
+      ctx.font = '14px system-ui';
+      ctx.fillText(recording.timestamp(first).replace('T', ' ') + ' – ' +
+        recording.timestamp(last).replace('T', ' ') + ' · ora dello strumento senza fuso · ' +
+        recording.header.periodSeconds + ' s per record', 22, 64);
+      const group = [...entries.values()];
+      group.forEach((entry, i) => {
+        const x = 22 + (i % 2) * 544, y = 93 + Math.floor(i / 2) * 22;
+        ctx.fillStyle = entry.color;
+        ctx.fillRect(x, y - 10, 12, 4);
+        ctx.fillStyle = '#172234';
+        const threshold = entry.threshold === null ? '' :
+          ' · soglia ' + (entry.direction.value === 'below' ? '< ' : '> ') + fmt(entry.threshold);
+        ctx.fillText(entry.channel.code + ' · ' + roleNames[entry.role.value] + ' · ' +
+          unitLabel(entry.channel) + threshold, x + 20, y, 506);
+      });
+      const chartTop = 107 + Math.ceil(group.length / 2) * 22;
+      ctx.save();
+      ctx.translate(22, chartTop);
+      const overview = panels[panels.length - 1];
+      drawChart(ctx, overview.axes, width - 44, height - chartTop - 49, '#172234', false);
+      ctx.restore();
+      ctx.fillStyle = '#334154';
+      ctx.font = '13px system-ui';
+      ctx.fillText('Scale Y indipendenti · Linee tratteggiate: soglie · Punti evidenziati: superamenti · FFFF00 esclusi', 22, height - 23);
+      return canvas;
     }
     function paintSeries(ctx, entry, x, y, left, right) {
       ctx.strokeStyle = ctx.fillStyle = entry.color;
@@ -427,7 +473,7 @@
       setWindow(0, recording.header.count - 1);
     };
     window.addEventListener('resize', drawCursor);
-    return { setRecording, showWindow };
+    return { setRecording, showWindow, summaryImage };
   }
   return { create, rangeSeries, decimal, groupKey, timeWindow };
 });

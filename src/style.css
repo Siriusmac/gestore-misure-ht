@@ -48,3 +48,9 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   .time-controls input { width: 100%; }
   .measure-module { padding: 12px; }
 }
+.import-slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; }
+.import-slots label { display: block; font-weight: 600; }
+#clear-ano { margin-top: 6px; }
+.family-chart-toggle { margin-top: 12px; border-top: 1px solid #8885; padding-top: 9px; }
+.family-chart-toggle > summary { cursor: pointer; font-weight: 600; width: fit-content; }
+#pdf-status:empty { display: none; }

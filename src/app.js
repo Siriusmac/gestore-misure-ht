@@ -24,20 +24,33 @@
     }
     if (Array.from($('channel').children).some(option => option.value === previous)) $('channel').value = previous;
   }
-  $('files').onchange = async () => {
+  const slots = ['per', 'hed', 'ano'];
+  async function importFiles() {
     const currentVersion = ++version;
     reset(); $('status').textContent = 'Lettura locale in corso…';
     try {
-      const files = Array.from($('files').files), by = {};
-      for (const file of files) {
-        const ext = file.name.split('.').pop().toUpperCase();
-        if (!['HED', 'PER', 'ANO'].includes(ext) || by[ext]) throw new Error('Selezionare un solo file per ciascuna estensione.');
+      const by = {};
+      for (const ext of slots) {
+        const input = $('file-' + ext);
+        const file = input.files[0];
+        if (!file) continue;
+        if (!file.name.toLowerCase().endsWith('.' + ext)) {
+          input.value = '';
+          if (ext === 'ano') $('clear-ano').hidden = true;
+          throw new Error('Nel campo ' + ext.toUpperCase() + ' scegli un file .' + ext.toUpperCase() + '.');
+        }
         by[ext] = file;
       }
-      if (!by.HED || !by.PER) throw new Error('Sono necessari almeno HED e PER.');
-      const fileBase = by.PER.name.replace(/\.PER$/i, '');
-      if (files.some(file => file.name.replace(/\.[^.]+$/, '') !== fileBase)) throw new Error('I nomi base dei file non coincidono.');
-      const [hed, per, ano] = await Promise.all([by.HED.arrayBuffer(), by.PER.arrayBuffer(), by.ANO ? by.ANO.arrayBuffer() : null]);
+      $('clear-ano').hidden = !by.ano;
+      if (!by.hed || !by.per) {
+        $('status').textContent = 'Seleziona un file HED e un file PER per aprire la registrazione.';
+        return;
+      }
+      const fileBase = by.per.name.replace(/\.per$/i, '');
+      if (Object.values(by).some(file => file.name.replace(/\.[^.]+$/, '') !== fileBase)) {
+        throw new Error('HED, PER e ANO devono appartenere alla stessa registrazione: i nomi base non coincidono.');
+      }
+      const [hed, per, ano] = await Promise.all([by.hed.arrayBuffer(), by.per.arrayBuffer(), by.ano ? by.ano.arrayBuffer() : null]);
       if (currentVersion !== version) return;
       const next = decoder.decodeRecording({ hed, per, ano });
       if (currentVersion !== version) return;
@@ -58,14 +71,24 @@
       if (currentVersion !== version) return;
       reset(); $('status').textContent = error.message;
     }
+  }
+  for (const ext of slots) $('file-' + ext).onchange = importFiles;
+  $('clear-ano').onclick = () => {
+    $('file-ano').value = '';
+    return importFiles();
   };
-  function download(all) {
+  function downloadCsv(all) {
     if (!recording) return;
     const code = $('channel').value;
     const csv = all ? HTExport.allCSV(recording) : HTExport.selectedCSV(recording, code);
-    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-    const anchor = document.createElement('a'); anchor.href = url;
-    anchor.download = base + (all ? '_campi_signed_sperimentali' : '_' + code) + '.csv';
+    download(new Blob([csv], { type: 'text/csv;charset=utf-8' }),
+      base + (all ? '_campi_signed_sperimentali' : '_' + code) + '.csv');
+  }
+  function download(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = filename;
     document.body.append(anchor); anchor.click(); anchor.remove();
     // Lascia tempo anche alla conferma del download da parte del browser.
     setTimeout(() => URL.revokeObjectURL(url), 60000);
@@ -74,5 +97,15 @@
     options();
     if ($('family').value) comparison.showWindow();
   };
-  $('csv').onclick = () => download(false); $('all').onclick = () => download(true);
+  $('csv').onclick = () => downloadCsv(false);
+  $('all').onclick = () => downloadCsv(true);
+  $('pdf').onclick = () => {
+    $('pdf-status').textContent = '';
+    try {
+      const canvas = comparison.summaryImage();
+      if (canvas) download(HTPdf.landscape(canvas), base + '_riepilogo.pdf');
+    } catch (error) {
+      $('pdf-status').textContent = 'Impossibile generare il PDF del riepilogo.';
+    }
+  };
 })();

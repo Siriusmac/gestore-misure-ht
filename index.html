@@ -10,20 +10,27 @@
   <script defer src="src/decoder.js"></script>
   <script defer src="src/export.js"></script>
   <script defer src="src/comparison.js"></script>
+  <script defer src="src/pdf.js"></script>
   <script defer src="src/app.js"></script>
 </head>
 <body>
   <header>
     <h1>Gestore Misure HT</h1>
-    <p class="muted">PQA820 · v0.3.1 · Elaborazione locale · Nessun invio delle registrazioni</p>
+    <p class="muted">PQA820 · v0.3.2 · Elaborazione locale · Nessun invio delle registrazioni</p>
   </header>
   <main>
     <section aria-labelledby="import-title">
       <h2 id="import-title">Importa registrazione</h2>
       <p>Seleziona HED e PER dello stesso rilievo. Il file ANO è facoltativo.</p>
       <p class="muted">Supportato il profilo trifase completo ricostruito. Altre configurazioni saranno segnalate senza applicare una mappatura.</p>
-      <label for="files">File HED, PER e ANO</label>
-      <input type="file" id="files" multiple>
+      <div class="import-slots">
+        <label for="file-per">File PER<input type="file" id="file-per" accept=".per"></label>
+        <label for="file-hed">File HED<input type="file" id="file-hed" accept=".hed"></label>
+        <div>
+          <label for="file-ano">File ANO (facoltativo)<input type="file" id="file-ano" accept=".ano"></label>
+          <button type="button" id="clear-ano" hidden>Rimuovi ANO</button>
+        </div>
+      </div>
       <p id="status" role="status" aria-live="polite">Nessun file caricato.</p>
       <pre id="meta"></pre>
     </section>
@@ -51,7 +58,11 @@
       <div id="compare-controls" hidden>
         <div id="compare-series"></div>
         <section id="compare-summary" class="measure-module" aria-labelledby="compare-summary-title">
-          <h3 id="compare-summary-title">Riepilogo delle misure</h3>
+          <div class="module-heading">
+            <h3 id="compare-summary-title">Riepilogo delle misure</h3>
+            <button type="button" id="pdf">Esporta PDF</button>
+          </div>
+          <p id="pdf-status" class="warn" role="status"></p>
           <p class="muted">Ogni curva usa la propria scala Y, identificata dal colore e dal codice del canale. L’asse X è comune a tutte le curve.</p>
           <label for="compare-cursor">Record al cursore</label>
           <input id="compare-cursor" type="range" min="1" step="1">
