@@ -31,3 +31,17 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   #channel { max-width: 100%; }
   button { max-width: 100%; white-space: normal; }
 }
+#comparison { margin: 20px 0; }
+#comparison h3 { margin-top: 0; }
+#compare-message:empty { display: none; }
+.compare-series { border: 0; padding: 10px 0; margin: 8px 0; min-width: 0; }
+.compare-series legend { font-weight: 650; }
+.compare-series input { width: 9em; }
+#compare-window input { width: 9em; }
+#compare-cursor { width: 100%; padding: 0; accent-color: #3478f6; }
+#compare-plots h4 { margin: 16px 0 0; }
+#compare-plots canvas { height: 230px; cursor: crosshair; }
+#compare-values { padding-left: 1.4em; }
+#compare-values li { margin: 4px 0; }
+.compare-key { display: flex; flex-wrap: wrap; gap: 6px 12px; list-style: none; padding: 0; margin: 6px 0 0; }
+.compare-key li { padding-left: 6px; font-size: .88rem; }

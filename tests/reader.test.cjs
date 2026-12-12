@@ -21,7 +21,7 @@ function app() {
   let exported;
   const context = vm.createContext({ document: { getElementById: get, createElement: element, body: element('body') },
     window: { addEventListener() {}, devicePixelRatio: 1 }, getComputedStyle: () => ({ color: 'black' }),
-    HTDecoder: decoder, HTExport: exporter, Blob, setTimeout() {},
+    HTDecoder: decoder, HTExport: exporter, HTComparison: require('../src/comparison.js'), Blob, setTimeout() {},
     URL: { createObjectURL(blob) { exported = blob; return 'blob:synthetic'; }, revokeObjectURL() {} } });
   vm.runInContext(source, context);
   return { get, exported: () => exported, async load(files) { get('files').files = files; await get('files').onchange(); } };

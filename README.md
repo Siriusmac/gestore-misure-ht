@@ -1,6 +1,6 @@
 # Gestore Misure HT
 
-Webapp indipendente **v0.2.0** per registrazioni HT Instruments, con elaborazione locale nel browser e priorità a Safari su macOS. Nessun servizio a pagamento, dipendenza runtime esterna, codice proprietario o software Windows necessario.
+Webapp indipendente **v0.3.0** per registrazioni HT Instruments, con elaborazione locale nel browser e priorità a Safari su macOS. Nessun servizio a pagamento, dipendenza runtime esterna, codice proprietario o software Windows necessario.
 
 Applicazione: https://siriusmac.github.io/gestore-misure-ht/
 
@@ -12,12 +12,18 @@ La versione supporta **PQA820, DataType 0x2F, sistema 0x22 e la maschera del pro
 
 Scegliere famiglia e canale per vedere grafico, tabella e statistiche. Sono disponibili 385 canali logici: 77 triple Avg/Max/Min, 306 valori singoli THD/DC/armoniche e due campi ausiliari, per 539 valori fisici per record. Le armoniche non ricevono minimi e massimi fittizi.
 
+## Confronto di più canali
+
+Scegli un canale e premi **Aggiungi il canale selezionato**. Puoi confrontare fino a otto canali. I canali con la stessa unità si sovrappongono. I grafici con scale diverse condividono l'intervallo e il cursore. Seleziona un record dal cursore o facendo clic sul grafico.
+
+Per ogni canale scegli la statistica e, se serve, una soglia superiore o inferiore. Il grafico mostra la linea di soglia e i record che la oltrepassano nella direzione scelta. Il riepilogo al cursore conta i canali oltre soglia nello stesso intervallo. Il confronto esclude FFFF00 e lascia un'interruzione dove mancano valori. I superamenti si riferiscono agli intervalli di integrazione.
+
 ## Attendibilità e incertezze visibili
 
 - **Decodifica signed:** int16 big endian × 10^int8, sostenuta dall'analisi statica del percorso nativo e dal confronto indipendente THD/armoniche.
 - **Tempi ricostruiti:** inizio e periodo letti dall'HED, timestamp di riga ricostruiti. Il periodo è quello di integrazione dei record, non il campionamento delle forme d'onda. Nessun fuso orario viene attribuito; l'ultimo timestamp e la fine di copertura sono distinti.
-- **Mappatura strutturale:** nomi e disposizione sostenuti dai metadati e dai riscontri numerici; manca ancora il confronto con un'esportazione TopView della stessa registrazione.
-- **Unità e segni:** unità non validate, polarità P/Q/S, convenzioni dei fattori di potenza e scale dei campi ausiliari rimangono esplicitamente segnalate.
+- **Mappatura strutturale:** nomi e disposizione sostenuti dai metadati e dai riscontri numerici; il [confronto CSV TopView](docs/reverse-engineering/TopView-CSV-validation.md) conferma esattamente i 534 campi comuni della stessa registrazione; cinque campi restano non confrontati.
+- **Unità e segni:** il CSV TopView del campione documenta, fra le altre, W, VAR, VA, V/A per le componenti DC e % per u2. Le convenzioni dei fattori di potenza e le scale degli ausiliari restano da validare.
 - **Marcatori candidati:** FFFF00 decodifica −1 e potrebbe indicare un dato mancante. È escluso inizialmente da grafici/statistiche, ma il numero e il suo stato restano in tabella e CSV. Una casella ne permette l'ispezione nei grafici. FFFF con altro esponente viene conservato come numero negativo.
 - **Ordine degli estremi:** le eccezioni sono contate e mostrate senza riordinare i valori.
 - **ANO:** vista grezza e distinzione fra conteggio HED e blocchi aggiuntivi; i residui o gli ordini diversi non ricevono il timestamp della registrazione corrente. Nessuna classificazione di tipo o severità.
@@ -37,6 +43,7 @@ Non sono richiesti build o pacchetti runtime. Gli script classici locali permett
 - `src/channels.js`: modello indipendente generato per famiglie; nessuna tabella proprietaria incorporata.
 - `src/decoder.js`: parser puro senza DOM, rete o dipendenze da TopView; riutilizzabile da Node o browser.
 - `src/export.js`: esportazione CSV separata dalla UI.
+- `src/comparison.js`: confronto multicanale, soglie e cursore condiviso.
 - `src/app.js` e `src/style.css`: importazione, stato, tabella e grafico.
 
 ```sh

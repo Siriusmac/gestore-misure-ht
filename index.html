@@ -9,12 +9,13 @@
   <script defer src="src/channels.js"></script>
   <script defer src="src/decoder.js"></script>
   <script defer src="src/export.js"></script>
+  <script defer src="src/comparison.js"></script>
   <script defer src="src/app.js"></script>
 </head>
 <body>
   <header>
     <h1>Gestore Misure HT</h1>
-    <p class="muted">PQA820 · v0.2.0 · Elaborazione locale · Nessun invio delle registrazioni</p>
+    <p class="muted">PQA820 · v0.3.0 · Elaborazione locale · Nessun invio delle registrazioni</p>
   </header>
   <main>
     <section aria-labelledby="import-title">
@@ -28,7 +29,7 @@
     </section>
     <section id="data" hidden aria-labelledby="data-title">
       <h2 id="data-title">Misure e riferimenti temporali</h2>
-      <p class="warn">Lettore sperimentale. Decoder signed e disposizione dei canali sostenuti dall’analisi statica e da controlli numerici. Manca il confronto con un’esportazione TopView della stessa registrazione: risultati non ancora validati per diagnosi professionali.</p>
+      <p class="warn">Lettore sperimentale. Sul campione verificato, 534 campi e tutti i timestamp coincidono con l’esportazione TopView. Gli altri cinque campi restano senza confronto. Accuratezza metrologica da validare.</p>
       <p class="muted">I tempi sono ricostruiti dall’HED e dal periodo di integrazione. Il fuso orario e la sincronizzazione dell’orologio dello strumento non sono noti.</p>
       <div class="controls">
         <label for="family">Famiglia
@@ -38,6 +39,29 @@
           <select id="channel"></select>
         </label>
       </div>
+      <section id="comparison" aria-labelledby="comparison-title">
+        <h3 id="comparison-title">Confronto nel tempo</h3>
+        <p>Seleziona un canale sopra e aggiungilo al confronto. I canali con la stessa unità condividono il grafico. Gli altri hanno grafici sincronizzati.</p>
+        <button id="compare-add" type="button">Aggiungi il canale selezionato</button>
+        <p id="compare-message" role="status"></p>
+        <div id="compare-controls" hidden>
+          <div id="compare-series"></div>
+          <form id="compare-window" class="controls">
+            <label for="compare-first">Dal record<input id="compare-first" type="number" min="1" step="1" required></label>
+            <label for="compare-last">Al record<input id="compare-last" type="number" min="1" step="1" required></label>
+            <button type="submit">Mostra intervallo</button>
+            <button id="compare-full" type="button">Intera registrazione</button>
+          </form>
+          <p id="compare-window-label"></p>
+          <label for="compare-cursor">Record al cursore</label>
+          <input id="compare-cursor" type="range" min="1" step="1">
+          <div id="compare-plots"></div>
+          <p class="muted">I punti evidenziati superano la soglia nella direzione scelta. Le soglie sono indicative e i marcatori FFFF00 sono esclusi. La coincidenza nello stesso intervallo non stabilisce l’ordine degli eventi.</p>
+          <p id="compare-time"></p>
+          <ul id="compare-values"></ul>
+        </div>
+      </section>
+      <h3>Dettaglio del canale selezionato</h3>
       <p id="channel-info"></p>
       <p id="quality" class="warn" role="status"></p>
       <label class="check"><input type="checkbox" id="candidates"> Includi i marcatori candidati FFFF00 nei grafici e nelle statistiche</label>

@@ -1,5 +1,7 @@
 # GDATA_DLL: ricezione dei blocchi e provenienza PER
 
+Seguito: [famiglia 15700, 191/195 byte e A0/A5](HTAnalisys-protocol-followup.md). La nuova ricerca identifica il percorso generico A4/A5 anche in GDATA e la lettura di 191 byte in TopView; le osservazioni sotto conservano il loro ambito storico.
+
 Analisi statica locale dell'8 dicembre 2026. Nessun installer, eseguibile o componente TopView è stato eseguito. Nessuna comunicazione con strumenti. Nessuna modifica al decoder.
 
 ## Risultato verificato e limite

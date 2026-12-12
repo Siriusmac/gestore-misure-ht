@@ -6,7 +6,9 @@
   const fmt = value => Number(value.toPrecision(10)).toString();
   const timeLabel = value => value.replace('T', ' ');
   const roleLabel = role => ({ Avg: 'Media (Avg)', Max: 'Massimo (Max)', Min: 'Minimo (Min)', Value: 'Valore' })[role];
+  const comparison = HTComparison.create(document, window, () => $('channel').value, fmt);
   function reset() {
+    comparison.setRecording(null);
     recording = null;
     for (const id of ['data', 'anomaly']) $(id).hidden = true;
     for (const id of ['meta', 'quality', 'stats', 'channel-info', 'ano-summary', 'ano-warning']) $(id).textContent = '';
@@ -58,6 +60,7 @@
       }
       $('family').value = ''; $('candidates').checked = false;
       options(); $('data').hidden = false;
+      comparison.setRecording(recording);
       draw(); drawAno();
       $('status').textContent = 'File aperti; struttura verificata. ' + recording.channels.length + ' canali · ' + recording.fields.length + ' campi fisici. Interpretazione sperimentale.';
     } catch (error) {

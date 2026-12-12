@@ -1,0 +1,44 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { decodeRecording } = require('../src/decoder.js');
+const { rangeSeries, decimal, groupKey } = require('../src/comparison.js');
+const { fixture } = require('./fixtures.cjs');
+
+test('confronto usa la statistica selezionata e valuta solo i record visibili e disponibili', () => {
+  const { hed, per, put } = fixture(5);
+  put(1, 1, 127);
+  put(2, 1, -1);
+  put(3, 1, 126);
+  put(4, 1, 140);
+  const rec = decodeRecording({ hed, per });
+  const [avg, max] = rec.channel('V1').fields;
+  const limit = decimal('126,0');
+  assert.deepEqual(rangeSeries(rec, max, 1, 3, limit, 'above'), {
+    values: [127, null, 126], hits: [true, false, false], count: 1, missing: 1
+  });
+  assert.equal(rangeSeries(rec, avg, 1, 3, limit, 'above').count, 0);
+  assert.equal(rangeSeries(rec, max, 1, 3, 128, 'below').count, 2);
+  assert.equal(rangeSeries(rec, max, 1, 3, decimal(''), 'above').count, 0);
+});
+
+test('solo unità note coincidenti condividono la scala', () => {
+  const { hed, per } = fixture();
+  const rec = decodeRecording({ hed, per });
+  assert.equal(groupKey(rec.channel('V1')), groupKey(rec.channel('V2')));
+  assert.notEqual(groupKey(rec.channel('V1')), groupKey(rec.channel('I1')));
+  assert.notEqual(groupKey(rec.channel('V_bat')), groupKey(rec.channel('I_bat')));
+  assert.equal(rec.channel('Pt+').unit, 'W');
+  assert.equal(rec.channel('Qti+').unit, 'VAR');
+  assert.equal(rec.channel('St+').unit, 'VA');
+  assert.equal(rec.channel('u2').unit, '%');
+  assert.equal(rec.channel('u0').unit, null);
+  for (const input of ['Infinity', '1e500', '1,2.3', '0x10', 'foo']) assert.equal(decimal(input), null);
+});
+
+test('l’uguaglianza con una soglia decimale non genera falsi superamenti', () => {
+  const { hed, per, put } = fixture(2);
+  put(0, 0, 3, -1);
+  put(1, 0, 31, -2);
+  const rec = decodeRecording({ hed, per });
+  assert.deepEqual(rangeSeries(rec, rec.channel('V1').fields[0], 0, 1, decimal('0,3'), 'above').hits, [false, true]);
+});

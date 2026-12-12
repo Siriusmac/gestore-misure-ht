@@ -14,3 +14,21 @@ Il superamento dei test strutturali non certifica l'accuratezza metrologica o la
 La [traccia GDATA](../reverse-engineering/GDATA-static.md) collega il ricevitore seriale/socket al salvataggio PER, senza individuare calcoli dpf nel percorso. Verificare provenienza e produttore del payload prima di interpretare i Min/Max a 1. PDF puntuale della medesima registrazione utile; tenere separati record, grafici aggregati e riepiloghi ricalcolati. Selettore nativo Safari riaperto e visibilità confermata dall'utente dopo Esc; nessun intervento al runtime giustificato dall'osservazione.
 
 Pubblicazione documentale autorizzata l’8 dicembre: commit e push su main con deploy Pages; verificare gli esiti in current-state.md. Nessuna estensione del decoder.
+
+## Confronto CSV del 12 dicembre 2026
+
+[Confronto completato](../reverse-engineering/TopView-CSV-validation.md) sui 534 campi comuni del campione: oltre un milione di valori e tutti i timestamp coincidenti. Cinque campi assenti dall'export restano non confrontati; energie aggiuntive da tenere separate dai campi PER. La v0.3.0 recepisce le diciture di evidenza e le unità sostenute dall'export con i limiti del singolo campione. Altri profili, cause dpf, semantica universale FFFF00 e metrologia ancora aperti. Nessun deploy nuovo di questa sola ricerca.
+
+Fonte statica aggiuntiva: [HTAnalisys iOS](../reverse-engineering/HTAnalisys-static.md). Verificare associazione di 15700PQA al modello e differenze 191/195 byte e A5/A0 prima di riutilizzare i metadati. Nessuna estensione o esecuzione autorizzata dalla sola ricognizione.
+
+[Approfondimento iOS](../reverse-engineering/HTAnalisys-protocol-followup.md): famiglia 15700 collegata al PQA820 in TopView; percorso generico A4/A5 verificato. Anche TopView legge 191 byte dall'HED; origine dei quattro byte eccedenti ancora aperta. Demo accessibile senza account. Restano da dimostrare il binding esatto iOS e la provenienza del campione; nessuna modifica al decoder.
+
+## Grafici multicanale e superamenti
+
+La v0.3.0 implementa confronto fino a otto canali, intervallo e cursore sincronizzati, soglie per statistica e conteggio dei superamenti concomitanti. Le configurazioni valgono per la registrazione aperta. Restano da valutare esportazione degli eventi da soglia, intervallo selezionabile per data/ora e prestazioni su serie molto grandi.
+
+L'obiettivo indicato dall'utente è confrontare i fenomeni di power quality lungo la stessa registrazione. Consentire la selezione di più canali e la sovrapposizione sullo stesso asse temporale, con zoom e cursore condivisi. Usare un unico asse dei valori a parità di unità. Per grandezze con unità diverse, usare assi chiaramente etichettati oppure pannelli sincronizzati sulla stessa griglia temporale.
+
+La soglia è configurabile per canale, unità e statistica. Per esempio, un limite superiore applicato al Max rileva intervalli in cui almeno un estremo supera il limite. Una soglia sul valore Avg risponde a una domanda diversa. Evidenziare gli intervalli interessati e permettere di risalire al timestamp, al valore, al canale e alla regola. Mostrare insieme gli intervalli concomitanti e mantenere visibili candidati mancanti ed estremi incoerenti. Evitare interpolazioni che facciano apparire misure dove mancano dati.
+
+La griglia comune usa i timestamp civili della stessa acquisizione e il periodo d'integrazione. Sul campione i 1.880 timestamp a 5 secondi coincidono con l'export TopView. Una coincidenza nello stesso intervallo consente di esplorare la correlazione temporale. Per distinguere l'ordine degli eventi all'interno di un intervallo servono dati a risoluzione più alta, ad esempio un evento ANO attribuito con evidenza. La coda HED e il binding iOS restano oggetto di [analisi separata](../reverse-engineering/HTAnalisys-selection-and-HED-tail.md).

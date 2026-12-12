@@ -1,4 +1,82 @@
-# Handoff — ricerca statica e pubblicazione, 8 dicembre 2026
+# Handoff — confronto CSV TopView, 12 dicembre 2026
+
+## v0.3.0 — confronto multicanale
+
+La webapp sovrappone fino a otto canali con la stessa unità e sincronizza i pannelli con scale diverse. Intervallo e cursore sono condivisi. La soglia opzionale per serie usa Avg, Min, Max o valore singolo e segnala i record sopra o sotto il limite. FFFF00 resta escluso dal confronto e dalle soglie. Il controllo dei limiti usa la rappresentazione decimale del valore per evitare falsi superamenti in caso di uguaglianza. Gli estremi incoerenti restano leggibili al cursore.
+
+Interfaccia ed esportazioni riportano le unità sostenute dal CSV TopView per P/Q/S, DC e u2. Le evidenze distinguono 534 campi confrontati e cinque campi assenti dal CSV. Il decoder conserva il profilo e il formato supportati. Le impostazioni del confronto valgono per la registrazione aperta e si azzerano a un nuovo caricamento.
+
+### Test Node e Python
+
+23 test Node e 11 Python superati. Fixture sintetiche e controllo di uguaglianza decimale, marcatori e statistiche selezionate.
+
+### Verifica browser
+
+Chrome 159.0.8154.58 e WebKit 26.5 automatizzato su desktop 1280×960 e mobile 390×844. Verificati importazione, sovrapposizione 2+1, soglie, intervallo, cursore, due CSV, rimozione e nuovo caricamento dopo PER malformato. Nessun errore console né richieste esterne. Safari reale era in uso al tentativo di apertura della versione locale. Nessuna modifica alle impostazioni Safari e nessun collaudo Safari di questa versione.
+
+## Selezione iOS e coda HED
+
+Nel [nuovo approfondimento](../reverse-engineering/HTAnalisys-selection-and-HED-tail.md), il controllo Swift su `15700PQA` è stato risolto come `String.contains` usato nella navigazione. L'associazione di PQA820 alla famiglia 15700 è verificata in TopView. Resta aperto quale risorsa selezioni iOS quando riconosce un PQA820. Nessuna esecuzione o comunicazione con lo strumento in questa sessione.
+
+Sul percorso HED di TopView, la copia in-place sposta i byte a sinistra di uno e conserva la lunghezza del buffer. I due ultimi byte risultano quindi uguali se il campione proviene da quel percorso. I quattro byte oltre l'header di 191 byte restano solo parzialmente spiegati. Verifiche statiche sui binari originali e script esterni al repository. Pages verificato built al commit 4d275f1. Lavoro documentale locale, senza commit, push o deploy.
+
+La [roadmap](roadmap.md) ora descrive il flusso di confronto multicanale e le soglie per singolo canale. L'implementazione resta un intervento separato.
+
+### Test Node — selezione iOS e coda HED
+
+20 test sintetici superati.
+
+### Test Python — selezione iOS e coda HED
+
+11 test sintetici superati. Verifica statica esterna superata su sei metodi .NET, chiamata Swift e ramo di navigazione, punti di lettura GDATA ed effetto della copia sovrapposta. Link locali e diff verificati.
+
+## Approfondimento HTAnalisys — famiglia, header e comandi
+
+Il [seguito della ricerca iOS](../reverse-engineering/HTAnalisys-protocol-followup.md) verifica che TopView include PQA820 nella famiglia interna 15700 e che il binario iOS costruisce la costante 15700PQA. La scelta precisa della risorsa iOS per un PQA820 collegato resta non osservata. A4/A5 sono presenti anche in GDATA e nel percorso generico selezionabile dai metadati PQA820; A0 appartiene al diverso metodo seguito prima, quindi non prova incompatibilità.
+
+Tre metodi TopView leggono solo 191 byte dell'HED, coerentemente con lo schema iOS. Il campione fisico è di 195 byte: quattro byte aggiuntivi non acquisiti da quei reader, origine ancora sconosciuta. Non aggiungere supporto a HED 191 o cambiare il decoder senza prove dedicate.
+
+Autorizzato dall'utente, avviato HTAnalisys: «Scopri la versione demo» permette accesso senza account; Documentazione elenca PQA 820. Nessuna credenziale, importazione reale o connessione a strumenti. Nessun TopView o DLL Windows eseguito. Accesso al contenitore dati negato dal sistema, non aggirato. Nessuna decifratura o lettura di memoria.
+
+Controllo statico su 13 metodi gestiti, FieldRVA, catalogo strumenti, nomi/thunk e quattro ancore GDATA, costante ARM64 e JSON. Evidenze solo fuori dal repository. Modifiche precedenti CSV/iOS preservate; webapp invariata. Main 4d275f1 e Pages built verificati; nessun commit/push/deploy nuovo.
+
+### Test Node — approfondimento protocollo iOS
+
+20 test sintetici superati. Nessun file runtime o test modificato.
+
+### Test Python — approfondimento protocollo iOS
+
+11 test sintetici superati. Verifica statica locale superata sui 13 metodi gestiti e sulle ancore documentate; hash app, protocolli e GDATA invariati, link locali e diff controllati. Prova demo distinta dalle analisi statiche; nessuna validazione del parser tramite registrazione reale nell'app iOS.
+
+## Fonte aggiuntiva HTAnalisys iOS — 12 dicembre 2026
+
+La [ricognizione statica del bundle](../reverse-engineering/HTAnalisys-static.md) identifica HTAnalisys 3.2.0 build 165, sette protocolli JSON e nomi di parser delle registrazioni. La risorsa 15700PQA condivide alcuni offset HED, ma dichiara header di 191 byte contro i 195 attuali e comando blocchi A5 contro A0 del percorso GDATA esaminato. Associazione al PQA820 non risolta; nessuna nuova regola FFFF00/dpf verificata. Il binario dichiara una porzione cifrata: nessun aggiramento, nessuna esecuzione o comunicazione. Risorse complete e manifest solo in `/private/tmp/ht-ios-static`.
+
+Preesistenti modifiche del confronto CSV preservate. Runtime invariato e nessuna nuova configurazione supportata. Pages verificato built al commit 4d275f1; nessun commit/push/deploy nuovo. Prossimo approfondimento: associazione modello/protocollo e percorsi numerici leggibili, mantenendo distinte somiglianze ed equivalenza del formato.
+
+### Test Node — ricognizione iOS
+
+20 test sintetici superati; runtime invariato.
+
+### Test Python — ricognizione iOS
+
+11 test sintetici superati. Hash del bundle invariati, link locali e diff controllati; soltanto documentazione modificata. Nessun test in esecuzione dell'app iOS o del browser effettuato.
+
+## Confronto CSV TopView — 12 dicembre 2026
+
+Il [rapporto CSV](../reverse-engineering/TopView-CSV-validation.md) confronta il nuovo export fornito dall'utente con HED/PER: 534 campi comuni × 1.880 righe = 1.003.920 valori, tutti esattamente coincidenti in Decimal; tutti i timestamp coincidono, passo 5 s. Controllato separatamente anche il decoder runtime Node: soli scarti float64 di rappresentazione, nessun errore oltre tale precisione. FFFF00 esportato come −1 in 133.533 celle; confermati 35.625 negativi con altra codifica. Le 82 eccezioni freq e le 661/233 dpf sono presenti anche nell'export; origine e semantica universale restano aperte.
+
+Cinque campi del modello assenti dall'export: u0 Avg/Max/Min, V_bat e I_bat. Il CSV aggiunge 32 colonne energetiche, numericamente compatibili con integrali cumulativi delle potenze, senza ricostruzione esatta dell'algoritmo. Unità dichiarate nell'export documentate nel rapporto; nessuna estensione dei profili o modifica runtime. I testi di evidenza della UI restano quelli della versione pubblicata e richiedono un aggiornamento dedicato.
+
+Originali e risultati completi fuori dal repository, in `/private/tmp/ht-csv-validation`; nessun TopView o DLL eseguito. Checkout iniziale pulito su main, commit 4d275f1; Pages verificato built sul medesimo commit, root main. Nessun nuovo commit/push/deploy o collaudo browser in questa sessione. Le sezioni precedenti/successive descrivono gli stati storici e non annullano il nuovo confronto.
+
+### Test Node — confronto CSV
+
+20 test sintetici superati. Confronto indipendente del decoder runtime su tutti i 1.003.920 valori comuni e tutti i timestamp completato; nessun errore oltre la rappresentazione float64.
+
+### Test Python — confronto CSV
+
+11 test sintetici superati. Confronto Decimal senza tolleranza su tutti i valori comuni, conteggi e anomalie verificati. Hash degli originali invariati; link locali e diff controllati. Nessun materiale reale incluso nel repository.
 
 ## Pubblicazione della ricerca — 8 dicembre 2026
 
