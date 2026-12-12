@@ -6,11 +6,22 @@
   'use strict';
   const colors = ['#2865c8', '#a65313', '#138166', '#9638ac', '#bf3558', '#137a95', '#8a6c0b', '#6453c8', '#576630'];
   const band = 'rgba(204, 76, 52, .22)';
+  function filterAnalysis(analysis, ignoredRecords) {
+    const excluded = new Set(analysis.records.filter(index => ignoredRecords.has(index)));
+    return {
+      ...analysis,
+      excluded,
+      records: analysis.records.filter(index => !excluded.has(index)),
+      hits: analysis.hits.map((hit, offset) => hit && !excluded.has(analysis.first + offset))
+    };
+  }
   function curves(recording, analysis, choices) {
     return choices.map(({ channel, field, color }) => {
       const { values } = comparison.rangeSeries(recording, field, analysis.first, analysis.last, null, 'above');
       let min = Infinity, max = -Infinity;
-      for (const value of values) {
+      for (let offset = 0; offset < values.length; offset++) {
+        if (analysis.excluded?.has(analysis.first + offset)) values[offset] = null;
+        const value = values[offset];
         if (value === null) continue;
         min = Math.min(min, value);
         max = Math.max(max, value);
@@ -84,5 +95,5 @@
       ctx.fillText('Nessuna curva selezionata', left + 6, top + 18);
     }
   }
-  return { colors, curves, draw };
+  return { colors, curves, draw, filterAnalysis };
 });

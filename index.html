@@ -19,7 +19,7 @@
 <body>
   <header>
     <h1>Gestore Misure HT</h1>
-    <p class="muted">PQA820 · v0.4.0 · Elaborazione locale · Nessun invio delle registrazioni</p>
+    <p class="muted">PQA820 · v0.4.1 · Elaborazione locale · Nessun invio delle registrazioni</p>
   </header>
   <main>
     <section aria-labelledby="import-title">
@@ -118,7 +118,7 @@
             <h4>Record oltre soglia</h4>
             <button type="button" id="assist-pdf" disabled>Esporta PDF</button>
           </div>
-          <p id="assist-report-count"></p>
+          <p id="assist-report-count" role="status"></p>
           <p id="assist-pdf-status" role="status"></p>
           <ol id="assist-records"></ol>
           <div id="assist-pages" class="controls" hidden>
@@ -128,14 +128,20 @@
           </div>
         </div>
         <section id="assist-detail" class="measure-module" hidden aria-labelledby="assist-detail-title">
-          <h4 id="assist-detail-title" tabindex="-1"></h4>
+          <div class="module-heading">
+            <h4 id="assist-detail-title" tabindex="-1" aria-live="polite"></h4>
+            <div class="assist-detail-navigation">
+              <button type="button" id="assist-detail-prev" aria-label="Record anomalo precedente" disabled>‹</button>
+              <button type="button" id="assist-detail-next" aria-label="Record anomalo successivo" disabled>›</button>
+            </div>
+          </div>
           <p id="assist-detail-reason"></p>
           <p class="muted">Le famiglie sotto mostrano i valori del medesimo record. I marcatori e gli estremi incoerenti sono indicati accanto alle misure.</p>
           <div id="assist-families"></div>
         </section>
         <section id="assist-overview" class="measure-module" hidden aria-labelledby="assist-overview-title">
           <h4 id="assist-overview-title">Grafico riepilogativo</h4>
-          <p class="muted">Attiva le famiglie da confrontare e scegli la curva di ciascuna. Le fasce colorate indicano tutti i record oltre soglia dell’intervallo.</p>
+          <p class="muted">Attiva le famiglie da confrontare e scegli la curva di ciascuna. Le fasce colorate indicano i record oltre soglia. Le curve si interrompono in corrispondenza dei record ignorati.</p>
           <div id="assist-curves"></div>
           <div class="chart-scroll" tabindex="0" aria-label="Grafico riepilogativo scorribile">
             <canvas id="assist-overview-plot" role="img"></canvas>

@@ -1,6 +1,6 @@
 # Gestore Misure HT
 
-Webapp indipendente **v0.4.0** per registrazioni HT Instruments, con elaborazione locale nel browser e priorità a Safari su macOS. Nessun servizio a pagamento, dipendenza runtime esterna, codice proprietario o software Windows necessario.
+Webapp indipendente **v0.4.1** per registrazioni HT Instruments, con elaborazione locale nel browser e priorità a Safari su macOS. Nessun servizio a pagamento, dipendenza runtime esterna, codice proprietario o software Windows necessario.
 
 Applicazione: https://siriusmac.github.io/gestore-misure-ht/
 
@@ -20,9 +20,11 @@ In Assistita scegli una famiglia e un canale, quindi statistica, direzione e sog
 
 ### Report assistito
 
-Il riepilogo usa l'intervallo analizzato. Attiva le famiglie e scegli canale e statistica della curva per ciascuna. Le fasce verticali segnano tutti i record oltre soglia. Usa **Includi nel report** per scegliere quali record documentare.
+Il riepilogo usa l'intervallo analizzato. Attiva le famiglie e scegli canale e statistica della curva per ciascuna. Le fasce verticali segnano i record oltre soglia.
 
-Il PDF assistito contiene le tabelle di tutte le famiglie per ciascun record spuntato. L’ultima pagina mostra il riepilogo con le sole curve attive. Le fasce mantengono il contesto di tutti i superamenti rilevati, compresi quelli privi di dettaglio nel report.
+Tutti i record rilevati entrano nel report per impostazione iniziale. La spunta **Ignora** esclude il dettaglio dal PDF e rimuove la fascia e i valori del record dalle curve del riepilogo. La finestra temporale resta la stessa. Le frecce nel dettaglio scorrono tutti i record rilevati, compresi quelli ignorati, per permettere di riesaminarli.
+
+Il PDF assistito contiene i dati di tutte le famiglie per ogni record incluso. L’ultima pagina mostra le curve attive e i superamenti mantenuti nel riepilogo.
 
 ## Confronto di più canali
 

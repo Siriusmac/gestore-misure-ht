@@ -71,9 +71,9 @@
     const limit = $('assist-limit'), direction = $('assist-direction');
     const first = $('assist-first'), last = $('assist-last');
     const detail = $('assist-detail'), result = $('assist-result'), canvas = $('assist-plot');
-    const reportRecords = new Set(), curveOptions = new Map();
+    const ignoredRecords = new Set(), curveOptions = new Map();
     const overviewCanvas = $('assist-overview-plot');
-    let recording = null, analysis = null, page = 0, selected = null, timer, visibleCurves = [];
+    let recording = null, analysis = null, page = 0, selected = null, timer, summaryAnalysis = null, visibleCurves = [];
     let curvesTouched = false;
     function element(tag, text) {
       const node = document.createElement(tag);
@@ -89,7 +89,7 @@
       select.replaceChildren(...nodes);
     }
     function resetResult(message) {
-      analysis = null;
+      analysis = summaryAnalysis = null;
       selected = null;
       page = 0;
       result.hidden = detail.hidden = $('assist-overview').hidden = true;
@@ -106,7 +106,7 @@
     function setRecording(next) {
       clearTimeout(timer);
       recording = next;
-      reportRecords.clear();
+      ignoredRecords.clear();
       curveOptions.clear();
       visibleCurves = [];
       curvesTouched = false;
@@ -156,8 +156,6 @@
       const field = current.fields.find(field => field.role === role.value);
       if (!field) return;
       analysis = { ...scan(recording, field, bounds, threshold, direction.value), channel: current, field, threshold, direction: direction.value };
-      const detected = new Set(analysis.records);
-      for (const index of reportRecords) if (!detected.has(index)) reportRecords.delete(index);
       if (!curvesTouched) {
         for (const [name, entry] of curveOptions) {
           entry.flag.checked = name === current.family;
@@ -199,18 +197,21 @@
         button.onclick = () => inspect(index);
         const row = element('div');
         row.className = 'assist-record-item';
-        const include = element('input');
-        include.type = 'checkbox';
-        include.checked = reportRecords.has(index);
-        include.setAttribute('aria-label', 'Includi nel report il record ' + (index + 1));
-        include.onchange = () => {
-          if (include.checked) reportRecords.add(index);
-          else reportRecords.delete(index);
+        const ignore = element('input');
+        ignore.type = 'checkbox';
+        ignore.checked = ignoredRecords.has(index);
+        ignore.setAttribute('aria-label', 'Ignora il record ' + (index + 1));
+        ignore.onchange = () => {
+          if (ignore.checked) ignoredRecords.add(index);
+          else ignoredRecords.delete(index);
+          updateCurves();
           updateReportCount();
+          if (selected === index) describeRecord(index);
+          drawOverview();
         };
         const label = element('label');
-        label.append(include);
-        label.append(element('span', 'Includi nel report'));
+        label.append(ignore);
+        label.append(element('span', 'Ignora'));
         row.append(button);
         row.append(label);
         item.append(row);
@@ -273,7 +274,8 @@
         const item = recording.channel(entry.channel.value);
         choices.push({ channel: item, field: item.fields.find(field => field.role === entry.role.value), color: entry.color });
       }
-      visibleCurves = overview.curves(recording, analysis, choices);
+      summaryAnalysis = overview.filterAnalysis(analysis, ignoredRecords);
+      visibleCurves = overview.curves(recording, summaryAnalysis, choices);
       overviewCanvas.style.minWidth = Math.max(0, visibleCurves.length * 65 + 280) + 'px';
     }
     function drawOverview() {
@@ -281,15 +283,17 @@
       const width = overviewCanvas.clientWidth, height = 310, ratio = window.devicePixelRatio || 1;
       overviewCanvas.width = width * ratio;
       overviewCanvas.height = height * ratio;
-      overviewCanvas.setAttribute('aria-label', 'Riepilogo con fasce dei record oltre soglia. Curve: ' +
+      overviewCanvas.setAttribute('aria-label', 'Riepilogo con fasce dei record oltre soglia non ignorati. Curve: ' +
         (visibleCurves.map(entry => entry.channel.code).join(', ') || 'nessuna'));
       const ctx = overviewCanvas.getContext('2d');
       ctx.scale(ratio, ratio);
-      overview.draw(ctx, width, height, recording, analysis, visibleCurves, fmt, unit, window.getComputedStyle(document.body).color);
+      overview.draw(ctx, width, height, recording, summaryAnalysis, visibleCurves, fmt, unit, window.getComputedStyle(document.body).color);
     }
     function updateReportCount() {
-      $('assist-report-count').textContent = 'Record selezionati per il PDF: ' + reportRecords.size;
-      $('assist-pdf').disabled = !reportRecords.size;
+      const included = summaryAnalysis.records.length;
+      $('assist-report-count').textContent = 'Record nel PDF: ' + included + ' · Ignorati: ' +
+        summaryAnalysis.excluded.size;
+      $('assist-pdf').disabled = included === 0;
     }
     function reportImage() {
       const canvas = element('canvas'), width = 1120, height = 720;
@@ -306,8 +310,8 @@
       ctx.fillText(time(recording, analysis.first) + ' – ' + time(recording, analysis.last) + ' · ora dello strumento', 22, 64);
       const direction = analysis.direction === 'below' ? '<' : '>';
       ctx.fillText('Regola: ' + analysis.channel.code + ' · ' + roles[analysis.field.role] + ' ' + direction + ' ' +
-        fmt(analysis.threshold) + ' ' + unit(analysis.channel) + ' · Fasce: ' + analysis.records.length +
-        ' · Record documentati: ' + reportRecords.size, 22, 87, width - 44);
+        fmt(analysis.threshold) + ' ' + unit(analysis.channel) + ' · Record documentati: ' + summaryAnalysis.records.length +
+        ' · Ignorati: ' + summaryAnalysis.excluded.size, 22, 87, width - 44);
       visibleCurves.forEach(({ channel, field, color }, i) => {
         const x = 22 + (i % 3) * 365, y = 116 + Math.floor(i / 3) * 21;
         ctx.fillStyle = color;
@@ -317,15 +321,14 @@
       });
       const top = 130 + Math.ceil(visibleCurves.length / 3) * 21;
       ctx.translate(22, top);
-      overview.draw(ctx, width - 44, height - top - 27, recording, analysis, visibleCurves, fmt, unit, '#172234');
+      overview.draw(ctx, width - 44, height - top - 27, recording, summaryAnalysis, visibleCurves, fmt, unit, '#172234');
       return canvas;
     }
     $('assist-pdf').onclick = () => {
-      if (!analysis || !reportRecords.size) return;
+      if (!summaryAnalysis?.records.length) return;
       $('assist-pdf-status').textContent = '';
       try {
-        const marked = analysis.records.filter(index => reportRecords.has(index));
-        downloadReport(reportImage(), reportPages(recording, analysis, marked, fmt));
+        downloadReport(reportImage(), reportPages(recording, analysis, summaryAnalysis.records, fmt));
       } catch {
         $('assist-pdf-status').textContent = 'Impossibile generare il PDF del report.';
       }
@@ -356,20 +359,32 @@
       wrapper.append(node);
       return wrapper;
     }
-    function inspect(index) {
+    function describeRecord(index) {
+      $('assist-detail-reason').textContent = analysis.channel.code + ' · ' + roles[analysis.field.role] +
+        ' · ' + fmt(analysis.values[index - analysis.first]) + ' ' + unit(analysis.channel) +
+        (analysis.direction === 'below' ? ' sotto ' : ' sopra ') + fmt(analysis.threshold) + '.' +
+        (ignoredRecords.has(index) ? ' Record ignorato nel report e nel riepilogo.' : '');
+    }
+    function inspect(index, focusTitle = true) {
+      const current = analysis.records.indexOf(index);
+      if (current < 0) return;
       selected = index;
+      page = Math.floor(current / pageSize);
       renderPage();
       detail.hidden = false;
       $('assist-detail-title').textContent = 'Record ' + (index + 1) + ' · ' + time(recording, index);
-      $('assist-detail-reason').textContent = analysis.channel.code + ' · ' + roles[analysis.field.role] +
-        ' · ' + fmt(analysis.values[index - analysis.first]) + ' ' + unit(analysis.channel) +
-        (analysis.direction === 'below' ? ' sotto ' : ' sopra ') + fmt(analysis.threshold) + '.';
+      $('assist-detail-prev').disabled = current === 0;
+      $('assist-detail-next').disabled = current === analysis.records.length - 1;
+      describeRecord(index);
       const families = $('assist-families');
+      const expanded = focusTitle ? new Set([analysis.channel.family]) :
+        new Set(Array.from(families.children).filter(group => group.open).map(group => group.dataset.family));
       families.replaceChildren();
       for (const [name, rows] of recordFamilies(recording, index)) {
         const group = element('details');
+        group.dataset.family = name;
         group.append(element('summary', name + ' · ' + rows.length + ' canali'));
-        group.open = name === analysis.channel.family;
+        group.open = expanded.has(name);
         let populated = false;
         const show = () => {
           if (!group.open || populated) return;
@@ -381,8 +396,15 @@
         families.append(group);
       }
       draw();
-      $('assist-detail-title').focus();
+      if (focusTitle || document.activeElement?.disabled) $('assist-detail-title').focus();
     }
+    function navigateDetail(step) {
+      if (!analysis || selected === null) return;
+      const next = analysis.records[analysis.records.indexOf(selected) + step];
+      if (next !== undefined) inspect(next, false);
+    }
+    $('assist-detail-prev').onclick = () => navigateDetail(-1);
+    $('assist-detail-next').onclick = () => navigateDetail(1);
     function line(ctx, x1, y1, x2, y2) {
       ctx.beginPath();
       ctx.moveTo(x1, y1);

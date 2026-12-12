@@ -1,4 +1,16 @@
-# Handoff — v0.4.0, modalità assistita e icona
+# Handoff — v0.4.1, Ignora e navigazione record
+
+## v0.4.1 — Ignora e navigazione dei record
+
+Tutti i record oltre soglia entrano nel report per impostazione iniziale. La spunta Ignora esclude il record dalle pagine di dettaglio PDF e dal grafico riepilogativo. Il punto e la fascia vengono rimossi con un’interruzione delle curve, senza cambiare l’intervallo temporale. Il grafico della regola e la lista rimangono disponibili per riesaminare tutti i rilevamenti.
+
+Le frecce nel titolo del dettaglio passano al rilevamento precedente o successivo, anche fra pagine della lista. Conservano aperte le famiglie già consultate. Gli ignorati restano navigabili perché l’utente possa riesaminarli. Le spunte valgono per la registrazione aperta, anche quando si cambia intervallo.
+
+**Test Node e Python.** 30 test Node e 11 Python superati. Verificati inclusione predefinita, esclusione dei campioni e delle fasce dal riepilogo e conservazione della griglia temporale.
+
+**Verifica browser.** Chrome 159.0.8154.58 e WebKit 26.5 automatizzato su desktop e mobile. Verificate le frecce a cavallo di due pagine, i pulsanti ai limiti, la conservazione delle famiglie aperte, il blocco del PDF a selezione vuota e le fasce dopo Ignora. Il PDF sintetico contiene solo i due record mantenuti e il riepilogo finale, per 27 pagine A4 orizzontali. Safari reale resta da verificare.
+
+**Pubblicazione.** Prima del rilascio, main locale e remoto coincidevano al commit `a6acb9d` e Pages risultava built. Le sezioni seguenti documentano le versioni precedenti.
 
 ## v0.4.0 — modalità assistita, report e icona
 

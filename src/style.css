@@ -75,3 +75,5 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .assist-curve-options { margin-top: 6px; }
 #assist-overview-plot { height: 310px; cursor: default; }
 #assist-pdf-status:empty { display: none; }
+.assist-detail-navigation { display: flex; flex-shrink: 0; gap: 6px; }
+.assist-detail-navigation button { min-width: 44px; min-height: 44px; font-size: 1.3rem; line-height: 1; }

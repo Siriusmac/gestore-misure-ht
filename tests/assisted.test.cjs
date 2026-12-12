@@ -65,3 +65,22 @@ test('il riepilogo usa solo le curve richieste nella finestra di analisi', () =>
   assert.deepEqual(series.map(entry => entry.channel.code), ['I1']);
   assert.deepEqual(series[0].values, [42, null]);
 });
+
+test('tutti i record rilevati sono inclusi per default e Ignora toglie fasce e campioni senza cambiare la griglia', () => {
+  const { curves, filterAnalysis } = require('../src/assisted-overview.js');
+  const { hed, per, put } = fixture(5);
+  [220, 212, 214, 218, 215].forEach((value, i) => put(i, 2, value));
+  const rec = decodeRecording({ hed, per });
+  const channel = rec.channel('V1'), field = channel.fields[2];
+  const scanResult = scan(rec, field, { first: 1, last: 4 }, 216, 'below');
+  assert.deepEqual(filterAnalysis(scanResult, new Set()).records, [1, 2, 4]);
+  const filtered = filterAnalysis(scanResult, new Set([2, 3]));
+  assert.deepEqual([...filtered.excluded], [2]);
+  assert.deepEqual(filtered.records, [1, 4]);
+  assert.deepEqual(filtered.hits, [true, false, false, true]);
+  assert.equal(filtered.first, 1);
+  assert.equal(filtered.last, 4);
+  const [series] = curves(rec, filtered, [{ channel, field, color: '#000' }]);
+  assert.deepEqual(series.values, [212, null, 218, 215]);
+  assert.deepEqual(scanResult.records, [1, 2, 4]);
+});

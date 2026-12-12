@@ -38,3 +38,5 @@ La v0.3.2 introduce campi PER/HED/ANO separati, grafici di famiglia richiudibili
 La v0.4.0 introduce la scelta Manuale/Assistita, con ricerca di record oltre soglia in un canale e dettaglio delle nove famiglie allo stesso timestamp. L’estensione a più regole contemporanee, il raggruppamento di episodi e la classificazione ANO restano separati.
 
 La v0.4.0 offre in Assistita un report PDF dei record spuntati, con dati di tutte le famiglie e riepilogo finale con le curve attive e le fasce di tutti i superamenti.
+
+La v0.4.1 include per impostazione iniziale tutti i rilevamenti nel report. Ignora esclude record e fasce dal riepilogo e dal PDF. Le frecce nel dettaglio scorrono i rilevamenti.
