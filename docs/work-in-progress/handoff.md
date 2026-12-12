@@ -14,6 +14,10 @@ Interfaccia ed esportazioni riportano le unità sostenute dal CSV TopView per P/
 
 Chrome 159.0.8154.58 e WebKit 26.5 automatizzato su desktop 1280×960 e mobile 390×844. Verificati importazione, sovrapposizione 2+1, soglie, intervallo, cursore, due CSV, rimozione e nuovo caricamento dopo PER malformato. Nessun errore console né richieste esterne. Safari reale era in uso al tentativo di apertura della versione locale. Nessuna modifica alle impostazioni Safari e nessun collaudo Safari di questa versione.
 
+### Pubblicazione verificata
+
+La v0.3.0 è stata pubblicata da main con il commit `f1666df`. [GitHub Actions](https://github.com/Siriusmac/gestore-misure-ht/actions/runs/49019343082) e [GitHub Pages](https://github.com/Siriusmac/gestore-misure-ht/actions/runs/49019341732) completati con successo. La pagina e tutti gli asset runtime pubblici hanno risposto HTTP 200 e coincidono byte per byte con i file del commit. Ripetuto il flusso browser completo con fixture sintetiche sul sito pubblico in Chrome, a entrambe le larghezze. Nessuna registrazione reale, esportazione originale o risorsa proprietaria pubblicata. Il workflow gestito di Pages ha segnalato una deprecazione della versione Node attesa da upload-artifact e ha completato il deploy.
+
 ## Selezione iOS e coda HED
 
 Nel [nuovo approfondimento](../reverse-engineering/HTAnalisys-selection-and-HED-tail.md), il controllo Swift su `15700PQA` è stato risolto come `String.contains` usato nella navigazione. L'associazione di PQA820 alla famiglia 15700 è verificata in TopView. Resta aperto quale risorsa selezioni iOS quando riconosce un PQA820. Nessuna esecuzione o comunicazione con lo strumento in questa sessione.
