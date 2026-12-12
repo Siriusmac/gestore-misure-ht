@@ -54,3 +54,24 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .family-chart-toggle { margin-top: 12px; border-top: 1px solid #8885; padding-top: 9px; }
 .family-chart-toggle > summary { cursor: pointer; font-weight: 600; width: fit-content; }
 #pdf-status:empty { display: none; }
+.mode-choice { padding: 10px 12px 0; border: 1px solid #8886; border-radius: 8px; margin: 16px 0; }
+.mode-choice legend { font-weight: 650; }
+.mode-choice button[aria-pressed=true] { border-color: #3478df; outline: 1px solid #3478df; }
+#assist-rule > .controls { margin-top: 12px; }
+#assist-plot { display: block; width: 100%; height: 245px; }
+#assist-records { padding-left: 1.8rem; }
+#assist-records li { margin: 6px 0; }
+#assist-records button { text-align: left; }
+#assist-records button[aria-pressed=true] { border-color: #3478df; outline: 1px solid #3478df; }
+#assist-families details { padding: 10px 0; border-top: 1px solid #8885; }
+#assist-families summary { cursor: pointer; font-weight: 600; }
+.assist-table { overflow: auto; margin: 8px 0 0; max-height: 340px; }
+.assist-table table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.assist-table th, .assist-table td { padding: 7px; border-bottom: 1px solid #8885; text-align: left; vertical-align: top; }
+.assist-record-item { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.assist-record-item label, .assist-curve-toggle { display: inline-flex; gap: 6px; align-items: center; }
+#assist-curves { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr)); gap: 12px; }
+.assist-curve { border: 1px solid #8885; border-radius: 6px; padding: 8px; min-width: 0; }
+.assist-curve-options { margin-top: 6px; }
+#assist-overview-plot { height: 310px; cursor: default; }
+#assist-pdf-status:empty { display: none; }

@@ -1,0 +1,484 @@
+/* Ricerca per soglia e consultazione dei canali sul medesimo record PER. */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./comparison.js'), require('./assisted-overview.js'));
+  else root.HTAssisted = factory(root.HTComparison, root.HTAssistedOverview);
+})(globalThis, function (comparison, overview) {
+  'use strict';
+  const pageSize = 25;
+  const roles = { Avg: 'Media (Avg)', Max: 'Massimo (Max)', Min: 'Minimo (Min)', Value: 'Valore' };
+  const time = (recording, index) => recording.timestamp(index).replace('T', ' ');
+  const unit = channel => channel.unit ||
+    (channel.family === 'Fattori di potenza' ? 'adimensionale' : 'unità da validare');
+  const candidate = sample => sample.status === 'marcatore_candidato_FFFF00';
+
+  function scan(recording, field, bounds, limit, direction) {
+    const data = comparison.rangeSeries(recording, field, bounds.first, bounds.last, limit, direction);
+    const records = [];
+    data.hits.forEach((hit, offset) => {
+      if (hit) records.push(bounds.first + offset);
+    });
+    return { ...data, records, ...bounds };
+  }
+
+  function recordFamilies(recording, index) {
+    const groups = new Map();
+    for (const channel of recording.channels) {
+      const samples = recording.samples(index, channel.code);
+      const [avg, max, min] = samples;
+      const incoherent = !!min && samples.every(sample => !candidate(sample)) &&
+        !(min.value <= avg.value && avg.value <= max.value);
+      if (!groups.has(channel.family)) groups.set(channel.family, []);
+      groups.get(channel.family).push({ channel, samples, incoherent });
+    }
+    return groups;
+  }
+
+  function reportPages(recording, analysis, selectedRecords, fmt) {
+    const pages = [];
+    const direction = analysis.direction === 'below' ? '<' : '>';
+    for (const index of selectedRecords) {
+      const rows = [...recordFamilies(recording, index).values()].flat();
+      for (let offset = 0; offset < rows.length; offset += 32) {
+        const lines = [];
+        const text = (value, x, y, size, bold) => lines.push({ text: value, x, y, size, bold });
+        text('Analisi assistita PQA820 · Record ' + (index + 1), 27, 559, 17, true);
+        text(time(recording, index) + ' · ora dello strumento · ' + recording.header.periodSeconds + ' s per record', 27, 537, 10);
+        text(analysis.channel.code + ' · ' + roles[analysis.field.role] + ' · valore ' +
+          fmt(analysis.values[index - analysis.first]) + ' ' + unit(analysis.channel) + ' · regola ' +
+          direction + ' ' + fmt(analysis.threshold), 27, 520, 10);
+        text('Canali ' + (offset + 1) + '–' + Math.min(offset + 32, rows.length) + ' di ' + rows.length, 27, 503, 9);
+        const columns = [27, 140, 230, 320, 420, 520, 620, 713];
+        ['Famiglia', 'Canale', 'Unità', 'Avg', 'Max', 'Min', 'Valore', 'Qualità'].forEach((label, i) => text(label, columns[i], 479, 9, true));
+        rows.slice(offset, offset + 32).forEach(({ channel, samples, incoherent }, i) => {
+          const values = { Avg: '', Max: '', Min: '', Value: '' };
+          samples.forEach((sample, j) => {
+            values[channel.fields[j].role] = fmt(sample.value) + (candidate(sample) ? '*' : '');
+          });
+          const cells = [channel.family, channel.code, unit(channel), values.Avg, values.Max, values.Min, values.Value,
+            incoherent ? 'Estremi incoerenti' : ''];
+          cells.forEach((cell, j) => text(cell, columns[j], 461 - i * 13, 9));
+        });
+        text('* FFFF00: marcatore candidato. I valori costituiscono misure integrate nel record indicato.', 27, 30, 9);
+        pages.push(lines);
+      }
+    }
+    return pages;
+  }
+
+  function create(document, window, fmt, downloadReport) {
+    const $ = id => document.getElementById(id);
+    const family = $('assist-family'), channel = $('assist-channel'), role = $('assist-role');
+    const limit = $('assist-limit'), direction = $('assist-direction');
+    const first = $('assist-first'), last = $('assist-last');
+    const detail = $('assist-detail'), result = $('assist-result'), canvas = $('assist-plot');
+    const reportRecords = new Set(), curveOptions = new Map();
+    const overviewCanvas = $('assist-overview-plot');
+    let recording = null, analysis = null, page = 0, selected = null, timer, visibleCurves = [];
+    let curvesTouched = false;
+    function element(tag, text) {
+      const node = document.createElement(tag);
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+    function options(select, choices) {
+      const nodes = choices.map(([value, label]) => {
+        const node = element('option', label);
+        node.value = value;
+        return node;
+      });
+      select.replaceChildren(...nodes);
+    }
+    function resetResult(message) {
+      analysis = null;
+      selected = null;
+      page = 0;
+      result.hidden = detail.hidden = $('assist-overview').hidden = true;
+      $('assist-pdf').disabled = true;
+      $('assist-pdf-status').textContent = '';
+      $('assist-records').replaceChildren();
+      $('assist-families').replaceChildren();
+      $('assist-status').textContent = message;
+    }
+    function fullWindow() {
+      first.value = recording.header.start;
+      last.value = recording.header.last;
+    }
+    function setRecording(next) {
+      clearTimeout(timer);
+      recording = next;
+      reportRecords.clear();
+      curveOptions.clear();
+      visibleCurves = [];
+      curvesTouched = false;
+      $('assist-curves').replaceChildren();
+      options(family, [['', 'Scegli una famiglia'], ...Array.from(new Set(next?.channels.map(c => c.family)), name => [name, name])]);
+      channel.replaceChildren();
+      channel.disabled = true;
+      $('assist-rule').hidden = true;
+      limit.value = '';
+      limit.setAttribute('aria-invalid', 'false');
+      direction.value = 'above';
+      if (next) {
+        first.min = last.min = next.header.start;
+        first.max = last.max = next.header.last;
+        fullWindow();
+      }
+      resetResult('Scegli una famiglia di misure.');
+      if (next) makeCurveOptions();
+    }
+    function channelChanged() {
+      clearTimeout(timer);
+      $('assist-rule').hidden = !channel.value;
+      limit.value = '';
+      limit.setAttribute('aria-invalid', 'false');
+      if (channel.value) {
+        const current = recording.channel(channel.value);
+        options(role, current.fields.map(field => [field.role, roles[field.role]]));
+        $('assist-limit-label').textContent = 'Soglia · ' + unit(current);
+      }
+      resetResult(channel.value ? 'Inserisci una soglia per avviare l’analisi.' : 'Scegli una famiglia di misure.');
+    }
+    function run() {
+      resetResult('');
+      if (!recording || !channel.value) return;
+      const threshold = comparison.decimal(limit.value);
+      limit.setAttribute('aria-invalid', String(threshold === null && !!limit.value.trim()));
+      if (threshold === null) {
+        $('assist-status').textContent = limit.value.trim() ? 'Inserisci una soglia numerica valida.' : 'Inserisci una soglia per avviare l’analisi.';
+        return;
+      }
+      const bounds = comparison.timeWindow(recording, first.value, last.value);
+      if (!bounds) {
+        $('assist-status').textContent = 'Scegli un intervallo che contenga almeno un timestamp della registrazione.';
+        return;
+      }
+      const current = recording.channel(channel.value);
+      const field = current.fields.find(field => field.role === role.value);
+      if (!field) return;
+      analysis = { ...scan(recording, field, bounds, threshold, direction.value), channel: current, field, threshold, direction: direction.value };
+      const detected = new Set(analysis.records);
+      for (const index of reportRecords) if (!detected.has(index)) reportRecords.delete(index);
+      if (!curvesTouched) {
+        for (const [name, entry] of curveOptions) {
+          entry.flag.checked = name === current.family;
+          entry.controls.hidden = !entry.flag.checked;
+          if (!entry.flag.checked) continue;
+          entry.channel.value = current.code;
+          chooseCurveField(entry);
+          entry.role.value = field.role;
+        }
+      }
+      updateCurves();
+      const count = analysis.records.length;
+      const evaluated = analysis.values.length - analysis.missing;
+      const outcome = evaluated === 0 ? 'Nessun record valutabile.' :
+        count === 0 ? 'Nessun superamento.' : count + ' record oltre soglia.';
+      $('assist-status').textContent = outcome + ' Record valutati: ' + evaluated + ' su ' + analysis.values.length +
+        '. Record esclusi: ' + analysis.missing + '.';
+      result.hidden = $('assist-overview').hidden = false;
+      updateReportCount();
+      renderPage();
+      draw();
+    }
+    function renderPage() {
+      const records = $('assist-records');
+      records.replaceChildren();
+      records.start = page * pageSize + 1;
+      const lastPage = Math.max(0, Math.ceil(analysis.records.length / pageSize) - 1);
+      $('assist-pages').hidden = lastPage === 0;
+      $('assist-prev').disabled = page === 0;
+      $('assist-next').disabled = page >= lastPage;
+      $('assist-page').textContent = 'Pagina ' + (page + 1) + ' di ' + (lastPage + 1);
+      for (const index of analysis.records.slice(page * pageSize, (page + 1) * pageSize)) {
+        const item = element('li');
+        const text = time(recording, index) + ' · record ' + (index + 1) + ' · ' +
+          fmt(analysis.values[index - analysis.first]) + ' ' + unit(analysis.channel);
+        const button = element('button', text);
+        button.type = 'button';
+        button.setAttribute('aria-pressed', String(index === selected));
+        button.onclick = () => inspect(index);
+        const row = element('div');
+        row.className = 'assist-record-item';
+        const include = element('input');
+        include.type = 'checkbox';
+        include.checked = reportRecords.has(index);
+        include.setAttribute('aria-label', 'Includi nel report il record ' + (index + 1));
+        include.onchange = () => {
+          if (include.checked) reportRecords.add(index);
+          else reportRecords.delete(index);
+          updateReportCount();
+        };
+        const label = element('label');
+        label.append(include);
+        label.append(element('span', 'Includi nel report'));
+        row.append(button);
+        row.append(label);
+        item.append(row);
+        records.append(item);
+      }
+    }
+    function makeCurveOptions() {
+      const families = new Map();
+      for (const item of recording.channels) {
+        if (!families.has(item.family)) families.set(item.family, []);
+        families.get(item.family).push(item);
+      }
+      let colorIndex = 0;
+      for (const [name, channels] of families) {
+        const card = element('div'), label = element('label');
+        card.className = 'assist-curve';
+        label.className = 'assist-curve-toggle';
+        const flag = element('input');
+        flag.type = 'checkbox';
+        flag.setAttribute('aria-label', 'Mostra famiglia ' + name);
+        label.append(flag);
+        label.append(element('span', name));
+        const select = element('select'), statistic = element('select');
+        select.setAttribute('aria-label', 'Curva ' + name);
+        statistic.setAttribute('aria-label', 'Statistica curva ' + name);
+        options(select, channels.map(c => [c.code, c.label + ' · ' + unit(c)]));
+        const controls = element('div');
+        controls.className = 'controls assist-curve-options';
+        controls.hidden = true;
+        controls.append(select);
+        controls.append(statistic);
+        const entry = { flag, channel: select, role: statistic, controls, color: overview.colors[colorIndex++] };
+        curveOptions.set(name, entry);
+        chooseCurveField(entry);
+        flag.onchange = () => {
+          controls.hidden = !flag.checked;
+          refreshCurves();
+        };
+        select.onchange = () => { chooseCurveField(entry); refreshCurves(); };
+        statistic.onchange = refreshCurves;
+        card.append(label);
+        card.append(controls);
+        $('assist-curves').append(card);
+      }
+    }
+    function chooseCurveField(entry) {
+      const current = recording.channel(entry.channel.value);
+      options(entry.role, current.fields.map(field => [field.role, roles[field.role]]));
+    }
+    function refreshCurves() {
+      curvesTouched = true;
+      if (!analysis) return;
+      updateCurves();
+      drawOverview();
+    }
+    function updateCurves() {
+      const choices = [];
+      for (const entry of curveOptions.values()) {
+        if (!entry.flag.checked) continue;
+        const item = recording.channel(entry.channel.value);
+        choices.push({ channel: item, field: item.fields.find(field => field.role === entry.role.value), color: entry.color });
+      }
+      visibleCurves = overview.curves(recording, analysis, choices);
+      overviewCanvas.style.minWidth = Math.max(0, visibleCurves.length * 65 + 280) + 'px';
+    }
+    function drawOverview() {
+      if (!analysis || !overviewCanvas.clientWidth) return;
+      const width = overviewCanvas.clientWidth, height = 310, ratio = window.devicePixelRatio || 1;
+      overviewCanvas.width = width * ratio;
+      overviewCanvas.height = height * ratio;
+      overviewCanvas.setAttribute('aria-label', 'Riepilogo con fasce dei record oltre soglia. Curve: ' +
+        (visibleCurves.map(entry => entry.channel.code).join(', ') || 'nessuna'));
+      const ctx = overviewCanvas.getContext('2d');
+      ctx.scale(ratio, ratio);
+      overview.draw(ctx, width, height, recording, analysis, visibleCurves, fmt, unit, window.getComputedStyle(document.body).color);
+    }
+    function updateReportCount() {
+      $('assist-report-count').textContent = 'Record selezionati per il PDF: ' + reportRecords.size;
+      $('assist-pdf').disabled = !reportRecords.size;
+    }
+    function reportImage() {
+      const canvas = element('canvas'), width = 1120, height = 720;
+      canvas.width = width * 2;
+      canvas.height = height * 2;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(2, 2);
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, width, height);
+      ctx.fillStyle = '#172234';
+      ctx.font = 'bold 25px system-ui';
+      ctx.fillText('Grafico riepilogativo · PQA820', 22, 38);
+      ctx.font = '14px system-ui';
+      ctx.fillText(time(recording, analysis.first) + ' – ' + time(recording, analysis.last) + ' · ora dello strumento', 22, 64);
+      const direction = analysis.direction === 'below' ? '<' : '>';
+      ctx.fillText('Regola: ' + analysis.channel.code + ' · ' + roles[analysis.field.role] + ' ' + direction + ' ' +
+        fmt(analysis.threshold) + ' ' + unit(analysis.channel) + ' · Fasce: ' + analysis.records.length +
+        ' · Record documentati: ' + reportRecords.size, 22, 87, width - 44);
+      visibleCurves.forEach(({ channel, field, color }, i) => {
+        const x = 22 + (i % 3) * 365, y = 116 + Math.floor(i / 3) * 21;
+        ctx.fillStyle = color;
+        ctx.fillRect(x, y - 10, 12, 4);
+        ctx.fillStyle = '#172234';
+        ctx.fillText(channel.family + ' · ' + channel.code + ' · ' + roles[field.role], x + 20, y, 335);
+      });
+      const top = 130 + Math.ceil(visibleCurves.length / 3) * 21;
+      ctx.translate(22, top);
+      overview.draw(ctx, width - 44, height - top - 27, recording, analysis, visibleCurves, fmt, unit, '#172234');
+      return canvas;
+    }
+    $('assist-pdf').onclick = () => {
+      if (!analysis || !reportRecords.size) return;
+      $('assist-pdf-status').textContent = '';
+      try {
+        const marked = analysis.records.filter(index => reportRecords.has(index));
+        downloadReport(reportImage(), reportPages(recording, analysis, marked, fmt));
+      } catch {
+        $('assist-pdf-status').textContent = 'Impossibile generare il PDF del report.';
+      }
+    };
+    function table(rows) {
+      const wrapper = element('div'), node = element('table'), body = element('tbody'), head = element('thead');
+      wrapper.className = 'assist-table';
+      wrapper.tabIndex = 0;
+      wrapper.setAttribute('aria-label', 'Dati della famiglia selezionata');
+      const labels = element('tr');
+      for (const title of ['Canale', 'Unità', 'Valori nel record', 'Qualità']) {
+        const th = element('th', title);
+        th.scope = 'col';
+        labels.append(th);
+      }
+      head.append(labels);
+      for (const { channel: item, samples, incoherent } of rows) {
+        const row = element('tr');
+        const values = samples.map((sample, i) => item.fields[i].role + ' ' + fmt(sample.value) +
+          (candidate(sample) ? ' (FFFF00)' : '')).join(' · ');
+        const quality = [samples.some(candidate) ? 'Marcatore candidato' : '', incoherent ? 'Estremi incoerenti' : '']
+          .filter(Boolean).join(' · ');
+        for (const text of [item.label + ' (' + item.code + ')', unit(item), values, quality || '—']) row.append(element('td', text));
+        body.append(row);
+      }
+      node.append(head);
+      node.append(body);
+      wrapper.append(node);
+      return wrapper;
+    }
+    function inspect(index) {
+      selected = index;
+      renderPage();
+      detail.hidden = false;
+      $('assist-detail-title').textContent = 'Record ' + (index + 1) + ' · ' + time(recording, index);
+      $('assist-detail-reason').textContent = analysis.channel.code + ' · ' + roles[analysis.field.role] +
+        ' · ' + fmt(analysis.values[index - analysis.first]) + ' ' + unit(analysis.channel) +
+        (analysis.direction === 'below' ? ' sotto ' : ' sopra ') + fmt(analysis.threshold) + '.';
+      const families = $('assist-families');
+      families.replaceChildren();
+      for (const [name, rows] of recordFamilies(recording, index)) {
+        const group = element('details');
+        group.append(element('summary', name + ' · ' + rows.length + ' canali'));
+        group.open = name === analysis.channel.family;
+        let populated = false;
+        const show = () => {
+          if (!group.open || populated) return;
+          group.append(table(rows));
+          populated = true;
+        };
+        group.ontoggle = show;
+        show();
+        families.append(group);
+      }
+      draw();
+      $('assist-detail-title').focus();
+    }
+    function line(ctx, x1, y1, x2, y2) {
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+    }
+    function draw() {
+      drawOverview();
+      if (!analysis || !canvas.clientWidth) return;
+      const width = canvas.clientWidth, height = 245, ratio = window.devicePixelRatio || 1;
+      canvas.width = width * ratio;
+      canvas.height = height * ratio;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(ratio, ratio);
+      const ink = window.getComputedStyle(document.body).color;
+      const left = Math.min(74, width * .26), right = width - 12, top = 23, bottom = 212;
+      const { values, hits, threshold } = analysis;
+      let min = threshold, max = threshold;
+      for (const value of values) {
+        if (value === null) continue;
+        min = Math.min(min, value);
+        max = Math.max(max, value);
+      }
+      if (min === max) {
+        const padding = Math.max(.01, Math.abs(min) * .01);
+        const low = min - padding, high = max + padding;
+        min = Number.isFinite(low) ? low : min;
+        max = Number.isFinite(high) ? high : max;
+      }
+      const x = i => left + (right - left) * (values.length === 1 ? .5 : i / (values.length - 1));
+      const span = max - min;
+      const y = v => bottom - (Number.isFinite(span) ? (v - min) / span :
+        (v / 2 - min / 2) / (max / 2 - min / 2)) * (bottom - top);
+      canvas.setAttribute('aria-label', analysis.channel.code + ' · ' + roles[analysis.field.role] +
+        ' · ' + unit(analysis.channel) + ' · soglia ' + fmt(threshold));
+      ctx.fillStyle = ink;
+      ctx.font = '12px system-ui';
+      ctx.fillText(unit(analysis.channel), 4, 15, width - 8);
+      for (let i = 0; i <= 4; i++) {
+        const value = min * (1 - i / 4) + max * i / 4;
+        ctx.fillText(fmt(value), 4, y(value) + 4, left - 8);
+        ctx.strokeStyle = '#8885';
+        line(ctx, left, y(value), right, y(value));
+      }
+      ctx.fillText(recording.timestamp(analysis.first).slice(11), left, height - 7);
+      if (analysis.first !== analysis.last) {
+        ctx.textAlign = 'right';
+        ctx.fillText(recording.timestamp(analysis.last).slice(11), right, height - 7);
+        ctx.textAlign = 'left';
+      }
+      ctx.strokeStyle = '#bd6634';
+      ctx.setLineDash([5, 4]);
+      line(ctx, left, y(threshold), right, y(threshold));
+      ctx.setLineDash([]);
+      ctx.strokeStyle = '#3478df';
+      ctx.beginPath();
+      let previous = false;
+      values.forEach((value, i) => {
+        if (value !== null) {
+          if (previous) ctx.lineTo(x(i), y(value));
+          else ctx.moveTo(x(i), y(value));
+        }
+        previous = value !== null;
+      });
+      ctx.stroke();
+      values.forEach((value, i) => {
+        if (value === null) return;
+        const isolated = (i === 0 || values[i - 1] === null) && (i === values.length - 1 || values[i + 1] === null);
+        if (!hits[i] && !isolated) return;
+        ctx.fillStyle = hits[i] ? '#d2552e' : '#3478df';
+        const size = hits[i] ? 6 : 3;
+        ctx.fillRect(x(i) - size / 2, y(value) - size / 2, size, size);
+      });
+      if (selected !== null) {
+        ctx.strokeStyle = ink;
+        line(ctx, x(selected - analysis.first), top, x(selected - analysis.first), bottom);
+      }
+    }
+    family.onchange = () => {
+      const channels = family.value ? recording.channels.filter(c => c.family === family.value) : [];
+      options(channel, channels.map(c => [c.code, c.label + ' · ' + unit(c)]));
+      channel.disabled = !channels.length;
+      channelChanged();
+    };
+    channel.onchange = channelChanged;
+    for (const input of [role, direction, first, last]) input.onchange = () => { clearTimeout(timer); run(); };
+    limit.oninput = () => {
+      clearTimeout(timer);
+      resetResult('Analisi in corso…');
+      timer = setTimeout(run, 120);
+    };
+    $('assist-full').onclick = () => { clearTimeout(timer); fullWindow(); run(); };
+    $('assist-prev').onclick = () => { if (page > 0) { page--; renderPage(); } };
+    $('assist-next').onclick = () => { if ((page + 1) * pageSize < analysis.records.length) { page++; renderPage(); } };
+    window.addEventListener('resize', draw);
+    return { setRecording, draw };
+  }
+  return { create, scan, recordFamilies, reportPages };
+});

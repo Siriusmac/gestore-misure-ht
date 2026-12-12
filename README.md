@@ -1,6 +1,6 @@
 # Gestore Misure HT
 
-Webapp indipendente **v0.3.2** per registrazioni HT Instruments, con elaborazione locale nel browser e priorità a Safari su macOS. Nessun servizio a pagamento, dipendenza runtime esterna, codice proprietario o software Windows necessario.
+Webapp indipendente **v0.4.0** per registrazioni HT Instruments, con elaborazione locale nel browser e priorità a Safari su macOS. Nessun servizio a pagamento, dipendenza runtime esterna, codice proprietario o software Windows necessario.
 
 Applicazione: https://siriusmac.github.io/gestore-misure-ht/
 
@@ -11,6 +11,18 @@ Aprire il sito oppure `index.html` con la cartella `src` accanto. Caricare PER e
 La versione supporta **PQA820, DataType 0x2F, sistema 0x22 e la maschera del profilo trifase completo ricostruito**. Le altre configurazioni vengono rifiutate prima di assegnare i canali. Non è un lettore universale per tutti i formati HT.
 
 Scegliere famiglia e canale per vedere grafico, tabella e statistiche. Sono disponibili 385 canali logici: 77 triple Avg/Max/Min, 306 valori singoli THD/DC/armoniche e due campi ausiliari, per 539 valori fisici per record. Le armoniche non ricevono minimi e massimi fittizi.
+
+## Modalità di consultazione
+
+Dopo ogni importazione scegli **Manuale** per esplorare liberamente i grafici oppure **Assistita** per cercare record oltre soglia. Puoi passare da una modalità all’altra mantenendo le impostazioni della registrazione aperta.
+
+In Assistita scegli una famiglia e un canale, quindi statistica, direzione e soglia. La finestra iniziale è l’intera registrazione. Il grafico e la lista si aggiornano quando modifichi i parametri. Selezionando un record della lista puoi aprire tutte le famiglie e consultare i valori dello stesso timestamp. Il dettaglio conserva i marcatori FFFF00 e indica gli estremi incoerenti. Il rilevamento a soglia esclude i marcatori e riporta il numero di record valutati.
+
+### Report assistito
+
+Il riepilogo usa l'intervallo analizzato. Attiva le famiglie e scegli canale e statistica della curva per ciascuna. Le fasce verticali segnano tutti i record oltre soglia. Usa **Includi nel report** per scegliere quali record documentare.
+
+Il PDF assistito contiene le tabelle di tutte le famiglie per ciascun record spuntato. L’ultima pagina mostra il riepilogo con le sole curve attive. Le fasce mantengono il contesto di tutti i superamenti rilevati, compresi quelli privi di dettaglio nel report.
 
 ## Confronto di più canali
 

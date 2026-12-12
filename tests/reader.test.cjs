@@ -23,7 +23,7 @@ function app() {
   let exported;
   const context = vm.createContext({ document: { getElementById: get, createElement: element, body: element('body') },
     window: { addEventListener() {}, devicePixelRatio: 1, getComputedStyle: () => ({ color: 'black' }) }, getComputedStyle: () => ({ color: 'black' }),
-    HTDecoder: decoder, HTExport: exporter, HTComparison: require('../src/comparison.js'), Blob, setTimeout() {},
+    HTDecoder: decoder, HTExport: exporter, HTComparison: require('../src/comparison.js'), HTAssisted: require('../src/assisted.js'), Blob, setTimeout() {},
     URL: { createObjectURL(blob) { exported = blob; return 'blob:synthetic'; }, revokeObjectURL() {} } });
   vm.runInContext(source, context);
   return { get, exported: () => exported, async load(files) {
@@ -39,6 +39,21 @@ test('UI importa, espone i riferimenti temporali e non mostra identificativi HED
   assert.match(a.get('meta').textContent, /Periodo di integrazione letto nell’HED: 5 s/);
   assert.match(a.get('meta').textContent, /2031-04-08 23:59:00/);
   assert.doesNotMatch(a.get('meta').textContent, /SECRET01|SYNTHETIC_CLIENT_PRIVATE/);
+});
+
+test('dopo ogni import la scelta della modalità è esplicita e i pannelli sono esclusivi', async () => {
+  const a = app(); await a.load(fixture().files);
+  assert.equal(a.get('manual-mode').hidden, true);
+  assert.equal(a.get('assisted-mode').hidden, true);
+  a.get('mode-manual').onclick();
+  assert.equal(a.get('manual-mode').hidden, false);
+  assert.equal(a.get('assisted-mode').hidden, true);
+  a.get('mode-assisted').onclick();
+  assert.equal(a.get('manual-mode').hidden, true);
+  assert.equal(a.get('assisted-mode').hidden, false);
+  await a.load(fixture(3, 'second').files);
+  assert.equal(a.get('manual-mode').hidden, true);
+  assert.equal(a.get('assisted-mode').hidden, true);
 });
 
 test('UI espande l’intervallo alla scelta della famiglia e conserva il segno nel CSV', async () => {

@@ -1,4 +1,40 @@
-# Stato corrente — v0.3.2, importazione separata e PDF
+# Stato corrente — v0.4.0, modalità assistita e icona
+
+## v0.4.0 — modalità assistita, report e icona
+
+La versione raccoglie la scelta Manuale/Assistita dopo l'importazione, la ricerca automatica dei superamenti, il dettaglio delle nove famiglie al medesimo timestamp e il report dei record spuntati. Il PDF termina con il grafico dell'intervallo, le curve attive per famiglia e le fasce di tutti i superamenti.
+
+Integrata l'icona generata nell'altra chat del progetto. Il file `assets/favicon.png` da 32 × 32 è usato nella scheda del browser. `assets/apple-touch-icon.png` da 180 × 180 è dichiarato per l'aggiunta alla schermata Home. Entrambi sono copie dei PNG preparati nella chat dell'icona. Il PNG di lavorazione in `generated_images/` resta locale.
+
+**Pubblicazione.** Prima del rilascio, main locale e remoto coincidevano al commit `bffe2c4` e Pages risultava built. Le sezioni seguenti documentano il lavoro locale precedente. I risultati della pubblicazione saranno registrati dopo la verifica.
+
+## Riepilogo e report della modalità assistita
+
+Il grafico riepilogativo mostra la finestra analizzata con una fascia verticale per ciascun record oltre soglia. Le fasce adiacenti si uniscono senza inferire la durata elettrica dell'evento. Per ogni famiglia si può attivare una curva e sceglierne canale e statistica. All'inizio è attiva la curva della regola. Le scale sono indipendenti e seguono il colore delle curve.
+
+«Includi nel report» contrassegna i record da documentare e mantiene la scelta anche cambiando pagina dei risultati. Ricalcolando l'analisi restano spuntati solo i record ancora rilevati. Il PDF A4 orizzontale contiene tutti i 385 canali delle nove famiglie per ogni record spuntato, con data e ora, unità, statistica, marcatori e incoerenze. Il capitolo di dettaglio usa testo PDF e l'ultima pagina contiene il grafico con le sole curve attive. Le fasce del riepilogo rappresentano tutti i superamenti della regola nell'intervallo.
+
+**Test Node.** 29 sintetici superati. Verificati dettaglio PDF per i soli record selezionati, copertura di tutti i canali, ordine e finestra.
+
+**Test Python.** 11 sintetici superati.
+
+**Verifica browser e PDF.** Chrome 159.0.8154.58 e WebKit 26.5 automatizzato, desktop e mobile. Verificate fasce, curve per famiglia, persistenza delle spunte tra pagine, aggiornamento al cambiare dell'intervallo e PDF dei soli due record selezionati. Poppler ha aperto e renderizzato il PDF sintetico di 27 pagine A4 orizzontali. Controllate visivamente la prima pagina di dettaglio e l'ultima con il riepilogo. Ripetuto in Chrome anche l'export manuale. Safari reale resta da verificare.
+
+**Stato.** Modifiche locali della modalità assistita preservate. Pages risultava built al commit `bffe2c4` prima dell’intervento. Nessun nuovo commit, push o deploy.
+
+## Consultazione manuale e assistita
+
+Dopo ogni importazione valida, la scelta Manuale/Assistita appare prima dei controlli. Manuale mantiene confronto, grafici e download CSV/PDF. Assistita analizza automaticamente un canale alla volta con famiglia, statistica, soglia, direzione e intervallo selezionati. L’intervallo iniziale è l’intera registrazione. Le due modalità conservano separatamente le impostazioni fino al nuovo import.
+
+Assistita evidenzia i superamenti sul grafico e presenta i record rilevati in pagine da 25. Il dettaglio apre i 385 canali delle nove famiglie al medesimo timestamp, mantenendo visibili i marcatori FFFF00 e le triple incoerenti. L’analisi esclude i marcatori dal controllo delle soglie. I risultati indicano superamenti nei record di integrazione. La classificazione degli eventi ANO resta fuori da questo flusso.
+
+**Test Node.** 27 test sintetici superati. Verificati indici assoluti nella finestra, uguaglianza alla soglia, esclusione dei marcatori, valori di più famiglie sullo stesso record e scelta della modalità dopo un nuovo import.
+
+**Test Python.** 11 test sintetici superati.
+
+**Verifica browser.** Chrome 159.0.8154.58 e WebKit 26.5 automatizzato su desktop 1280×960 e mobile 390×844. Verificati la scelta, la ricerca automatica, i punti evidenziati, la paginazione, le nove famiglie, gli stati senza superamenti e con soglia invalida e il mantenimento dei grafici manuali. Ripetuto in Chrome il flusso manuale con CSV e PDF. Nessun errore console né richieste esterne. Safari reale resta da verificare.
+
+**Stato.** Modifiche locali. Il sito pubblico risultava built al commit `bffe2c4` prima dell’intervento. Nessun nuovo commit, push o deploy.
 
 ## v0.3.2 — selettori separati, moduli richiudibili ed export PDF
 

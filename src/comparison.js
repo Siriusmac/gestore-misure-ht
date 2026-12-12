@@ -473,7 +473,7 @@
       setWindow(0, recording.header.count - 1);
     };
     window.addEventListener('resize', drawCursor);
-    return { setRecording, showWindow, summaryImage };
+    return { setRecording, showWindow, summaryImage, redraw: drawCursor };
   }
   return { create, rangeSeries, decimal, groupKey, timeWindow };
 });

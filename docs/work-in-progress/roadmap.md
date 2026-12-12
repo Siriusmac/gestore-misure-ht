@@ -34,3 +34,7 @@ La soglia è configurabile per canale, unità e statistica. Per esempio, un limi
 La griglia comune usa i timestamp civili della stessa acquisizione e il periodo d'integrazione. Sul campione i 1.880 timestamp a 5 secondi coincidono con l'export TopView. Una coincidenza nello stesso intervallo consente di esplorare la correlazione temporale. Per distinguere l'ordine degli eventi all'interno di un intervallo servono dati a risoluzione più alta, ad esempio un evento ANO attribuito con evidenza. La coda HED e il binding iOS restano oggetto di [analisi separata](../reverse-engineering/HTAnalisys-selection-and-HED-tail.md).
 
 La v0.3.2 introduce campi PER/HED/ANO separati, grafici di famiglia richiudibili e download del riepilogo in PDF A4 orizzontale. Restano da verificare Safari reale e la resa su registrazioni più estese.
+
+La v0.4.0 introduce la scelta Manuale/Assistita, con ricerca di record oltre soglia in un canale e dettaglio delle nove famiglie allo stesso timestamp. L’estensione a più regole contemporanee, il raggruppamento di episodi e la classificazione ANO restano separati.
+
+La v0.4.0 offre in Assistita un report PDF dei record spuntati, con dati di tutte le famiglie e riepilogo finale con le curve attive e le fasce di tutti i superamenti.

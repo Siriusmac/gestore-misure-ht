@@ -24,3 +24,6 @@ node_modules/
 *.log
 .DS_Store
 __pycache__/
+
+# Originali di lavorazione. Le icone pubblicate sono in assets/.
+/generated_images/

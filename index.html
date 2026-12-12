@@ -4,19 +4,22 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Gestore Misure HT | PQA820</title>
-  <link rel="icon" href="data:,">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
   <link rel="stylesheet" href="src/style.css">
   <script defer src="src/channels.js"></script>
   <script defer src="src/decoder.js"></script>
   <script defer src="src/export.js"></script>
   <script defer src="src/comparison.js"></script>
   <script defer src="src/pdf.js"></script>
+  <script defer src="src/assisted-overview.js"></script>
+  <script defer src="src/assisted.js"></script>
   <script defer src="src/app.js"></script>
 </head>
 <body>
   <header>
     <h1>Gestore Misure HT</h1>
-    <p class="muted">PQA820 · v0.3.2 · Elaborazione locale · Nessun invio delle registrazioni</p>
+    <p class="muted">PQA820 · v0.4.0 · Elaborazione locale · Nessun invio delle registrazioni</p>
   </header>
   <main>
     <section aria-labelledby="import-title">
@@ -38,44 +41,107 @@
       <h2 id="data-title">Misure</h2>
       <p class="warn">Lettore sperimentale. Sul campione verificato, 534 campi e tutti i timestamp coincidono con l’esportazione TopView. Gli altri cinque campi restano senza confronto. Accuratezza metrologica da validare.</p>
       <p class="muted">L’asse X usa l’ora dello strumento ricostruita dall’HED. Fuso e sincronizzazione dell’orologio restano sconosciuti.</p>
-      <div class="controls measure-selection">
-        <label for="family">Famiglia
-          <select id="family"><option value="">Tutte le famiglie</option></select>
-        </label>
-        <label for="channel">Canale
-          <select id="channel"></select>
-        </label>
-        <button id="compare-add" type="button">Aggiungi il canale selezionato</button>
+      <fieldset class="mode-choice">
+        <legend>Modalità di consultazione</legend>
+        <div class="controls">
+          <button type="button" id="mode-manual" aria-pressed="false" aria-controls="manual-mode">Manuale</button>
+          <button type="button" id="mode-assisted" aria-pressed="false" aria-controls="assisted-mode">Assistita</button>
+        </div>
+        <p id="mode-hint" class="muted">Scegli Manuale per esplorare i grafici o Assistita per trovare i record oltre soglia.</p>
+      </fieldset>
+      <div id="manual-mode" hidden>
+        <div class="controls measure-selection">
+          <label for="family">Famiglia
+            <select id="family"><option value="">Tutte le famiglie</option></select>
+          </label>
+          <label for="channel">Canale
+            <select id="channel"></select>
+          </label>
+          <button id="compare-add" type="button">Aggiungi il canale selezionato</button>
+        </div>
+        <p id="compare-message" role="status"></p>
+        <form id="compare-window" class="controls time-controls" hidden aria-label="Intervallo comune">
+          <label for="compare-first">Da<input id="compare-first" type="datetime-local" step="1" required></label>
+          <label for="compare-last">A<input id="compare-last" type="datetime-local" step="1" required></label>
+          <button type="submit">Mostra intervallo</button>
+          <button id="compare-full" type="button">Intera registrazione</button>
+        </form>
+        <p id="compare-window-label" class="muted" hidden></p>
+        <div id="compare-controls" hidden>
+          <div id="compare-series"></div>
+          <section id="compare-summary" class="measure-module" aria-labelledby="compare-summary-title">
+            <div class="module-heading">
+              <h3 id="compare-summary-title">Riepilogo delle misure</h3>
+              <button type="button" id="pdf">Esporta PDF</button>
+            </div>
+            <p id="pdf-status" class="warn" role="status"></p>
+            <p class="muted">Ogni curva usa la propria scala Y, identificata dal colore e dal codice del canale. L’asse X è comune a tutte le curve.</p>
+            <label for="compare-cursor">Record al cursore</label>
+            <input id="compare-cursor" type="range" min="1" step="1">
+            <p id="compare-time"></p>
+            <div id="compare-plots"></div>
+            <ul id="compare-values"></ul>
+            <p class="muted">I punti evidenziati superano la soglia nella direzione scelta. I marcatori FFFF00 sono esclusi dai grafici e dalle soglie e conservati nei CSV.</p>
+          </section>
+        </div>
+        <div class="controls export-controls">
+          <button id="csv" type="button">Esporta CSV canale</button>
+          <button id="all" type="button">Esporta CSV tutti i campi</button>
+        </div>
       </div>
-      <p id="compare-message" role="status"></p>
-      <form id="compare-window" class="controls time-controls" hidden aria-label="Intervallo comune">
-        <label for="compare-first">Da<input id="compare-first" type="datetime-local" step="1" required></label>
-        <label for="compare-last">A<input id="compare-last" type="datetime-local" step="1" required></label>
-        <button type="submit">Mostra intervallo</button>
-        <button id="compare-full" type="button">Intera registrazione</button>
-      </form>
-      <p id="compare-window-label" class="muted" hidden></p>
-      <div id="compare-controls" hidden>
-        <div id="compare-series"></div>
-        <section id="compare-summary" class="measure-module" aria-labelledby="compare-summary-title">
-          <div class="module-heading">
-            <h3 id="compare-summary-title">Riepilogo delle misure</h3>
-            <button type="button" id="pdf">Esporta PDF</button>
+      <section id="assisted-mode" class="measure-module" hidden aria-labelledby="assisted-title">
+        <h3 id="assisted-title">Analisi assistita</h3>
+        <p class="muted">Scegli il canale e la soglia. Seleziona un record segnalato per vedere i valori di tutte le famiglie allo stesso timestamp.</p>
+        <div class="controls">
+          <label for="assist-family">Famiglia<select id="assist-family"></select></label>
+          <label for="assist-channel">Canale<select id="assist-channel" disabled></select></label>
+        </div>
+        <div id="assist-rule" hidden>
+          <div class="controls">
+            <label for="assist-role">Statistica<select id="assist-role"></select></label>
+            <label for="assist-direction">Evidenzia valori
+              <select id="assist-direction"><option value="above">Sopra</option><option value="below">Sotto</option></select>
+            </label>
+            <label for="assist-limit"><span id="assist-limit-label">Soglia</span><input id="assist-limit" type="text" inputmode="decimal" autocomplete="off"></label>
           </div>
-          <p id="pdf-status" class="warn" role="status"></p>
-          <p class="muted">Ogni curva usa la propria scala Y, identificata dal colore e dal codice del canale. L’asse X è comune a tutte le curve.</p>
-          <label for="compare-cursor">Record al cursore</label>
-          <input id="compare-cursor" type="range" min="1" step="1">
-          <p id="compare-time"></p>
-          <div id="compare-plots"></div>
-          <ul id="compare-values"></ul>
-          <p class="muted">I punti evidenziati superano la soglia nella direzione scelta. I marcatori FFFF00 sono esclusi dai grafici e dalle soglie e conservati nei CSV.</p>
+          <div class="controls time-controls">
+            <label for="assist-first">Da<input id="assist-first" type="datetime-local" step="1"></label>
+            <label for="assist-last">A<input id="assist-last" type="datetime-local" step="1"></label>
+            <button type="button" id="assist-full">Intera registrazione</button>
+          </div>
+        </div>
+        <p id="assist-status" role="status">Scegli una famiglia di misure.</p>
+        <div id="assist-result" hidden>
+          <canvas id="assist-plot" role="img"></canvas>
+          <p class="muted">Punti evidenziati: superamenti. Un record descrive un intervallo di integrazione. FFFF00 è escluso dal controllo.</p>
+          <div class="module-heading">
+            <h4>Record oltre soglia</h4>
+            <button type="button" id="assist-pdf" disabled>Esporta PDF</button>
+          </div>
+          <p id="assist-report-count"></p>
+          <p id="assist-pdf-status" role="status"></p>
+          <ol id="assist-records"></ol>
+          <div id="assist-pages" class="controls" hidden>
+            <button type="button" id="assist-prev">Precedenti</button>
+            <span id="assist-page"></span>
+            <button type="button" id="assist-next">Successivi</button>
+          </div>
+        </div>
+        <section id="assist-detail" class="measure-module" hidden aria-labelledby="assist-detail-title">
+          <h4 id="assist-detail-title" tabindex="-1"></h4>
+          <p id="assist-detail-reason"></p>
+          <p class="muted">Le famiglie sotto mostrano i valori del medesimo record. I marcatori e gli estremi incoerenti sono indicati accanto alle misure.</p>
+          <div id="assist-families"></div>
         </section>
-      </div>
-      <div class="controls export-controls">
-        <button id="csv" type="button">Esporta CSV canale</button>
-        <button id="all" type="button">Esporta CSV tutti i campi</button>
-      </div>
+        <section id="assist-overview" class="measure-module" hidden aria-labelledby="assist-overview-title">
+          <h4 id="assist-overview-title">Grafico riepilogativo</h4>
+          <p class="muted">Attiva le famiglie da confrontare e scegli la curva di ciascuna. Le fasce colorate indicano tutti i record oltre soglia dell’intervallo.</p>
+          <div id="assist-curves"></div>
+          <div class="chart-scroll" tabindex="0" aria-label="Grafico riepilogativo scorribile">
+            <canvas id="assist-overview-plot" role="img"></canvas>
+          </div>
+        </section>
+      </section>
     </section>
   </main>
 </body>

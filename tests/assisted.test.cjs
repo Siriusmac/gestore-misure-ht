@@ -1,0 +1,67 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { decodeRecording } = require('../src/decoder.js');
+const { scan, recordFamilies } = require('../src/assisted.js');
+const { fixture } = require('./fixtures.cjs');
+
+test('analisi assistita restituisce gli indici assoluti dei soli record oltre soglia nella finestra', () => {
+  const { hed, per, put } = fixture(7);
+  [240, 216, 215, 210, 220, 207, 240].forEach((value, i) => put(i, 2, value));
+  put(3, 2, -1);
+  const rec = decodeRecording({ hed, per });
+  const result = scan(rec, rec.channel('V1').fields[2], { first: 1, last: 5 }, 216, 'below');
+  assert.deepEqual(result.records, [2, 5]);
+  assert.equal(result.missing, 1);
+  assert.deepEqual(result.values, [216, 215, null, 220, 207]);
+  assert.equal(rec.timestamp(result.records[1]), '2031-04-08T23:59:25');
+});
+
+test('ispezione allinea tutti i canali allo stesso record e conserva marcatori ed estremi', () => {
+  const { hed, per, put } = fixture(3);
+  put(1, 0, 240);
+  put(1, 1, 235);
+  put(1, 24, 42);
+  const rec = decodeRecording({ hed, per });
+  const groups = recordFamilies(rec, 1);
+  const find = (family, code) => groups.get(family).find(row => row.channel.code === code);
+  assert.equal([...groups.values()].flat().length, rec.channels.length);
+  assert.equal(groups.size, new Set(rec.channels.map(channel => channel.family)).size);
+  assert.equal(find('Tensioni', 'V1').samples[0].value, 240);
+  assert.equal(find('Tensioni', 'V1').incoherent, true);
+  assert.equal(find('Correnti', 'I1').samples[0].value, 42);
+  assert.equal(find('Ausiliari', 'V_bat').samples[0].status, 'marcatore_candidato_FFFF00');
+});
+
+test('il report include tutti i canali dei soli record selezionati', () => {
+  const { hed, per, put } = fixture(4);
+  put(0, 2, 230);
+  put(1, 2, 214);
+  put(2, 2, 213);
+  put(3, 2, 230);
+  const rec = decodeRecording({ hed, per });
+  const channel = rec.channel('V1'), field = channel.fields[2];
+  const analysis = { ...scan(rec, field, { first: 0, last: 3 }, 216, 'below'), channel, field,
+    threshold: 216, direction: 'below' };
+  const { reportPages } = require('../src/assisted.js');
+  const pages = reportPages(rec, analysis, [1], String);
+  const texts = pages.flat().map(line => line.text);
+  assert.deepEqual(analysis.records, [1, 2]);
+  assert.equal(pages.length, Math.ceil(rec.channels.length / 32));
+  assert.ok(texts.includes('Analisi assistita PQA820 · Record 2'));
+  assert.ok(!texts.some(text => text.includes('· Record 3')));
+  assert.ok(texts.includes('V_bat'));
+  assert.ok(texts.includes('-1*'));
+  assert.ok(rec.channels.every(channel => texts.includes(channel.code)));
+});
+
+test('il riepilogo usa solo le curve richieste nella finestra di analisi', () => {
+  const { curves } = require('../src/assisted-overview.js');
+  const { hed, per, put } = fixture(4);
+  put(1, 24, 42);
+  put(2, 24, -1);
+  const rec = decodeRecording({ hed, per });
+  const channel = rec.channel('I1');
+  const series = curves(rec, { first: 1, last: 2 }, [{ channel, field: channel.fields[0], color: '#000' }]);
+  assert.deepEqual(series.map(entry => entry.channel.code), ['I1']);
+  assert.deepEqual(series[0].values, [42, null]);
+});
