@@ -15,7 +15,7 @@
 <body>
   <header>
     <h1>Gestore Misure HT</h1>
-    <p class="muted">PQA820 · v0.3.0 · Elaborazione locale · Nessun invio delle registrazioni</p>
+    <p class="muted">PQA820 · v0.3.1 · Elaborazione locale · Nessun invio delle registrazioni</p>
   </header>
   <main>
     <section aria-labelledby="import-title">
@@ -28,63 +28,42 @@
       <pre id="meta"></pre>
     </section>
     <section id="data" hidden aria-labelledby="data-title">
-      <h2 id="data-title">Misure e riferimenti temporali</h2>
+      <h2 id="data-title">Misure</h2>
       <p class="warn">Lettore sperimentale. Sul campione verificato, 534 campi e tutti i timestamp coincidono con l’esportazione TopView. Gli altri cinque campi restano senza confronto. Accuratezza metrologica da validare.</p>
-      <p class="muted">I tempi sono ricostruiti dall’HED e dal periodo di integrazione. Il fuso orario e la sincronizzazione dell’orologio dello strumento non sono noti.</p>
-      <div class="controls">
+      <p class="muted">L’asse X usa l’ora dello strumento ricostruita dall’HED. Fuso e sincronizzazione dell’orologio restano sconosciuti.</p>
+      <div class="controls measure-selection">
         <label for="family">Famiglia
           <select id="family"><option value="">Tutte le famiglie</option></select>
         </label>
         <label for="channel">Canale
           <select id="channel"></select>
         </label>
-      </div>
-      <section id="comparison" aria-labelledby="comparison-title">
-        <h3 id="comparison-title">Confronto nel tempo</h3>
-        <p>Seleziona un canale sopra e aggiungilo al confronto. I canali con la stessa unità condividono il grafico. Gli altri hanno grafici sincronizzati.</p>
         <button id="compare-add" type="button">Aggiungi il canale selezionato</button>
-        <p id="compare-message" role="status"></p>
-        <div id="compare-controls" hidden>
-          <div id="compare-series"></div>
-          <form id="compare-window" class="controls">
-            <label for="compare-first">Dal record<input id="compare-first" type="number" min="1" step="1" required></label>
-            <label for="compare-last">Al record<input id="compare-last" type="number" min="1" step="1" required></label>
-            <button type="submit">Mostra intervallo</button>
-            <button id="compare-full" type="button">Intera registrazione</button>
-          </form>
-          <p id="compare-window-label"></p>
+      </div>
+      <p id="compare-message" role="status"></p>
+      <form id="compare-window" class="controls time-controls" hidden aria-label="Intervallo comune">
+        <label for="compare-first">Da<input id="compare-first" type="datetime-local" step="1" required></label>
+        <label for="compare-last">A<input id="compare-last" type="datetime-local" step="1" required></label>
+        <button type="submit">Mostra intervallo</button>
+        <button id="compare-full" type="button">Intera registrazione</button>
+      </form>
+      <p id="compare-window-label" class="muted" hidden></p>
+      <div id="compare-controls" hidden>
+        <div id="compare-series"></div>
+        <section id="compare-summary" class="measure-module" aria-labelledby="compare-summary-title">
+          <h3 id="compare-summary-title">Riepilogo delle misure</h3>
+          <p class="muted">Ogni curva usa la propria scala Y, identificata dal colore e dal codice del canale. L’asse X è comune a tutte le curve.</p>
           <label for="compare-cursor">Record al cursore</label>
           <input id="compare-cursor" type="range" min="1" step="1">
-          <div id="compare-plots"></div>
-          <p class="muted">I punti evidenziati superano la soglia nella direzione scelta. Le soglie sono indicative e i marcatori FFFF00 sono esclusi. La coincidenza nello stesso intervallo non stabilisce l’ordine degli eventi.</p>
           <p id="compare-time"></p>
+          <div id="compare-plots"></div>
           <ul id="compare-values"></ul>
-        </div>
-      </section>
-      <h3>Dettaglio del canale selezionato</h3>
-      <p id="channel-info"></p>
-      <p id="quality" class="warn" role="status"></p>
-      <label class="check"><input type="checkbox" id="candidates"> Includi i marcatori candidati FFFF00 nei grafici e nelle statistiche</label>
-      <p class="muted">FFFF00 decodifica −1, ma potrebbe indicare un dato mancante. È escluso per impostazione iniziale da grafico e statistiche; tabella e CSV conservano il numero e il suo stato.</p>
-      <p id="stats"></p>
-      <canvas id="plot" role="img" aria-label="Grafico del canale selezionato nel tempo dello strumento"></canvas>
-      <p id="legend" class="muted"></p>
-      <div class="controls">
+          <p class="muted">I punti evidenziati superano la soglia nella direzione scelta. I marcatori FFFF00 sono esclusi dai grafici e dalle soglie e conservati nei CSV.</p>
+        </section>
+      </div>
+      <div class="controls export-controls">
         <button id="csv" type="button">Esporta CSV canale</button>
         <button id="all" type="button">Esporta CSV tutti i campi</button>
-      </div>
-      <p class="muted">I CSV includono timestamp senza fuso, valori con segno e stati dei marcatori. Le unità non validate restano indicate come tali. La tabella mostra i primi 100 record; grafico e CSV usano l’intera registrazione.</p>
-      <div class="scroll" tabindex="0" aria-label="Tabella delle misure">
-        <table><thead id="columns"></thead><tbody id="rows"></tbody></table>
-      </div>
-    </section>
-    <section id="anomaly" hidden aria-labelledby="ano-title">
-      <h2 id="ano-title">File ANO — blocchi e attribuzione</h2>
-      <p id="ano-summary"></p>
-      <p id="ano-warning" class="warn"></p>
-      <p class="muted">Vista strutturale sperimentale. I blocchi aggiuntivi o con numero d’ordine diverso non ricevono il timestamp di questa registrazione. Tipo, estremi e severità non vengono interpretati.</p>
-      <div class="scroll" tabindex="0" aria-label="Blocchi ANO">
-        <table><thead><tr><th>Blocco</th><th>Attribuzione</th><th>Tempo strumento ricostruito</th><th>Byte grezzi</th></tr></thead><tbody id="ano-rows"></tbody></table>
       </div>
     </section>
   </main>

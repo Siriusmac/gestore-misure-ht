@@ -1,4 +1,18 @@
-# Stato corrente — 12 dicembre 2026, confronto CSV TopView
+# Stato corrente — v0.3.1, riordino di Misure
+
+## v0.3.1 — riordino di Misure
+
+Il pulsante di aggiunta affianca Famiglia e Canale. L’intervallo comune si apre alla prima scelta di famiglia e accetta data e ora civili. I grafici usano solo i timestamp compresi nella finestra. Ogni famiglia ha un modulo con regolazioni, grafico e pulsante Elimina. Il riepilogo sovrappone tutte le curve e riporta una scala Y per canale dello stesso colore. Le scale sono distribuite sui due lati. Su schermi stretti il grafico può scorrere orizzontalmente all’interno del proprio modulo. Il cursore è condiviso.
+
+Rimossi dall’interfaccia il dettaglio singolo e il box ANO. Entrambe le esportazioni restano disponibili. Il decoder continua a leggere l’ANO facoltativo e il profilo PER già supportato.
+
+**Test Node.** 23 test sintetici superati. Verificata anche la selezione civile a cavallo di mezzanotte.
+
+**Test Python.** 11 test sintetici superati.
+
+**Verifica browser.** Chrome 159.0.8154.58 e WebKit 26.5 automatizzato su desktop 1280×960 e mobile 390×844, in modalità scura. Verificati ordine dei controlli, intervallo prima dell’aggiunta, due famiglie e quattro curve, scale colorate, soglie, cursore, eliminazione famiglia, CSV, PER invalido e nuovo import. Nessun errore console né richieste esterne. Safari reale resta da verificare per questo riordino.
+
+**Pubblicazione.** Prima del rilascio, main locale e remoto coincidevano al commit `50f0581`, con Pages in stato built. Gli esiti del rilascio v0.3.1 saranno registrati dopo la verifica.
 
 ## v0.3.0 — confronto multicanale
 

@@ -1,6 +1,6 @@
 # Gestore Misure HT
 
-Webapp indipendente **v0.3.0** per registrazioni HT Instruments, con elaborazione locale nel browser e priorità a Safari su macOS. Nessun servizio a pagamento, dipendenza runtime esterna, codice proprietario o software Windows necessario.
+Webapp indipendente **v0.3.1** per registrazioni HT Instruments, con elaborazione locale nel browser e priorità a Safari su macOS. Nessun servizio a pagamento, dipendenza runtime esterna, codice proprietario o software Windows necessario.
 
 Applicazione: https://siriusmac.github.io/gestore-misure-ht/
 
@@ -14,9 +14,11 @@ Scegliere famiglia e canale per vedere grafico, tabella e statistiche. Sono disp
 
 ## Confronto di più canali
 
-Scegli un canale e premi **Aggiungi il canale selezionato**. Puoi confrontare fino a otto canali. I canali con la stessa unità si sovrappongono. I grafici con scale diverse condividono l'intervallo e il cursore. Seleziona un record dal cursore o facendo clic sul grafico.
+In **Misure**, scegli una famiglia e un canale. Premi **Aggiungi il canale selezionato** sulla stessa riga. L’intervallo di data e ora è comune a tutte le famiglie e si apre alla prima scelta. Puoi confrontare fino a otto canali.
 
-Per ogni canale scegli la statistica e, se serve, una soglia superiore o inferiore. Il grafico mostra la linea di soglia e i record che la oltrepassano nella direzione scelta. Il riepilogo al cursore conta i canali oltre soglia nello stesso intervallo. Il confronto esclude FFFF00 e lascia un'interruzione dove mancano valori. I superamenti si riferiscono agli intervalli di integrazione.
+Ogni famiglia raccoglie regolazioni, soglie e grafico. I canali della stessa unità condividono la scala nel grafico della famiglia. Nel riepilogo tutte le curve sono sovrapposte, ciascuna con la scala Y del proprio colore. Il cursore e l'intervallo sono sincronizzati. Il pulsante **Elimina** rimuove la famiglia dal confronto.
+
+Scegli la statistica e, se serve, una soglia superiore o inferiore per ogni canale. I campioni FFFF00 restano esclusi dai grafici e dalle soglie. I CSV li conservano con il valore e lo stato originali.
 
 ## Attendibilità e incertezze visibili
 
@@ -24,9 +26,9 @@ Per ogni canale scegli la statistica e, se serve, una soglia superiore o inferio
 - **Tempi ricostruiti:** inizio e periodo letti dall'HED, timestamp di riga ricostruiti. Il periodo è quello di integrazione dei record, non il campionamento delle forme d'onda. Nessun fuso orario viene attribuito; l'ultimo timestamp e la fine di copertura sono distinti.
 - **Mappatura strutturale:** nomi e disposizione sostenuti dai metadati e dai riscontri numerici; il [confronto CSV TopView](docs/reverse-engineering/TopView-CSV-validation.md) conferma esattamente i 534 campi comuni della stessa registrazione; cinque campi restano non confrontati.
 - **Unità e segni:** il CSV TopView del campione documenta, fra le altre, W, VAR, VA, V/A per le componenti DC e % per u2. Le convenzioni dei fattori di potenza e le scale degli ausiliari restano da validare.
-- **Marcatori candidati:** FFFF00 decodifica −1 e potrebbe indicare un dato mancante. È escluso inizialmente da grafici/statistiche, ma il numero e il suo stato restano in tabella e CSV. Una casella ne permette l'ispezione nei grafici. FFFF con altro esponente viene conservato come numero negativo.
+- **Marcatori candidati:** FFFF00 decodifica −1 e potrebbe indicare un dato mancante. I grafici e le soglie lo escludono. Il CSV conserva numero e stato. FFFF con altro esponente viene conservato come numero negativo.
 - **Ordine degli estremi:** le eccezioni sono contate e mostrate senza riordinare i valori.
-- **ANO:** vista grezza e distinzione fra conteggio HED e blocchi aggiuntivi; i residui o gli ordini diversi non ricevono il timestamp della registrazione corrente. Nessuna classificazione di tipo o severità.
+- **ANO:** l’importazione facoltativa conserva la lettura strutturale nel decoder. L’interfaccia delle misure è dedicata ai canali PER.
 
 Il lettore resta sperimentale: i risultati non sono ancora validati per diagnosi professionali. Le registrazioni non vengono inviate a server. La pagina e i suoi script sono scaricati normalmente dal sito, mentre tutti i file selezionati restano nel browser.
 
@@ -34,7 +36,7 @@ Il lettore resta sperimentale: i risultati non sono ancora validati per diagnosi
 
 CSV UTF-8 con BOM, separatore `;`, virgola decimale. Il CSV del canale contiene valori singoli oppure la tripla effettiva, timestamp senza fuso, periodo, unità o indicazione di mancata validazione, stati e controllo dell'ordine degli estremi. Il CSV completo contiene 539 valori e 539 stati per ogni record, oltre ai quattro campi contestuali.
 
-La tabella mostra i primi 100 record; grafici ed esportazioni usano tutti i record. I CSV non eliminano i marcatori candidati in base alla casella dell'interfaccia. File molto grandi e altre configurazioni richiedono ulteriori collaudi.
+I grafici usano l’intervallo selezionato. I CSV usano l’intera registrazione. File molto grandi e altre configurazioni richiedono ulteriori collaudi.
 
 ## Architettura e test
 

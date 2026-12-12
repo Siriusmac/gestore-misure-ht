@@ -1,7 +1,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { decodeRecording } = require('../src/decoder.js');
-const { rangeSeries, decimal, groupKey } = require('../src/comparison.js');
+const { rangeSeries, decimal, groupKey, timeWindow } = require('../src/comparison.js');
 const { fixture } = require('./fixtures.cjs');
 
 test('confronto usa la statistica selezionata e valuta solo i record visibili e disponibili', () => {
@@ -41,4 +41,13 @@ test('l’uguaglianza con una soglia decimale non genera falsi superamenti', () 
   put(1, 0, 31, -2);
   const rec = decodeRecording({ hed, per });
   assert.deepEqual(rangeSeries(rec, rec.channel('V1').fields[0], 0, 1, decimal('0,3'), 'above').hits, [false, true]);
+});
+
+test('intervallo civile comune seleziona solo i timestamp compresi, anche a cavallo di mezzanotte', () => {
+  const { hed, per } = fixture(20);
+  const rec = decodeRecording({ hed, per });
+  assert.deepEqual(timeWindow(rec, '2031-04-08T23:59:58', '2031-04-09T00:00:11'), { first: 12, last: 14 });
+  assert.deepEqual(timeWindow(rec, '2031-04-09T00:00:05', '2031-04-09T00:00:05'), { first: 13, last: 13 });
+  assert.equal(timeWindow(rec, '2031-04-09T00:00:01', '2031-04-09T00:00:04'), null);
+  assert.equal(timeWindow(rec, '2031-04-08T23:58:59', '2031-04-09T00:00:05'), null);
 });

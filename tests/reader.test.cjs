@@ -11,7 +11,8 @@ function app() {
   const elements = new Map(), canvas = new Proxy({}, { get: () => () => {} });
   function element(tag = '') {
     let value = '', text = '';
-    return { tag, hidden: true, checked: false, children: [], clientWidth: 1000,
+    return { tag, hidden: true, checked: false, children: [], clientWidth: 1000, style: {},
+      focus() {}, setAttribute() {},
       get value() { return tag === 'select' && !this.children.some(child => child.value === value) ? this.children[0]?.value || '' : value; },
       set value(v) { value = String(v); }, get textContent() { return text; }, set textContent(v) { text = String(v); },
       append(x) { this.children.push(x); }, replaceChildren(...children) { this.children = children; value = ''; },
@@ -20,7 +21,7 @@ function app() {
   const get = id => { if (!elements.has(id)) elements.set(id, element(['family', 'channel'].includes(id) ? 'select' : id)); return elements.get(id); };
   let exported;
   const context = vm.createContext({ document: { getElementById: get, createElement: element, body: element('body') },
-    window: { addEventListener() {}, devicePixelRatio: 1 }, getComputedStyle: () => ({ color: 'black' }),
+    window: { addEventListener() {}, devicePixelRatio: 1, getComputedStyle: () => ({ color: 'black' }) }, getComputedStyle: () => ({ color: 'black' }),
     HTDecoder: decoder, HTExport: exporter, HTComparison: require('../src/comparison.js'), Blob, setTimeout() {},
     URL: { createObjectURL(blob) { exported = blob; return 'blob:synthetic'; }, revokeObjectURL() {} } });
   vm.runInContext(source, context);
@@ -30,38 +31,27 @@ function app() {
 test('UI importa, espone i riferimenti temporali e non mostra identificativi HED', async () => {
   const a = app(); await a.load(fixture(101).files);
   assert.equal(a.get('data').hidden, false); assert.equal(a.get('channel').children.length, 385);
-  assert.equal(a.get('rows').children.length, 100);
   assert.match(a.get('meta').textContent, /Periodo di integrazione letto nell’HED: 5 s/);
   assert.match(a.get('meta').textContent, /2031-04-08 23:59:00/);
   assert.doesNotMatch(a.get('meta').textContent, /SECRET01|SYNTHETIC_CLIENT_PRIVATE/);
 });
 
-test('UI distingue canali singoli da triple, filtra famiglie e preserva il segno', async () => {
+test('UI espande l’intervallo alla scelta della famiglia e conserva il segno nel CSV', async () => {
   const a = app(); await a.load(fixture().files);
+  assert.equal(a.get('compare-window').hidden, true);
   a.get('family').value = 'Armoniche e DC'; a.get('family').onchange();
+  assert.equal(a.get('compare-window').hidden, false);
   assert.equal(a.get('channel').children.length, 300);
-  a.get('channel').value = 'har05V1'; a.get('channel').onchange();
-  assert.equal(a.get('columns').children[0].children.length, 3);
-  assert.equal(a.get('rows').children[0].children[2].textContent, '-10');
-  assert.match(a.get('channel-info').textContent, /con segno conservato/);
+  a.get('channel').value = 'har05V1';
+  a.get('csv').onclick();
+  assert.match(await a.exported().text(), /;-10;decodificato_non_certificato/);
 });
 
-test('UI segnala candidato, esclude da statistiche e consente ispezione senza perdere valore', async () => {
+test('CSV del canale conserva il marcatore e il suo valore anche senza il box di dettaglio', async () => {
   const a = app(); await a.load(fixture().files);
-  a.get('channel').value = 'V_bat'; a.get('channel').onchange();
-  assert.match(a.get('stats').textContent, /Nessun valore incluso/);
-  assert.match(a.get('rows').children[0].children[2].textContent, /-1 · marcatore candidato/);
-  a.get('candidates').checked = true; a.get('candidates').onchange();
-  assert.match(a.get('stats').textContent, /Media dei valori singoli: -1/);
-  a.get('csv').onclick(); assert.match(await a.exported().text(), /;-1;marcatore_candidato_FFFF00/);
-});
-
-test('UI segnala residui ANO e degrada a grezzo per varianti ignote', async () => {
-  const a = app(), f = fixture(); await a.load([...f.files, f.file('ANO', f.ano)]);
-  assert.equal(a.get('anomaly').hidden, false); assert.match(a.get('ano-summary').textContent, /Aggiuntivi non attribuiti: 1/);
-  assert.equal(a.get('ano-rows').children[1].children[2].textContent, 'Non attribuito');
-  await a.load([...f.files, f.file('ANO', new Uint8Array(17).fill(10))]);
-  assert.equal(a.get('data').hidden, false); assert.match(a.get('ano-warning').textContent, /Variante ANO non validata/);
+  a.get('channel').value = 'V_bat';
+  a.get('csv').onclick();
+  assert.match(await a.exported().text(), /;-1;marcatore_candidato_FFFF00/);
 });
 
 test('UI errori: input incompleto, nomi diversi, duplicati e PER invalido azzerano i dati', async () => {
@@ -69,8 +59,8 @@ test('UI errori: input incompleto, nomi diversi, duplicati e PER invalido azzera
   for (const files of [[], [f.files[0]], [fixture(2, 'a').files[0], fixture(2, 'b').files[1]],
     [...f.files, f.files[0]], [f.files[0], f.file('PER', f.per.slice(0, -1))]]) {
     const a = app(); await a.load(f.files); await a.load(files);
-    assert.equal(a.get('data').hidden, true); assert.equal(a.get('anomaly').hidden, true);
-    assert.equal(a.get('rows').children.length, 0); assert.equal(a.get('meta').textContent, '');
+    assert.equal(a.get('data').hidden, true); assert.equal(a.get('compare-window').hidden, true);
+    assert.equal(a.get('compare-series').children.length, 0); assert.equal(a.get('meta').textContent, '');
     assert.doesNotMatch(a.get('status').textContent, /File aperti/);
   }
 });

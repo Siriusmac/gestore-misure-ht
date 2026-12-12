@@ -25,7 +25,7 @@ Fonte statica aggiuntiva: [HTAnalisys iOS](../reverse-engineering/HTAnalisys-sta
 
 ## Grafici multicanale e superamenti
 
-La v0.3.0 implementa confronto fino a otto canali, intervallo e cursore sincronizzati, soglie per statistica e conteggio dei superamenti concomitanti. Le configurazioni valgono per la registrazione aperta. Restano da valutare esportazione degli eventi da soglia, intervallo selezionabile per data/ora e prestazioni su serie molto grandi.
+La v0.3.0 implementa confronto fino a otto canali, intervallo e cursore sincronizzati, soglie per statistica e conteggio dei superamenti concomitanti. Le configurazioni valgono per la registrazione aperta. La v0.3.1 aggiunge intervallo per data/ora, moduli per famiglia e un riepilogo con scale colorate. Restano da valutare esportazione degli eventi da soglia e prestazioni su serie molto grandi.
 
 L'obiettivo indicato dall'utente è confrontare i fenomeni di power quality lungo la stessa registrazione. Consentire la selezione di più canali e la sovrapposizione sullo stesso asse temporale, con zoom e cursore condivisi. Usare un unico asse dei valori a parità di unità. Per grandezze con unità diverse, usare assi chiaramente etichettati oppure pannelli sincronizzati sulla stessa griglia temporale.
 
