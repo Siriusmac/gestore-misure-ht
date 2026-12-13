@@ -10,7 +10,7 @@ Le frecce nel titolo del dettaglio passano al rilevamento precedente o successiv
 
 **Verifica browser.** Chrome 159.0.8154.58 e WebKit 26.5 automatizzato su desktop e mobile. Verificate le frecce a cavallo di due pagine, i pulsanti ai limiti, la conservazione delle famiglie aperte, il blocco del PDF a selezione vuota e le fasce dopo Ignora. Il PDF sintetico contiene solo i due record mantenuti e il riepilogo finale, per 27 pagine A4 orizzontali. Safari reale resta da verificare.
 
-**Pubblicazione.** Prima del rilascio, main locale e remoto coincidevano al commit `a6acb9d` e Pages risultava built. Le sezioni seguenti documentano le versioni precedenti.
+**Pubblicazione.** La v0.4.1 è stata pubblicata da main con il commit `0d45a12`. [GitHub Actions](https://github.com/Siriusmac/gestore-misure-ht/actions/runs/49027971302) e [Pages](https://github.com/Siriusmac/gestore-misure-ht/actions/runs/49027970027) completati con successo. La pagina e i tre asset modificati coincidono byte per byte con il commit. Sul sito pubblico, Chrome 159 ha verificato inclusione predefinita, esclusione delle fasce, frecce tra pagine e download del PDF sintetico di 27 pagine A4 orizzontali. Le sezioni seguenti documentano le versioni precedenti.
 
 ## v0.4.0 — modalità assistita, report e icona
 
