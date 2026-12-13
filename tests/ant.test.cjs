@@ -46,7 +46,7 @@ test('ANT valuta criteri mirati per fase, scarta marcatori e carichi bassi, cons
   const rows = eventRows(rec, result, new Set([3]));
   assert.deepEqual(rows.slice(1).map(row => [row[0], row[4], row[8], row[10]]),
     [[2, 'V2', 254, 'No'], [2, 'thdV3', 9, 'No'], [4, 'thdI1', 23, 'Sì'], [4, 'Pf1i+', .85, 'Sì'], [7, 'V3', 199, 'No']]);
-  const pdfLines = reportPages(rec, result, [1], String).flat().map(line => line.text);
+  const pdfLines = Array.from(reportPages(rec, result, [1], String)).flat().map(line => line.text);
   assert.ok(pdfLines.includes('Analisi ANT PQA820 · Record 2'));
   assert.ok(pdfLines.some(text => text.includes('V2: 254 > 253 V') && text.includes('thdV3: 9 > 8 %')));
   assert.ok(!pdfLines.some(text => text.includes('PQA820 · Record 4')));

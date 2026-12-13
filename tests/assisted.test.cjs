@@ -43,7 +43,7 @@ test('il report include tutti i canali dei soli record selezionati', () => {
   const analysis = { ...scan(rec, field, { first: 0, last: 3 }, 216, 'below'), channel, field,
     threshold: 216, direction: 'below' };
   const { reportPages } = require('../src/assisted.js');
-  const pages = reportPages(rec, analysis, [1], String);
+  const pages = Array.from(reportPages(rec, analysis, [1], String));
   const texts = pages.flat().map(line => line.text);
   assert.deepEqual(analysis.records, [1, 2]);
   assert.equal(pages.length, Math.ceil(rec.channels.length / 32));

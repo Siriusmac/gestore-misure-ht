@@ -52,3 +52,5 @@ La v0.4.5 corregge la spaziatura tra numerazione e riquadri degli eventi in ANT 
 La v0.4.5 permette di isolare e annotare intervalli manuali dal cursore e di riusarli nella vista eventi, nel PDF e nei fogli CSV/XLSX. Le selezioni frazionarie mantengono i valori integrati originali.
 
 La vista di dettaglio della v0.4.5 mostra il grafico contestuale nelle tre modalità, con fascia dell’evento e cursore sul record consultato.
+
+La v0.4.6 aggiunge il grafico contestuale per ogni evento incluso nel PDF delle tre modalità, con riepilogo generale finale e cursore manuale verde menta.

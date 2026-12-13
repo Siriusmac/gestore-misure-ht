@@ -352,8 +352,15 @@
         ctx.fillText('Nessun valore valutabile', left + 6, 48);
       }
       if (withCursor) {
-        ctx.strokeStyle = ink;
-        line(ctx, x(position), top, x(position), bottom);
+        const at = x(position);
+        ctx.save();
+        ctx.strokeStyle = '#101b2c';
+        ctx.lineWidth = 5;
+        line(ctx, at, top, at, bottom);
+        ctx.strokeStyle = '#5eead4';
+        ctx.lineWidth = 3;
+        line(ctx, at, top, at, bottom);
+        ctx.restore();
       }
     }
     function summaryImage() {

@@ -36,7 +36,16 @@ test('gli eventi sovrapposti mantengono record comuni e sono esportati con estre
   assert.equal(rows[1][1], '2031-04-08T23:59:04.750');
   assert.deepEqual(rows.slice(1).map(row => [row[0], row[3], row[5], row[6], row[10]]),
     [[2, 5, 1, 2, 'No'], [1, 6, 2, 3, 'Sì']]);
-  const lines = reportPages(rec, result, filtered.records, String).flat().map(line => line.text);
+  const chart = { image: {}, lines: [] };
+  const calls = [];
+  const pages = Array.from(reportPages(rec, result, filtered.records, String, (index, id, event) => {
+    calls.push({ index, id, event });
+    return chart;
+  }));
+  assert.deepEqual(calls, [{ index: 0, id: 2, event: events.get(2) }]);
+  assert.equal(pages[0], chart);
+  assert.equal(pages.filter(page => !Array.isArray(page)).length, 1);
+  const lines = pages.filter(Array.isArray).flat().map(line => line.text);
   assert.ok(lines.includes('Evento isolato 2 · Record 1'));
   assert.ok(lines.includes('Evento isolato 2 · Record 2'));
   assert.ok(!lines.some(text => text.startsWith('Evento isolato 1')));

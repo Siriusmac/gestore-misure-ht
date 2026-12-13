@@ -1,6 +1,6 @@
 # Gestore Misure HT
 
-Webapp indipendente **v0.4.5** per registrazioni HT Instruments, con elaborazione locale nel browser e priorità a Safari su macOS. Nessun servizio a pagamento, dipendenza runtime esterna, codice proprietario o software Windows necessario.
+Webapp indipendente **v0.4.6** per registrazioni HT Instruments, con elaborazione locale nel browser e priorità a Safari su macOS. Nessun servizio a pagamento, dipendenza runtime esterna, codice proprietario o software Windows necessario.
 
 Applicazione: https://siriusmac.github.io/gestore-misure-ht/
 
@@ -34,7 +34,7 @@ Il riepilogo usa l'intervallo analizzato. Attiva le famiglie e scegli canale e s
 
 Tutti i record rilevati entrano nel report per impostazione iniziale. La spunta **Ignora** esclude il dettaglio dal PDF e rimuove la fascia e i valori del record dalle curve del riepilogo. La finestra temporale resta la stessa. Le frecce nel dettaglio scorrono tutti i record rilevati, compresi quelli ignorati, per permettere di riesaminarli.
 
-**Esporta PDF** è accanto al titolo **Analisi assistita** e si attiva quando il report contiene almeno un record. Il PDF assistito contiene i dati di tutte le famiglie per ogni record incluso. L’ultima pagina mostra le curve attive e i superamenti mantenuti nel riepilogo.
+**Esporta PDF** è accanto al titolo **Analisi assistita** e si attiva quando il report contiene almeno un record. Il PDF assistito contiene i dati di tutte le famiglie per ogni record incluso. I report eventi di Manuale, Assistita e ANT aprono ogni evento incluso con una pagina di grafico contestuale. L’ultima pagina mostra le curve attive e gli eventi mantenuti nel riepilogo generale.
 
 **Esporta eventi in CSV** e **Esporta eventi in Excel** scaricano una riga per ogni superamento nell’intervallo selezionato, anche sulle altre pagine dell’elenco. La tabella riporta timestamp dello strumento, canale, statistica, valore, soglia e stato Ignora. Anche i record ignorati restano nella tabella con il loro stato. Il file Excel è un foglio XLSX con colonne numeriche e intestazione filtrabile.
 
@@ -48,7 +48,7 @@ Scegli la statistica e, se serve, una soglia superiore o inferiore per ogni cana
 
 ### Isolare un evento in modalità Manuale
 
-Posiziona il cursore sul grafico riepilogativo, scegli la granularità da 1 s a 0,001 s e imposta la durata. Il campo **Inizio rispetto al cursore (s)** accetta anche uno scostamento negativo. Premi **Isola evento**. L’intervallo deve rientrare nella copertura della registrazione e contenere una durata compatibile con la granularità scelta.
+Posiziona il cursore verde menta sul grafico riepilogativo, scegli la granularità da 1 s a 0,001 s e imposta la durata. Il campo **Inizio rispetto al cursore (s)** accetta anche uno scostamento negativo. Premi **Isola evento**. L’intervallo deve rientrare nella copertura della registrazione e contenere una durata compatibile con la granularità scelta.
 
 Il dettaglio mostra gli estremi annotati e tutti i record PER che intersecano l’intervallo. I dati mantengono il proprio periodo di integrazione. La lista include frecce di navigazione, flag **Ignora** e grafico con le fasce annotate. CSV ed Excel esportano intervallo e copertura dei record per evento. Il PDF include i valori dei record degli eventi selezionati e il riepilogo. La lista appartiene alla registrazione aperta.
 

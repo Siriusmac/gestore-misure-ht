@@ -33,16 +33,19 @@
       'BT /Base 12 Tf 3 Tr ' + margin + ' ' + (bottom + 5) + ' Td (Cliente) Tj 0 Tr ET\nEMC\n';
     return { canvas, content };
   }
-  function landscape(canvas, textPages = [], name = '') {
-    const header = name ? clientHeader(canvas.ownerDocument, name) : null;
-    const scale = Math.min((pageWidth - 2 * margin) / canvas.width, (pageHeight - 2 * margin) / canvas.height);
+  function chartContent(canvas, top) {
+    const scale = Math.min((pageWidth - 2 * margin) / canvas.width, (top - margin) / canvas.height);
     const width = canvas.width * scale, height = canvas.height * scale;
-    const left = (pageWidth - width) / 2, bottom = pageHeight - margin - height;
+    const left = (pageWidth - width) / 2, bottom = top - height;
     const matrix = [width, 0, 0, height, left, bottom].map(n => n.toFixed(3)).join(' ');
-    const graph = 'q\n' + matrix + ' cm\n/Chart Do\nQ\n';
-
+    return 'q\n' + matrix + ' cm\n/Chart Do\nQ\n';
+  }
+  function landscape(canvas, pages = [], name = '') {
+    const header = name ? clientHeader(canvas.ownerDocument, name) : null;
     const chunks = [], offsets = [0], encoder = new TextEncoder();
-    let length = 0;
+    const ids = [], fonts = '/Font << /Base 3 0 R /Bold 4 0 R >>';
+    const headerImage = header ? ' /Client 5 0 R' : '';
+    let length = 0, nextId = header ? 6 : 5;
     function write(value) {
       const bytes = typeof value === 'string' ? encoder.encode(value) : value;
       chunks.push(bytes);
@@ -57,32 +60,41 @@
     function stream(id, content) {
       object(id, '<< /Length ' + encoder.encode(content).length + ' >>\nstream\n', content, 'endstream');
     }
-    function addPage(id, resources, content) {
-      object(id, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pageWidth + ' ' + pageHeight +
-        '] /Resources ' + resources + ' /Contents ' + (id + 1) + ' 0 R >>');
-      stream(id + 1, (header?.content || '') + content);
-    }
     function imageObject(id, canvas) {
       const image = jpegBytes(canvas);
       object(id, '<< /Type /XObject /Subtype /Image /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode' +
         ' /Width ' + canvas.width + ' /Height ' + canvas.height + ' /Length ' + image.length + ' >>\nstream\n', image, '\nendstream');
     }
-    const ids = Array.from({ length: textPages.length + 1 }, (_, i) => (header ? 7 : 6) + i * 2);
-    write('%PDF-1.4\n%âãÏÓ\n');
-    object(1, '<< /Type /Catalog /Pages 2 0 R >>');
-    object(2, '<< /Type /Pages /Kids [' + ids.map(id => id + ' 0 R').join(' ') + '] /Count ' + ids.length + ' >>');
-    object(3, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
-    object(4, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
-    imageObject(5, canvas);
-    if (header) imageObject(6, header.canvas);
-    const fonts = '/Font << /Base 3 0 R /Bold 4 0 R >>';
-    const headerImage = header ? ' /Client 6 0 R' : '';
-    textPages.forEach((lines, index) => {
+    function addPage(lines, image) {
+      let chart = '', chartImage = '';
+      if (image) {
+        const chartId = nextId++;
+        imageObject(chartId, image);
+        const top = lines.length ? Math.min(...lines.map(line => line.y)) - 18 : pageHeight - margin;
+        chart = chartContent(image, top);
+        chartImage = ' /Chart ' + chartId + ' 0 R';
+      }
+      const id = nextId++, contentId = nextId++;
+      ids.push(id);
+      const images = headerImage + chartImage;
+      const resources = '<< ' + fonts + (images ? ' /XObject <<' + images + ' >>' : '') + ' >>';
       const content = lines.map(({ text, x, y, size = 9, bold = false }) =>
         'BT /' + (bold ? 'Bold' : 'Base') + ' ' + size + ' Tf ' + x + ' ' + y + ' Td ' + pdfText(text) + ' Tj ET\n').join('');
-      addPage(ids[index], '<< ' + fonts + (header ? ' /XObject <<' + headerImage + ' >>' : '') + ' >>', content);
-    });
-    addPage(ids[ids.length - 1], '<< /XObject << /Chart 5 0 R' + headerImage + ' >> ' + fonts + ' >>', graph);
+      object(id, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pageWidth + ' ' + pageHeight +
+        '] /Resources ' + resources + ' /Contents ' + contentId + ' 0 R >>');
+      stream(contentId, (header?.content || '') + content + chart);
+    }
+    write('%PDF-1.4\n%âãÏÓ\n');
+    object(1, '<< /Type /Catalog /Pages 2 0 R >>');
+    object(3, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+    object(4, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+    if (header) imageObject(5, header.canvas);
+    for (const page of pages) {
+      if (Array.isArray(page)) addPage(page);
+      else addPage(page.lines, page.image);
+    }
+    addPage([], canvas);
+    object(2, '<< /Type /Pages /Kids [' + ids.map(id => id + ' 0 R').join(' ') + '] /Count ' + ids.length + ' >>');
     const xref = length;
     write('xref\n0 ' + offsets.length + '\n0000000000 65535 f \n');
     for (const offset of offsets.slice(1)) write(String(offset).padStart(10, '0') + ' 00000 n \n');

@@ -1,4 +1,12 @@
-# Stato corrente — v0.4.5, eventi manuali e grafici di dettaglio
+# Stato corrente — v0.4.6, grafici evento nei PDF
+
+## v0.4.6 — Grafico per evento nei report
+
+I report di Manuale, Assistita e ANT aprono ogni evento incluso con una pagina grafica. Mostrano le curve attive, la fascia dell’evento, il cursore e il contesto di misura. Per gli eventi manuali il cursore del PDF indica il primo record coinvolto, mentre la fascia conserva gli estremi frazionari. Le tabelle seguono il grafico dell’evento e il riepilogo generale occupa l’ultima pagina. Gli eventi ignorati sono esclusi dal report. Il cursore dei grafici manuali è verde menta con bordo blu notte e anche il cursore a scorrimento usa il verde menta.
+
+**Collaudo locale.** 36 test Node e 11 Python superati. In Chrome 159.0.8154.58 e WebKit 26.5 automatizzato, i PDF sintetici hanno prodotto 28 pagine per un evento manuale su due record, 29 per due eventi assistiti e 15 per un evento ANT. Verificate posizione e numero dei grafici, riepilogo finale, nome cliente, scarto degli ignorati, PDF del solo riepilogo e spostamento del cursore in tema chiaro e scuro. Safari macOS non è stato provato direttamente.
+
+**Rilascio v0.4.6.** Prima della pubblicazione, GitHub Pages serviva la v0.4.5 al commit `8b8484a`.
 
 ## v0.4.5 — Grafico nel dettaglio evento
 

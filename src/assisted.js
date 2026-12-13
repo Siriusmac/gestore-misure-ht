@@ -36,17 +36,17 @@
   function* reportSelection(analysis, selectedRecords) {
     for (const id of selectedRecords) {
       const event = analysis.manual?.get(id);
-      if (!event) yield { index: id };
+      if (!event) yield { index: id, id };
       else for (let index = event.first; index <= event.last; index++) yield { index, id, event };
     }
   }
 
-  function reportPages(recording, analysis, selectedRecords, fmt) {
-    const pages = [];
+  function* reportPages(recording, analysis, selectedRecords, fmt, eventChart) {
     const direction = analysis.direction === 'below' ? '<' : '>';
     const automatic = !!analysis.matches;
     const pageRows = automatic ? 30 : 32;
     for (const { index, id, event } of reportSelection(analysis, selectedRecords)) {
+      if (eventChart && (!event || index === event.first)) yield eventChart(index, id, event);
       const rows = [...recordFamilies(recording, index).values()].flat();
       for (let offset = 0; offset < rows.length; offset += pageRows) {
         const lines = [];
@@ -83,10 +83,9 @@
           cells.forEach((cell, j) => text(cell, columns[j], 461 - shift - i * 13, 9));
         });
         text('* FFFF00: marcatore candidato. I valori costituiscono misure integrate nel record indicato.', 27, 30, 9);
-        pages.push(lines);
+        yield lines;
       }
     }
-    return pages;
   }
 
   function create(document, window, fmt, downloadReport, downloadEvents, mode = '') {
@@ -373,14 +372,17 @@
       $('assist-detail-chart-context').textContent = context;
       detailCanvas.setAttribute('aria-label', 'Grafico attorno all’evento. ' + context);
       const key = $('assist-detail-chart-key');
-      key.replaceChildren(...curves.map(({ channel, field, color, values }) => {
-        const value = values[focus.cursor];
-        const label = element('li', channel.code + ' · ' + roles[field.role] + ' · ' +
-          (value === null ? 'valore escluso' : fmt(value) + ' ' + unit(channel)));
-        label.style.borderLeft = '4px solid ' + color;
+      key.replaceChildren(...curves.map(curve => {
+        const label = element('li', detailCurveLabel(curve, focus.cursor));
+        label.style.borderLeft = '4px solid ' + curve.color;
         return label;
       }));
       drawChart(detailCanvas, focus, curves, 120);
+    }
+    function detailCurveLabel({ channel, field, values }, cursor) {
+      const value = values[cursor];
+      return channel.code + ' · ' + roles[field.role] + ' · ' +
+        (value === null ? 'valore escluso' : fmt(value) + ' ' + unit(channel));
     }
     function drawChart(canvas, chartAnalysis, curves, plotWidth = 280) {
       canvas.style.minWidth = (curves.length * 65 + plotWidth) + 'px';
@@ -403,8 +405,8 @@
           'Togli la spunta Ignora da almeno un record per esportare il PDF.') :
         'Nessun record oltre soglia da esportare nell’intervallo selezionato.';
     }
-    function reportImage() {
-      const canvas = element('canvas'), width = 1120, height = 720;
+    function reportCanvas(height) {
+      const canvas = element('canvas'), width = 1120;
       canvas.width = width * 2;
       canvas.height = height * 2;
       const ctx = canvas.getContext('2d');
@@ -412,6 +414,40 @@
       ctx.fillStyle = '#fff';
       ctx.fillRect(0, 0, width, height);
       ctx.fillStyle = '#172234';
+      return { canvas, width, ctx };
+    }
+    function reportPlot(ctx, width, height, position, focus, curves, label) {
+      ctx.font = '14px system-ui';
+      curves.forEach((curve, i) => {
+        const x = 22 + (i % 3) * 365, y = position + Math.floor(i / 3) * 21;
+        ctx.fillStyle = curve.color;
+        ctx.fillRect(x, y - 10, 12, 4);
+        ctx.fillStyle = '#172234';
+        ctx.fillText(label(curve), x + 20, y, 335);
+      });
+      const top = position + 14 + Math.ceil(curves.length / 3) * 21;
+      ctx.translate(22, top);
+      overview.draw(ctx, width - 44, height - top - 27, recording, focus, curves, fmt, unit, '#172234');
+    }
+    function eventChart(index, id, event) {
+      const focus = overview.eventWindow(recording.header, index, event);
+      const curves = overview.curves(recording, focus, visibleCurves);
+      const height = 480, { canvas, width, ctx } = reportCanvas(height);
+      reportPlot(ctx, width, height, 24, focus, curves, curve => detailCurveLabel(curve, focus.cursor));
+      const identity = event ? 'Evento isolato ' + id : (automatic ? 'ANT · ' : '') + 'Record ' + (index + 1);
+      return {
+        image: canvas,
+        lines: [
+          { text: 'Grafico di dettaglio · ' + identity, x: 27, y: 559, size: 17, bold: true },
+          { text: event ? manualEvents.description(recording.header, event, fmt) : time(recording, index),
+            x: 27, y: 537, size: 11 },
+          { text: 'Fascia dell’evento e cursore sul record ' + (index + 1) + ' · integrazione ' +
+              recording.header.periodSeconds + ' s · ora dello strumento', x: 27, y: 518, size: 10 }
+        ]
+      };
+    }
+    function reportImage() {
+      const height = 720, { canvas, width, ctx } = reportCanvas(height);
       ctx.font = 'bold 25px system-ui';
       ctx.fillText('Grafico riepilogativo · ' + (automatic ? 'ANT · ' : manual ? 'Eventi isolati · ' : '') + 'PQA820', 22, 38);
       ctx.font = '14px system-ui';
@@ -423,23 +459,15 @@
         fmt(analysis.threshold) + ' ' + unit(analysis.channel);
       ctx.fillText(rule + (manual ? ' · Eventi documentati: ' : ' · Record documentati: ') + summaryAnalysis.records.length +
         ' · Ignorati: ' + summaryAnalysis.excluded.size, 22, 87, width - 44);
-      visibleCurves.forEach(({ channel, field, color }, i) => {
-        const x = 22 + (i % 3) * 365, y = 116 + Math.floor(i / 3) * 21;
-        ctx.fillStyle = color;
-        ctx.fillRect(x, y - 10, 12, 4);
-        ctx.fillStyle = '#172234';
-        ctx.fillText(channel.family + ' · ' + channel.code + ' · ' + roles[field.role], x + 20, y, 335);
-      });
-      const top = 130 + Math.ceil(visibleCurves.length / 3) * 21;
-      ctx.translate(22, top);
-      overview.draw(ctx, width - 44, height - top - 27, recording, summaryAnalysis, visibleCurves, fmt, unit, '#172234');
+      reportPlot(ctx, width, height, 116, summaryAnalysis, visibleCurves,
+        ({ channel, field }) => channel.family + ' · ' + channel.code + ' · ' + roles[field.role]);
       return canvas;
     }
     pdfButton.onclick = () => {
       if (!summaryAnalysis?.records.length) return;
       pdfStatus.textContent = '';
       try {
-        downloadReport(reportImage(), reportPages(recording, analysis, summaryAnalysis.records, fmt));
+        downloadReport(reportImage(), reportPages(recording, analysis, summaryAnalysis.records, fmt, eventChart));
       } catch {
         pdfStatus.textContent = 'Impossibile generare il PDF del report.';
       }
