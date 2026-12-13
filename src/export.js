@@ -1,8 +1,8 @@
 (function (root, factory) {
-  const api = factory();
+  const api = factory(typeof module === 'object' && module.exports ? require('./manual-events.js') : root.HTManualEvents);
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.HTExport = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (manualEvents) {
   'use strict';
   const formatNumber = value => Number(value.toPrecision(12)).toString().replace('.', ',');
   const cell = value => /[;"\r\n]/.test(String(value)) ? '"' + String(value).replace(/"/g, '""') + '"' : String(value);
@@ -37,6 +37,19 @@
     return '\ufeff' + out.join('\r\n');
   }
   function eventRows(recording, analysis, ignoredRecords) {
+    if (analysis.manual) {
+      const { header } = recording;
+      return [['Evento', 'Inizio annotato (senza fuso)', 'Fine annotata (senza fuso)', 'Durata (s)', 'Granularità (s)',
+        'Primo record', 'Ultimo record', 'Inizio copertura PER', 'Fine copertura PER (esclusa)', 'Integrazione (s)', 'Ignorato nel report'],
+      ...analysis.records.map(id => {
+        const event = analysis.manual.get(id);
+        const period = header.periodSeconds * 1000;
+        return [id, manualEvents.timestamp(header, event.start), manualEvents.timestamp(header, event.end),
+          (event.end - event.start) / 1000, event.resolution / 1000, event.first + 1, event.last + 1,
+          recording.timestamp(event.first), manualEvents.timestamp(header, (event.last + 1) * period),
+          header.periodSeconds, ignoredRecords.has(id) ? 'Sì' : 'No'];
+      })];
+    }
     if (analysis.matches) {
       return [['Record', 'Data e ora strumento (senza fuso)', 'Periodo integrazione (s)', 'Criterio ANT',
         'Canale', 'Statistica', 'Direzione', 'Soglia', 'Valore', 'Unità e condizioni', 'Ignorato nel report'],

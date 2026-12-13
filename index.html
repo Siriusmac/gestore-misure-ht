@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="src/style.css">
   <script defer src="src/channels.js"></script>
   <script defer src="src/decoder.js"></script>
+  <script defer src="src/manual-events.js"></script>
   <script defer src="src/export.js"></script>
   <script defer src="src/xlsx.js"></script>
   <script defer src="src/comparison.js"></script>
@@ -21,7 +22,7 @@
 <body>
   <header class="site-header">
     <h1>Gestore Misure HT</h1>
-    <p>PQA820 · v0.4.4 · Elaborazione locale · Nessun invio delle registrazioni</p>
+    <p>PQA820 · v0.4.5 · Elaborazione locale · Nessun invio delle registrazioni</p>
   </header>
   <main>
     <section aria-labelledby="import-title">
@@ -85,6 +86,25 @@
             <label for="compare-cursor">Record al cursore</label>
             <input id="compare-cursor" type="range" min="1" step="1">
             <p id="compare-time"></p>
+            <form id="manual-isolate" class="controls time-controls" aria-label="Isola un evento dal cursore">
+              <label for="manual-event-step">Granularità
+                <select id="manual-event-step">
+                  <option value="1">1 s</option>
+                  <option value="0.1">0,1 s</option>
+                  <option value="0.01">0,01 s</option>
+                  <option value="0.001">0,001 s</option>
+                </select>
+              </label>
+              <label for="manual-event-offset">Inizio rispetto al cursore (s)
+                <input id="manual-event-offset" type="text" inputmode="decimal" value="0" required>
+              </label>
+              <label for="manual-event-duration">Durata (s)
+                <input id="manual-event-duration" type="text" inputmode="decimal" required>
+              </label>
+              <button type="submit">Isola evento</button>
+            </form>
+            <p id="manual-event-period" class="muted"></p>
+            <p id="manual-event-message" role="status"></p>
             <div id="compare-plots"></div>
             <ul id="compare-values"></ul>
             <p class="muted">I punti evidenziati superano la soglia nella direzione scelta. I marcatori FFFF00 sono esclusi dai grafici e dalle soglie e conservati nei CSV.</p>
@@ -94,6 +114,7 @@
           <button id="csv" type="button">Esporta CSV canale</button>
           <button id="all" type="button">Esporta CSV tutti i campi</button>
         </div>
+        <div id="manual-events"></div>
       </div>
       <section id="assisted-mode" class="measure-module" hidden aria-labelledby="assisted-title">
         <div class="module-heading assist-heading">
@@ -155,12 +176,26 @@
             </div>
           </div>
           <p id="assist-detail-reason"></p>
+          <div class="controls" id="assist-measure-controls" hidden>
+            <label for="assist-measure-record">Record di misura
+              <select id="assist-measure-record"></select>
+            </label>
+          </div>
+          <section class="assist-detail-chart" aria-labelledby="assist-detail-chart-title">
+            <h5 id="assist-detail-chart-title">Grafico attorno all’evento</h5>
+            <p id="assist-detail-chart-context" class="muted"></p>
+            <div class="chart-scroll" tabindex="0" aria-label="Grafico dell’evento scorribile">
+              <canvas id="assist-detail-plot" role="img"></canvas>
+            </div>
+            <p class="muted assist-detail-chart-guide">La fascia indica l’evento e il tratteggio individua il record consultato.</p>
+            <ul id="assist-detail-chart-key" class="compare-key"></ul>
+          </section>
           <p class="muted">Le famiglie sotto mostrano i valori del medesimo record. I marcatori e gli estremi incoerenti sono indicati accanto alle misure.</p>
           <div id="assist-families"></div>
         </section>
         <section id="assist-overview" class="measure-module" hidden aria-labelledby="assist-overview-title">
           <h4 id="assist-overview-title">Grafico riepilogativo</h4>
-          <p class="muted">Attiva le famiglie da confrontare e scegli la curva di ciascuna. Le fasce colorate indicano i record oltre soglia. Le curve si interrompono in corrispondenza dei record ignorati.</p>
+          <p id="assist-overview-hint" class="muted">Attiva le famiglie da confrontare e scegli la curva di ciascuna. Le fasce colorate indicano i record oltre soglia. Le curve si interrompono in corrispondenza dei record ignorati.</p>
           <div id="assist-curves"></div>
           <div class="chart-scroll" tabindex="0" aria-label="Grafico riepilogativo scorribile">
             <canvas id="assist-overview-plot" role="img"></canvas>

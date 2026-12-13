@@ -1,8 +1,8 @@
 /* Ricerca per soglia e consultazione dei canali sul medesimo record PER. */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(require('./comparison.js'), require('./assisted-overview.js'), require('./ant.js'));
-  else root.HTAssisted = factory(root.HTComparison, root.HTAssistedOverview, root.HTAnt);
-})(globalThis, function (comparison, overview, antSearch) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./comparison.js'), require('./assisted-overview.js'), require('./ant.js'), require('./manual-events.js'));
+  else root.HTAssisted = factory(root.HTComparison, root.HTAssistedOverview, root.HTAnt, root.HTManualEvents);
+})(globalThis, function (comparison, overview, antSearch, manualEvents) {
   'use strict';
   const pageSize = 25;
   const roles = { Avg: 'Media (Avg)', Max: 'Massimo (Max)', Min: 'Minimo (Min)', Value: 'Valore' };
@@ -33,19 +33,30 @@
     return groups;
   }
 
+  function* reportSelection(analysis, selectedRecords) {
+    for (const id of selectedRecords) {
+      const event = analysis.manual?.get(id);
+      if (!event) yield { index: id };
+      else for (let index = event.first; index <= event.last; index++) yield { index, id, event };
+    }
+  }
+
   function reportPages(recording, analysis, selectedRecords, fmt) {
     const pages = [];
     const direction = analysis.direction === 'below' ? '<' : '>';
     const automatic = !!analysis.matches;
     const pageRows = automatic ? 30 : 32;
-    for (const index of selectedRecords) {
+    for (const { index, id, event } of reportSelection(analysis, selectedRecords)) {
       const rows = [...recordFamilies(recording, index).values()].flat();
       for (let offset = 0; offset < rows.length; offset += pageRows) {
         const lines = [];
         const text = (value, x, y, size, bold) => lines.push({ text: value, x, y, size, bold });
-        text((automatic ? 'Analisi ANT' : 'Analisi assistita') + ' PQA820 · Record ' + (index + 1), 27, 559, 17, true);
+        const title = event ? 'Evento isolato ' + id : (automatic ? 'Analisi ANT' : 'Analisi assistita') + ' PQA820';
+        text(title + ' · Record ' + (index + 1), 27, 559, 17, true);
         text(time(recording, index) + ' · ora dello strumento · ' + recording.header.periodSeconds + ' s per record', 27, 537, 10);
-        if (automatic) {
+        if (event) {
+          text('Intervallo annotato: ' + manualEvents.description(recording.header, event, fmt), 27, 520, 10);
+        } else if (automatic) {
           const reasons = analysis.matches.get(index);
           for (let i = 0; i < reasons.length; i += 4) {
             text(reasons.slice(i, i + 4).map(reason => reason.channel.code + ': ' +
@@ -78,19 +89,22 @@
     return pages;
   }
 
-  function create(document, window, fmt, downloadReport, downloadEvents, automatic = false) {
-    const $ = id => document.getElementById((automatic ? 'ant-' : '') + id);
+  function create(document, window, fmt, downloadReport, downloadEvents, mode = '') {
+    const automatic = mode === 'ant', manual = mode === 'isolated';
+    const $ = id => document.getElementById((mode ? mode + '-' : '') + id);
     const family = $('assist-family'), channel = $('assist-channel'), role = $('assist-role');
     const limit = $('assist-limit'), direction = $('assist-direction');
     const first = $('assist-first'), last = $('assist-last');
     const detail = $('assist-detail'), result = $('assist-result'), canvas = $('assist-plot');
     const pdfButton = $('assist-pdf'), pdfStatus = $('assist-pdf-status'), reportCount = $('assist-report-count');
-    const reportUnavailable = pdfStatus.textContent;
+    const reportUnavailable = manual ? 'Isola un evento dal grafico per esportarlo.' : pdfStatus.textContent;
     const csvButton = $('assist-event-csv'), xlsxButton = $('assist-event-xlsx'), eventStatus = $('assist-event-status');
-    const ignoredRecords = new Set(), curveOptions = new Map();
+    const ignoredRecords = new Set(), curveOptions = new Map(), events = new Map();
     const overviewCanvas = $('assist-overview-plot');
+    const detailCanvas = $('assist-detail-plot');
     let recording = null, analysis = null, page = 0, selected = null, timer, summaryAnalysis = null, visibleCurves = [];
     let curvesTouched = false;
+    let measurement = null;
     function element(tag, text) {
       const node = document.createElement(tag);
       if (text !== undefined) node.textContent = text;
@@ -127,6 +141,7 @@
       clearTimeout(timer);
       recording = next;
       ignoredRecords.clear();
+      events.clear();
       curveOptions.clear();
       visibleCurves = [];
       curvesTouched = false;
@@ -143,8 +158,20 @@
         first.max = last.max = next.header.last;
         fullWindow();
       }
-      resetResult(automatic ? '' : 'Scegli una famiglia di misure.');
+      resetResult(automatic || manual ? '' : 'Scegli una famiglia di misure.');
       if (next) makeCurveOptions();
+    }
+    function addEvent(event, curves) {
+      for (const existing of events.values()) {
+        if (existing.start === event.start && existing.end === event.end) return false;
+      }
+      const id = events.size + 1;
+      events.set(id, event);
+      analysis = manualEvents.analysis(recording.header, events);
+      setDefaultCurves(curves);
+      showResults();
+      inspect(id);
+      return true;
     }
     function channelChanged() {
       clearTimeout(timer);
@@ -237,9 +264,11 @@
       $('assist-page').textContent = 'Pagina ' + (page + 1) + ' di ' + (lastPage + 1);
       for (const index of analysis.records.slice(page * pageSize, (page + 1) * pageSize)) {
         const item = element('li');
-        const description = automatic ? [...new Set(analysis.matches.get(index).map(reason => reason.label))].join(' · ') :
+        const event = manual ? events.get(index) : null;
+        const description = event ? manualEvents.description(recording.header, event, fmt) : automatic ? [...new Set(analysis.matches.get(index).map(reason => reason.label))].join(' · ') :
           fmt(analysis.values[index - analysis.first]) + ' ' + unit(analysis.channel);
-        const text = time(recording, index) + ' · record ' + (index + 1) + ' · ' + description;
+        const text = event ? 'Evento ' + index + ' · ' + description :
+          time(recording, index) + ' · record ' + (index + 1) + ' · ' + description;
         const button = element('button', text);
         button.type = 'button';
         button.setAttribute('aria-pressed', String(index === selected));
@@ -249,7 +278,7 @@
         const ignore = element('input');
         ignore.type = 'checkbox';
         ignore.checked = ignoredRecords.has(index);
-        ignore.setAttribute('aria-label', 'Ignora il record ' + (index + 1));
+        ignore.setAttribute('aria-label', event ? 'Ignora l’evento ' + index : 'Ignora il record ' + (index + 1));
         ignore.onchange = () => {
           if (ignore.checked) ignoredRecords.add(index);
           else ignoredRecords.delete(index);
@@ -315,6 +344,7 @@
       if (!analysis) return;
       updateCurves();
       drawOverview();
+      drawDetailChart();
     }
     function updateCurves() {
       const choices = [];
@@ -325,27 +355,52 @@
       }
       summaryAnalysis = overview.filterAnalysis(analysis, ignoredRecords);
       visibleCurves = overview.curves(recording, summaryAnalysis, choices);
-      overviewCanvas.style.minWidth = Math.max(0, visibleCurves.length * 65 + 280) + 'px';
     }
     function drawOverview() {
-      if (!analysis || !overviewCanvas.clientWidth) return;
-      const width = overviewCanvas.clientWidth, height = 310, ratio = window.devicePixelRatio || 1;
-      overviewCanvas.width = width * ratio;
-      overviewCanvas.height = height * ratio;
-      overviewCanvas.setAttribute('aria-label', 'Riepilogo con fasce dei record oltre soglia non ignorati. Curve: ' +
+      if (!analysis) return;
+      overviewCanvas.setAttribute('aria-label', (manual ? 'Riepilogo con fasce degli eventi isolati. Curve: ' : 'Riepilogo con fasce dei record oltre soglia non ignorati. Curve: ') +
         (visibleCurves.map(entry => entry.channel.code).join(', ') || 'nessuna'));
-      const ctx = overviewCanvas.getContext('2d');
+      drawChart(overviewCanvas, summaryAnalysis, visibleCurves);
+    }
+    function drawDetailChart() {
+      if (!analysis || selected === null || detail.hidden || !detailCanvas.clientWidth) return;
+      const current = manual ? measurement : selected;
+      const focus = overview.eventWindow(recording.header, current, manual ? events.get(selected) : null);
+      const curves = overview.curves(recording, focus, visibleCurves);
+      const context = 'Da ' + time(recording, focus.first) + ' a ' + focus.endOfCoverage.slice(0, 19).replace('T', ' ') +
+        ' · record al cursore ' + (current + 1) + ' · ' + time(recording, current) + ' · integrazione ' +
+        recording.header.periodSeconds + ' s.';
+      $('assist-detail-chart-context').textContent = context;
+      detailCanvas.setAttribute('aria-label', 'Grafico attorno all’evento. ' + context);
+      const key = $('assist-detail-chart-key');
+      key.replaceChildren(...curves.map(({ channel, field, color, values }) => {
+        const value = values[focus.cursor];
+        const label = element('li', channel.code + ' · ' + roles[field.role] + ' · ' +
+          (value === null ? 'valore escluso' : fmt(value) + ' ' + unit(channel)));
+        label.style.borderLeft = '4px solid ' + color;
+        return label;
+      }));
+      drawChart(detailCanvas, focus, curves, 120);
+    }
+    function drawChart(canvas, chartAnalysis, curves, plotWidth = 280) {
+      canvas.style.minWidth = (curves.length * 65 + plotWidth) + 'px';
+      const width = canvas.clientWidth, height = canvas.clientHeight, ratio = window.devicePixelRatio || 1;
+      if (!width || !height) return;
+      canvas.width = width * ratio;
+      canvas.height = height * ratio;
+      const ctx = canvas.getContext('2d');
       ctx.scale(ratio, ratio);
-      overview.draw(ctx, width, height, recording, summaryAnalysis, visibleCurves, fmt, unit, window.getComputedStyle(document.body).color);
+      overview.draw(ctx, width, height, recording, chartAnalysis, curves, fmt, unit, window.getComputedStyle(document.body).color);
     }
     function updateReportCount() {
       const included = summaryAnalysis.records.length;
       const ignored = summaryAnalysis.excluded.size;
       reportCount.hidden = false;
-      reportCount.textContent = 'Record nel PDF: ' + included + ' · Ignorati: ' + ignored;
+      reportCount.textContent = (manual ? 'Eventi nel PDF: ' : 'Record nel PDF: ') + included + ' · Ignorati: ' + ignored;
       pdfButton.disabled = included === 0;
       pdfStatus.textContent = included ? '' : ignored ?
-        'Togli la spunta Ignora da almeno un record per esportare il PDF.' :
+        (manual ? 'Togli la spunta Ignora da almeno un evento per esportare il PDF.' :
+          'Togli la spunta Ignora da almeno un record per esportare il PDF.') :
         'Nessun record oltre soglia da esportare nell’intervallo selezionato.';
     }
     function reportImage() {
@@ -358,14 +413,15 @@
       ctx.fillRect(0, 0, width, height);
       ctx.fillStyle = '#172234';
       ctx.font = 'bold 25px system-ui';
-      ctx.fillText('Grafico riepilogativo · ' + (automatic ? 'ANT · ' : '') + 'PQA820', 22, 38);
+      ctx.fillText('Grafico riepilogativo · ' + (automatic ? 'ANT · ' : manual ? 'Eventi isolati · ' : '') + 'PQA820', 22, 38);
       ctx.font = '14px system-ui';
-      ctx.fillText(time(recording, analysis.first) + ' – ' + time(recording, analysis.last) + ' · ora dello strumento', 22, 64);
+      const end = manual ? analysis.endOfCoverage.replace('T', ' ') : time(recording, analysis.last);
+      ctx.fillText(time(recording, analysis.first) + ' – ' + end + ' · ora dello strumento', 22, 64);
       const direction = analysis.direction === 'below' ? '<' : '>';
-      const rule = automatic ? 'Criteri automatici ANT (compatibilità potenziale)' :
+      const rule = manual ? 'Intervalli annotati · valori integrati ogni ' + recording.header.periodSeconds + ' s' : automatic ? 'Criteri automatici ANT (compatibilità potenziale)' :
         'Regola: ' + analysis.channel.code + ' · ' + roles[analysis.field.role] + ' ' + direction + ' ' +
         fmt(analysis.threshold) + ' ' + unit(analysis.channel);
-      ctx.fillText(rule + ' · Record documentati: ' + summaryAnalysis.records.length +
+      ctx.fillText(rule + (manual ? ' · Eventi documentati: ' : ' · Record documentati: ') + summaryAnalysis.records.length +
         ' · Ignorati: ' + summaryAnalysis.excluded.size, 22, 87, width - 44);
       visibleCurves.forEach(({ channel, field, color }, i) => {
         const x = 22 + (i % 3) * 365, y = 116 + Math.floor(i / 3) * 21;
@@ -428,6 +484,13 @@
       return wrapper;
     }
     function describeRecord(index) {
+      if (manual) {
+        const event = events.get(index);
+        $('assist-detail-reason').textContent = manualEvents.description(recording.header, event, fmt) + ' · ' +
+          (event.last - event.first + 1) + ' record da ' + recording.header.periodSeconds + ' s. Granularità annotazione: ' +
+          fmt(event.resolution / 1000) + ' s.' + (ignoredRecords.has(index) ? ' Evento ignorato nel report e nel riepilogo.' : '');
+        return;
+      }
       const reasons = automatic ? analysis.matches.get(index) : [{
         channel: analysis.channel, field: analysis.field, value: analysis.values[index - analysis.first],
         direction: analysis.direction, threshold: analysis.threshold
@@ -446,14 +509,37 @@
       page = Math.floor(current / pageSize);
       renderPage();
       detail.hidden = false;
-      $('assist-detail-title').textContent = 'Record ' + (index + 1) + ' · ' + time(recording, index);
+      $('assist-detail-title').textContent = manual ? 'Evento isolato ' + index :
+        'Record ' + (index + 1) + ' · ' + time(recording, index);
       $('assist-detail-prev').disabled = current === 0;
       $('assist-detail-next').disabled = current === analysis.records.length - 1;
       describeRecord(index);
+      const matchedFamilies = manual ? ['Tensioni'] : automatic ?
+        analysis.matches.get(index).map(reason => reason.channel.family) : [analysis.channel.family];
+      const expanded = focusTitle ? new Set(matchedFamilies) : openFamilies();
+      if (manual) {
+        const event = events.get(index), recordSelect = $('assist-measure-record');
+        measurement = event.first;
+        options(recordSelect, Array.from({ length: event.last - event.first + 1 }, (_, offset) => {
+          const at = event.first + offset;
+          return [String(at), 'Record ' + (at + 1) + ' · ' + time(recording, at)];
+        }));
+        $('assist-measure-controls').hidden = false;
+        recordSelect.onchange = () => {
+          measurement = Number(recordSelect.value);
+          renderFamilies(measurement, openFamilies());
+          drawDetailChart();
+        };
+      }
+      renderFamilies(manual ? measurement : index, expanded);
+      draw();
+      if (focusTitle || document.activeElement?.disabled) $('assist-detail-title').focus();
+    }
+    function openFamilies() {
+      return new Set(Array.from($('assist-families').children).filter(group => group.open).map(group => group.dataset.family));
+    }
+    function renderFamilies(index, expanded) {
       const families = $('assist-families');
-      const matchedFamilies = automatic ? analysis.matches.get(index).map(reason => reason.channel.family) : [analysis.channel.family];
-      const expanded = focusTitle ? new Set(matchedFamilies) :
-        new Set(Array.from(families.children).filter(group => group.open).map(group => group.dataset.family));
       families.replaceChildren();
       for (const [name, rows] of recordFamilies(recording, index)) {
         const group = element('details');
@@ -470,8 +556,6 @@
         show();
         families.append(group);
       }
-      draw();
-      if (focusTitle || document.activeElement?.disabled) $('assist-detail-title').focus();
     }
     function navigateDetail(step) {
       if (!analysis || selected === null) return;
@@ -488,7 +572,8 @@
     }
     function draw() {
       drawOverview();
-      if (automatic || !analysis || !canvas.clientWidth) return;
+      drawDetailChart();
+      if (automatic || manual || !analysis || !canvas.clientWidth) return;
       const width = canvas.clientWidth, height = 245, ratio = window.devicePixelRatio || 1;
       canvas.width = width * ratio;
       canvas.height = height * ratio;
@@ -575,7 +660,12 @@
     $('assist-prev').onclick = () => { if (page > 0) { page--; renderPage(); } };
     $('assist-next').onclick = () => { if ((page + 1) * pageSize < analysis.records.length) { page++; renderPage(); } };
     window.addEventListener('resize', draw);
-    if (automatic) {
+    if (manual) {
+      $('assist-records-title').textContent = 'Elenco degli eventi isolati';
+      $('assist-detail-prev').setAttribute('aria-label', 'Evento isolato precedente');
+      $('assist-detail-next').setAttribute('aria-label', 'Evento isolato successivo');
+      $('assist-overview-hint').textContent = 'Le fasce indicano gli intervalli annotati. Le curve mostrano i record integrati disponibili.';
+    } else if (automatic) {
       $('assist-records-title').textContent = 'Eventi rilevati · ANT';
       $('assist-criteria').replaceChildren(...antSearch.criteria.map(text => element('li', text)));
     }
@@ -583,7 +673,7 @@
       if (automatic && !analysis) run();
       else draw();
     }
-    return { setRecording, activate };
+    return { setRecording, activate, addEvent };
   }
   return { create, scan, recordFamilies, reportPages };
 });

@@ -7,25 +7,29 @@
   const timeLabel = value => value.replace('T', ' ');
   const clientName = () => $('client-name').value.trim().normalize('NFC');
   const antPanel = $('assisted-mode').cloneNode(true);
-  let ant;
+  const isolatedPanel = $('assisted-mode').cloneNode(true);
+  let ant, isolated;
   const comparison = HTComparison.create(document, window, () => $('channel').value, fmt);
   const assisted = HTAssisted.create(document, window, fmt, (canvas, pages) =>
     download(HTPdf.landscape(canvas, pages, clientName()), '_report_assistito.pdf'), downloadEvents);
-  function mountAnt() {
+  function preparePanel(panel, prefix, title) {
     const references = ['for', 'aria-labelledby', 'aria-describedby'];
-    for (const node of [antPanel, ...antPanel.querySelectorAll('[id], [for], [aria-labelledby], [aria-describedby]')]) {
-      if (node.id) node.id = 'ant-' + node.id;
+    for (const node of [panel, ...panel.querySelectorAll('[id], [for], [aria-labelledby], [aria-describedby]')]) {
+      if (node.id) node.id = prefix + '-' + node.id;
       for (const attribute of references) {
         const ids = node.getAttribute(attribute);
-        if (ids) node.setAttribute(attribute, ids.split(' ').map(id => 'ant-' + id).join(' '));
+        if (ids) node.setAttribute(attribute, ids.split(' ').map(id => prefix + '-' + id).join(' '));
       }
     }
+    panel.querySelector('#' + prefix + '-assisted-title').textContent = title;
+  }
+  function mountAnt() {
+    preparePanel(antPanel, 'ant', 'Analisi ANT');
     antPanel.classList.add('ant-analysis');
-    antPanel.querySelector('#ant-assisted-title').textContent = 'Analisi ANT';
     antPanel.querySelector('.assist-ant-criteria').hidden = false;
     $('assisted-mode').after(antPanel);
     ant = HTAssisted.create(document, window, fmt, (canvas, pages) =>
-      download(HTPdf.landscape(canvas, pages, clientName()), '_report_ant.pdf'), downloadEvents, true);
+      download(HTPdf.landscape(canvas, pages, clientName()), '_report_ant.pdf'), downloadEvents, 'ant');
     ant.setRecording(recording);
   }
   function chooseMode(mode) {
@@ -38,7 +42,10 @@
     if (mode === 'ant' && !ant) mountAnt();
     antPanel.hidden = mode !== 'ant';
     $('mode-hint').hidden = !!mode;
-    if (mode === 'manual') comparison.redraw();
+    if (mode === 'manual') {
+      comparison.redraw();
+      isolated?.activate();
+    }
     if (mode === 'assisted') assisted.activate();
     if (mode === 'ant') ant.activate();
   }
@@ -49,6 +56,9 @@
     chooseMode(null);
     assisted.setRecording(null);
     ant?.setRecording(null);
+    isolated?.setRecording(null);
+    isolatedPanel.hidden = true;
+    $('manual-event-message').textContent = '';
     comparison.setRecording(null);
     recording = null;
     $('data').hidden = true;
@@ -98,6 +108,11 @@
       if (currentVersion !== version) return;
       recording = next; base = fileBase;
       const h = recording.header;
+      $('manual-event-step').value = '1';
+      $('manual-event-offset').value = '0';
+      $('manual-event-duration').value = String(h.periodSeconds);
+      $('manual-event-period').textContent = 'Misure integrate ogni ' + h.periodSeconds +
+        ' s. Le frazioni di secondo definiscono l’annotazione temporale.';
       $('meta').textContent = 'Modello: PQA820 · Profilo trifase completo\nRecord PER: ' + h.count + ' × ' + recording.stride + ' byte + 40 byte finali\n' +
         'Periodo di integrazione letto nell’HED: ' + h.periodSeconds + ' s\nInizio: ' + timeLabel(h.start) + '\nUltimo timestamp: ' + timeLabel(h.last) +
         '\nFine di copertura (esclusiva): ' + timeLabel(h.endExclusive) + '\nOra dello strumento, fuso non codificato.\nFile: ' + base;
@@ -110,6 +125,7 @@
       comparison.setRecording(recording);
       assisted.setRecording(recording);
       ant?.setRecording(recording);
+      isolated?.setRecording(recording);
       $('status').textContent = 'File aperti; struttura verificata. ' + recording.channels.length + ' canali · ' + recording.fields.length + ' campi fisici. Interpretazione sperimentale.';
     } catch (error) {
       if (currentVersion !== version) return;
@@ -120,6 +136,30 @@
   $('clear-ano').onclick = () => {
     $('file-ano').value = '';
     return importFiles();
+  };
+  $('manual-isolate').onsubmit = submission => {
+    submission.preventDefault();
+    const selection = comparison.selection();
+    if (!recording || !selection) return;
+    const feedback = $('manual-event-message');
+    let event;
+    try {
+      event = HTManualEvents.isolate(recording.header, selection.position, $('manual-event-offset').value,
+        $('manual-event-duration').value, $('manual-event-step').value);
+    } catch (error) {
+      feedback.textContent = error.message;
+      return;
+    }
+    if (!isolated) {
+      preparePanel(isolatedPanel, 'isolated', 'Eventi isolati');
+      isolatedPanel.classList.add('isolated-analysis');
+      $('manual-events').append(isolatedPanel);
+      isolated = HTAssisted.create(document, window, fmt, (canvas, pages) =>
+        download(HTPdf.landscape(canvas, pages, clientName()), '_report_isolati.pdf'), downloadEvents, 'isolated');
+      isolated.setRecording(recording);
+    }
+    isolatedPanel.hidden = false;
+    feedback.textContent = isolated.addEvent(event, selection.curves) ? 'Evento isolato.' : 'Questo intervallo è già presente.';
   };
   function downloadCsv(all) {
     if (!recording) return;
@@ -132,7 +172,8 @@
     const rows = HTExport.eventRows(recording, analysis, ignoredRecords);
     const blob = format === 'csv' ? new Blob([HTExport.tableCSV(rows)], { type: 'text/csv;charset=utf-8' }) :
       HTXlsx.eventsWorkbook(rows);
-    download(blob, (analysis.matches ? '_eventi_ant.' : '_eventi.') + format);
+    const suffix = analysis.manual ? '_eventi_isolati.' : analysis.matches ? '_eventi_ant.' : '_eventi.';
+    download(blob, suffix + format);
   }
   function download(blob, suffix) {
     const clientStem = clientName().replace(/[<>:"/\\|?*\p{Cc}]/gu, '_').replace(/^\.+|[. ]+$/g, '').trim();

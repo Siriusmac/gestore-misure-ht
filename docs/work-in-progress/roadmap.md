@@ -46,3 +46,9 @@ La v0.4.2 mostra PDF, CSV ed Excel all’apertura di Assistita. CSV e XLSX espor
 La v0.4.3 aggiunge il nome cliente facoltativo ai nomi degli export e alle intestazioni PDF in entrambe le modalità.
 
 La v0.4.4 introduce il profilo automatico ANT per tensione media, THD e rifasamento e include il campo Nome cliente nel rilascio. La validazione su prove simultanee a monte e a valle, i transitori e la classificazione ANO restano attività distinte.
+
+La v0.4.5 corregge la spaziatura tra numerazione e riquadri degli eventi in ANT e Assistita.
+
+La v0.4.5 permette di isolare e annotare intervalli manuali dal cursore e di riusarli nella vista eventi, nel PDF e nei fogli CSV/XLSX. Le selezioni frazionarie mantengono i valori integrati originali.
+
+La vista di dettaglio della v0.4.5 mostra il grafico contestuale nelle tre modalità, con fascia dell’evento e cursore sul record consultato.

@@ -473,7 +473,11 @@
       setWindow(0, recording.header.count - 1);
     };
     window.addEventListener('resize', drawCursor);
-    return { setRecording, showWindow, summaryImage, redraw: drawCursor };
+    function selection() {
+      if (!recording || !entries.size) return null;
+      return { position, curves: Array.from(entries.values(), entry => [entry.channel.code, entry.role.value]) };
+    }
+    return { setRecording, showWindow, summaryImage, selection, redraw: drawCursor };
   }
   return { create, rangeSeries, decimal, groupKey, timeWindow };
 });

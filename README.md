@@ -1,6 +1,6 @@
 # Gestore Misure HT
 
-Webapp indipendente **v0.4.4** per registrazioni HT Instruments, con elaborazione locale nel browser e priorità a Safari su macOS. Nessun servizio a pagamento, dipendenza runtime esterna, codice proprietario o software Windows necessario.
+Webapp indipendente **v0.4.5** per registrazioni HT Instruments, con elaborazione locale nel browser e priorità a Safari su macOS. Nessun servizio a pagamento, dipendenza runtime esterna, codice proprietario o software Windows necessario.
 
 Applicazione: https://siriusmac.github.io/gestore-misure-ht/
 
@@ -19,6 +19,8 @@ Scegliere famiglia e canale per vedere grafico, tabella e statistiche. Sono disp
 Dopo ogni importazione scegli **Manuale** per esplorare i grafici, **Assistita** per una soglia personalizzata oppure **ANT** per la ricerca automatica. Puoi passare da una modalità all’altra mantenendo le impostazioni della registrazione aperta.
 
 In Assistita scegli una famiglia e un canale, quindi statistica, direzione e soglia. La finestra iniziale è l’intera registrazione. Il grafico e la lista si aggiornano quando modifichi i parametri. Selezionando un record della lista puoi aprire tutte le famiglie e consultare i valori dello stesso timestamp. Il dettaglio conserva i marcatori FFFF00 e indica gli estremi incoerenti. Il rilevamento a soglia esclude i marcatori e riporta il numero di record valutati.
+
+Il dettaglio evento di **Manuale**, **Assistita** e **ANT** mostra le curve attive del riepilogo, con fino a cinque record prima e dopo l’evento. La fascia indica l’intervallo e la linea tratteggiata segue il record consultato. La legenda riporta i valori di quel record. Il grafico di dettaglio resta disponibile anche per gli eventi marcati Ignora.
 
 ### Ricerca automatica ANT
 
@@ -43,6 +45,12 @@ In **Misure**, scegli una famiglia e un canale. Premi **Aggiungi il canale selez
 Ogni famiglia raccoglie regolazioni e soglie. Apri **Visualizza grafico** per vedere il grafico della famiglia. I canali della stessa unità condividono la scala nel grafico della famiglia. Nel riepilogo tutte le curve sono sovrapposte, ciascuna con la scala Y del proprio colore. Il cursore e l'intervallo sono sincronizzati. Il pulsante **Elimina** rimuove la famiglia dal confronto.
 
 Scegli la statistica e, se serve, una soglia superiore o inferiore per ogni canale. I campioni FFFF00 restano esclusi dai grafici e dalle soglie. I CSV li conservano con il valore e lo stato originali.
+
+### Isolare un evento in modalità Manuale
+
+Posiziona il cursore sul grafico riepilogativo, scegli la granularità da 1 s a 0,001 s e imposta la durata. Il campo **Inizio rispetto al cursore (s)** accetta anche uno scostamento negativo. Premi **Isola evento**. L’intervallo deve rientrare nella copertura della registrazione e contenere una durata compatibile con la granularità scelta.
+
+Il dettaglio mostra gli estremi annotati e tutti i record PER che intersecano l’intervallo. I dati mantengono il proprio periodo di integrazione. La lista include frecce di navigazione, flag **Ignora** e grafico con le fasce annotate. CSV ed Excel esportano intervallo e copertura dei record per evento. Il PDF include i valori dei record degli eventi selezionati e il riepilogo. La lista appartiene alla registrazione aperta.
 
 ## Attendibilità e incertezze visibili
 

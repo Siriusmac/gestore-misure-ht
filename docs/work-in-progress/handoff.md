@@ -1,4 +1,24 @@
-# Handoff — v0.4.4, modalità ANT
+# Handoff — v0.4.5, eventi manuali e grafici di dettaglio
+
+## v0.4.5 — Grafico nel dettaglio evento
+
+Manuale, Assistita e ANT mostrano nel dettaglio le stesse curve attive del riepilogo, su una finestra con fino a cinque record prima e dopo l’evento. La fascia conserva gli estremi frazionari degli eventi manuali. Il tratteggio e la legenda seguono l’evento o il record consultato. Ignora conserva la vista di dettaglio per il riesame.
+
+**Collaudo locale.** 36 test Node e 11 Python superati. Chrome 159.0.8154.58 e WebKit 26.5 automatizzato con dati sintetici hanno verificato il cambio evento, il cambio del record manuale, l’aggiornamento delle curve, le viste desktop e mobile e i download. Safari macOS non è stato provato direttamente.
+
+**Rilascio v0.4.5.** Il pacchetto in pubblicazione comprende gli eventi manuali, il grafico di dettaglio nelle tre modalità e la correzione della numerazione. Prima del rilascio, GitHub Pages serviva la v0.4.4 al commit `25fcba6`.
+
+## v0.4.5 — Isola evento
+
+La modalità Manuale permette di annotare dal cursore un intervallo con scostamento e durata multipli di 1 s, 100 ms, 10 ms o 1 ms. L’inizio è incluso e la fine è esclusa. Le annotazioni e i record integrati sono riportati separatamente. La stessa registrazione può contenere più intervalli con copertura comune. Duplicati esatti e finestre fuori copertura vengono rifiutati.
+
+Gli eventi manuali riusano lista, dettaglio, navigazione e grafico della vista assistita. Il dettaglio permette di passare tra i record PER coinvolti nello stesso intervallo. Ignora agisce sulla singola annotazione. Il riepilogo mantiene i campioni condivisi con eventi inclusi. CSV e XLSX contengono una riga di metadati per evento. Il PDF contiene tutti i record coinvolti per gli eventi inclusi, con l’intervallo annotato e il riepilogo. Un nuovo import azzera gli eventi.
+
+**Collaudo locale.** 35 test Node e 11 Python superati. Chrome 159.0.8154.58 e WebKit 26.5 automatizzato con dati sintetici hanno verificato cursore, granularità, intervalli a cavallo di due record, selezione del record, duplicati, fasce, Ignora, download PDF/CSV/XLSX, layout desktop/mobile, PER malformato e importazione successiva. Il PDF sintetico contiene i due record dell’evento incluso e il riepilogo, per 27 pagine. Verificati apertura del file XLSX e regressione di Manuale, Assistita e ANT. Safari macOS non è stato provato direttamente.
+
+## v0.4.5 — Numeri degli eventi
+
+Aggiunto spazio tra il numero e il riquadro di ogni evento negli elenchi ANT e Assistita. La numerazione continua tra le pagine. Verificati margine e capienza delle righe in Chrome 159.0.8154.58 e WebKit 26.5 automatizzato, a 1280 e 390 px, anche con numeri a due cifre e pulsanti su più righe.
 
 ## v0.4.4 — Ricerca automatica ANT
 
