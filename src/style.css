@@ -113,6 +113,9 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   .measure-module { padding: 12px; }
 }
 .import-slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; }
+.client-field { display: grid; gap: 6px; max-width: 430px; margin-top: 16px; font-weight: 600; }
+.client-field input { width: 100%; font-weight: 400; }
+#client-hint { margin-top: 6px; }
 .import-slots label { display: block; font-weight: 600; }
 #clear-ano { margin-top: 6px; }
 .family-chart-toggle { margin-top: 12px; border-top: 1px solid #8885; padding-top: 9px; }
@@ -121,25 +124,29 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .mode-choice { padding: 10px 12px 0; border: 1px solid #8886; border-radius: 8px; margin: 16px 0; }
 .mode-choice legend { font-weight: 650; }
 .assist-heading, .assist-exports { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-#assist-rule > .controls { margin-top: 12px; }
-#assist-plot { display: block; width: 100%; height: 245px; }
-#assist-records { padding-left: 1.8rem; }
-#assist-records li { margin: 6px 0; }
-#assist-records button { text-align: left; }
+:is(#assist-rule, #ant-assist-rule) > .controls { margin-top: 12px; }
+:is(#assist-plot, #ant-assist-plot) { display: block; width: 100%; height: 245px; }
+:is(#assist-records, #ant-assist-records) { padding-left: 1.8rem; }
+:is(#assist-records, #ant-assist-records) li { margin: 6px 0; }
+:is(#assist-records, #ant-assist-records) button { text-align: left; }
 @media (min-width: 900px) {
-  #assist-records { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 36px; }
+  :is(#assist-records, #ant-assist-records) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 36px; }
 }
-#assist-families details { padding: 10px 0; border-top: 1px solid #8885; }
-#assist-families summary { cursor: pointer; font-weight: 600; }
+:is(#assist-families, #ant-assist-families) details { padding: 10px 0; border-top: 1px solid #8885; }
+:is(#assist-families, #ant-assist-families) summary { cursor: pointer; font-weight: 600; }
 .assist-table { overflow: auto; margin: 8px 0 0; max-height: 340px; }
 .assist-table table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .assist-table th, .assist-table td { padding: 7px; border-bottom: 1px solid #8885; text-align: left; vertical-align: top; }
 .assist-record-item { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
 .assist-record-item label, .assist-curve-toggle { display: inline-flex; gap: 6px; align-items: center; }
-#assist-curves { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr)); gap: 12px; }
+:is(#assist-curves, #ant-assist-curves) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr)); gap: 12px; }
 .assist-curve { border: 1px solid #8885; border-radius: 6px; padding: 8px; min-width: 0; }
 .assist-curve-options { margin-top: 6px; }
-#assist-overview-plot { height: 310px; cursor: default; }
-#assist-pdf-status:empty, #assist-event-status:empty { display: none; }
+:is(#assist-overview-plot, #ant-assist-overview-plot) { height: 310px; cursor: default; }
+:is(#assist-pdf-status, #ant-assist-pdf-status):empty, :is(#assist-event-status, #ant-assist-event-status):empty { display: none; }
 .assist-detail-navigation { display: flex; flex-shrink: 0; gap: 6px; }
 .assist-detail-navigation button { min-width: 44px; min-height: 44px; font-size: 1.3rem; line-height: 1; }
+
+.ant-analysis .assist-rule-picker, .ant-analysis #ant-assist-plot { display: none; }
+.assist-ant-criteria details { margin-bottom: 12px; }
+.assist-ant-criteria summary { cursor: pointer; font-weight: 650; color: var(--brand-ink); }

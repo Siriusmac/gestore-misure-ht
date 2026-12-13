@@ -1,4 +1,22 @@
-# Stato corrente — v0.4.2, esportazione eventi e interfaccia
+# Stato corrente — v0.4.4, modalità ANT
+
+## v0.4.4 — Ricerca automatica ANT
+
+La terza modalità analizza il PER dopo la selezione di ANT, inizialmente su tutta la registrazione. Le soglie di screening esposte nella UI riguardano tensione media per fase, THD di tensione e corrente e PF induttivo medio con carico e Q induttiva significativi. Gli estremi dpf, gli zeri di tensione e gli eventi ANO non generano segnalazioni ANT. I valori mancanti o fuori dominio vengono esclusi dal criterio pertinente. Compatibilità potenziale ed efficacia misurata rimangono distinte.
+
+Intervallo, curve e flag Ignora sono indipendenti da Assistita e si azzerano con un nuovo import. Elenco per record con cause concomitanti, due colonne desktop, dettaglio, frecce e fasce riusano la vista assistita. CSV e XLSX riportano una riga per criterio scattato. Il PDF riporta le soglie scattate per i record inclusi, i valori delle famiglie e il riepilogo.
+
+**Collaudo locale.** 33 test Node e 11 Python. Chrome 159.0.8154.58 e WebKit 26.5 automatizzato con dati sintetici a 1280 e 390 px. Verificati ricerca senza configurazione, intervallo, cause concomitanti, navigazione, isolamento delle modalità, Ignora, file malformato, importazione successiva e tre download. Il PDF sintetico contiene 14 pagine A4 orizzontali. Verificati il contenuto del PDF e le celle XLSX con lettori indipendenti. Safari macOS non è stato provato direttamente.
+
+**Rilascio v0.4.4.** Il pacchetto in pubblicazione comprende la modalità ANT e il campo Nome cliente della v0.4.3. Prima del rilascio, GitHub Pages serviva la v0.4.2 al commit `ed28608`.
+
+## v0.4.3 — Nome cliente
+
+Il campo facoltativo è prima dei selettori. Il valore corrente è usato come prefisso dei file CSV, XLSX e PDF, e nell’intestazione di tutte le pagine PDF, incluso il riepilogo assistito. I caratteri incompatibili sono sostituiti nel nome del file. Il valore resta in memoria nella pagina e può essere modificato prima di esportare. Con il campo vuoto si usa il nome della registrazione.
+
+**Collaudo locale.** 32 test Node e 11 Python superati. Chrome 159.0.8154.58 e WebKit 26.5 automatizzato con dati sintetici hanno verificato tutti e sei i download, modifica e cancellazione del nome, caratteri Unicode, pagina ricaricata, file malformato e importazione successiva. Confermato il contenuto dell’intestazione sulle 27 pagine assistite e sull’unica pagina manuale, tutte in A4 orizzontale. Safari macOS non è stato provato direttamente.
+
+**Rilascio.** La v0.4.3 è rimasta nel checkout locale fino al rilascio congiunto della v0.4.4.
 
 ## v0.4.2 — PDF visibile, CSV ed Excel in Assistita
 

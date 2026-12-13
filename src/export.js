@@ -37,6 +37,16 @@
     return '\ufeff' + out.join('\r\n');
   }
   function eventRows(recording, analysis, ignoredRecords) {
+    if (analysis.matches) {
+      return [['Record', 'Data e ora strumento (senza fuso)', 'Periodo integrazione (s)', 'Criterio ANT',
+        'Canale', 'Statistica', 'Direzione', 'Soglia', 'Valore', 'Unità e condizioni', 'Ignorato nel report'],
+      ...analysis.records.flatMap(index => analysis.matches.get(index).map(reason => [
+        index + 1, recording.timestamp(index), recording.header.periodSeconds, reason.label, reason.channel.code,
+        reason.field.role, reason.direction === 'below' ? 'Sotto' : 'Sopra', reason.threshold, reason.value,
+        [reason.channel.unit || 'adimensionale', reason.context].filter(Boolean).join(' · '),
+        ignoredRecords.has(index) ? 'Sì' : 'No'
+      ]))];
+    }
     const { channel, field, direction, threshold, first, records, values } = analysis;
     const columns = ['Record', 'Data e ora strumento (senza fuso)', 'Periodo integrazione (s)', 'Famiglia',
       'Canale', 'Statistica', 'Direzione', 'Soglia', 'Valore', 'Unità', 'Ignorato nel report'];

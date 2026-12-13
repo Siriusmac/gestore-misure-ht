@@ -35,7 +35,7 @@
     const left = Math.max(12, spacing * leftCount);
     const right = width - spacing * (series.length - leftCount) - 12;
     const top = 27, bottom = height - 31;
-    const step = (right - left) / analysis.values.length;
+    const step = (right - left) / analysis.hits.length;
     const x = i => left + (i + .5) * step;
     ctx.fillStyle = band;
     // Unisci fasce adiacenti per evitare righe di confine e sovrapposizioni.

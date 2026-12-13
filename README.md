@@ -1,6 +1,6 @@
 # Gestore Misure HT
 
-Webapp indipendente **v0.4.2** per registrazioni HT Instruments, con elaborazione locale nel browser e priorità a Safari su macOS. Nessun servizio a pagamento, dipendenza runtime esterna, codice proprietario o software Windows necessario.
+Webapp indipendente **v0.4.4** per registrazioni HT Instruments, con elaborazione locale nel browser e priorità a Safari su macOS. Nessun servizio a pagamento, dipendenza runtime esterna, codice proprietario o software Windows necessario.
 
 Applicazione: https://siriusmac.github.io/gestore-misure-ht/
 
@@ -8,15 +8,23 @@ Applicazione: https://siriusmac.github.io/gestore-misure-ht/
 
 Aprire il sito oppure `index.html` con la cartella `src` accanto. Caricare PER e HED dello stesso rilievo nei rispettivi campi. ANO è facoltativo e si può rimuovere con il suo pulsante. Ogni campo accetta soltanto l’estensione indicata. Il lettore verifica anche nomi, struttura e configurazione.
 
+Il campo facoltativo **Nome cliente** precede i selettori. Il nome inserito diventa il prefisso dei file esportati e compare nell’intestazione di ogni pagina dei PDF di tutte le modalità. Se il campo è vuoto, i download usano il nome della registrazione. Il valore resta nella pagina durante la sessione e non viene inviato.
+
 La versione supporta **PQA820, DataType 0x2F, sistema 0x22 e la maschera del profilo trifase completo ricostruito**. Le altre configurazioni vengono rifiutate prima di assegnare i canali. Non è un lettore universale per tutti i formati HT.
 
 Scegliere famiglia e canale per vedere grafico, tabella e statistiche. Sono disponibili 385 canali logici: 77 triple Avg/Max/Min, 306 valori singoli THD/DC/armoniche e due campi ausiliari, per 539 valori fisici per record. Le armoniche non ricevono minimi e massimi fittizi.
 
 ## Modalità di consultazione
 
-Dopo ogni importazione scegli **Manuale** per esplorare liberamente i grafici oppure **Assistita** per cercare record oltre soglia. Puoi passare da una modalità all’altra mantenendo le impostazioni della registrazione aperta.
+Dopo ogni importazione scegli **Manuale** per esplorare i grafici, **Assistita** per una soglia personalizzata oppure **ANT** per la ricerca automatica. Puoi passare da una modalità all’altra mantenendo le impostazioni della registrazione aperta.
 
 In Assistita scegli una famiglia e un canale, quindi statistica, direzione e soglia. La finestra iniziale è l’intera registrazione. Il grafico e la lista si aggiornano quando modifichi i parametri. Selezionando un record della lista puoi aprire tutte le famiglie e consultare i valori dello stesso timestamp. Il dettaglio conserva i marcatori FFFF00 e indica gli estremi incoerenti. Il rilevamento a soglia esclude i marcatori e riporta il numero di record valutati.
+
+### Ricerca automatica ANT
+
+Selezionando **ANT**, la ricerca parte sull’intera registrazione. Puoi restringere l’intervallo. Il profilo segnala per fase la tensione media fuori da 207–253 V, la THD di tensione sopra 8%, la THD di corrente sopra 20% con almeno 1 kVA assorbito e il PF induttivo medio sotto 0,90 con almeno 1 kVA e 300 var induttivi assorbiti. Le soglie sono indicative e sono visibili sotto **Criteri di ricerca ANT**. Gli zeri di tensione, gli eventi brevi ANO e i transitori impulsivi non sono classificati da questa ricerca.
+
+L’elenco mostra un record per timestamp e il dettaglio riporta tutti i criteri scattati insieme ai valori delle altre famiglie. Il grafico riepilogativo, la navigazione e il flag **Ignora** seguono la modalità Assistita. CSV ed Excel contengono una riga per criterio scattato, anche per i record ignorati. Il PDF contiene solo i record inclusi. Una segnalazione è compatibile con un potenziale intervento di ANT e non dimostra l’efficacia del dispositivo.
 
 ### Report assistito
 
@@ -92,4 +100,4 @@ python3 tools/pqa820_research.py --hed /percorso/registrazione.HED \
 
 [Architettura](docs/architecture.md), [HED](docs/reverse-engineering/PQA820-HED.md), [PER](docs/reverse-engineering/PQA820-PER.md), [ANO](docs/reverse-engineering/PQA820-ANO.md), [mappatura](docs/reverse-engineering/channel-mapping.md), [analisi statica](docs/reverse-engineering/TopView-static.md), [roadmap](docs/work-in-progress/roadmap.md) e [handoff](docs/work-in-progress/handoff.md).
 
-Pages pubblica dalla root di `main`; `.nojekyll` evita trasformazioni. Non viene presunta una licenza di distribuzione aggiuntiva dalla sola visibilità pubblica del repository. Montserrat locale rimane un intervento futuro; la UI usa il font di sistema.
+Pages pubblica dalla root di `main`; `.nojekyll` evita trasformazioni. Non viene presunta una licenza di distribuzione aggiuntiva dalla sola visibilità pubblica del repository. La UI usa Montserrat ospitato localmente con licenza SIL OFL.

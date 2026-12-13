@@ -42,3 +42,7 @@ La v0.4.0 offre in Assistita un report PDF dei record spuntati, con dati di tutt
 La v0.4.1 include per impostazione iniziale tutti i rilevamenti nel report. Ignora esclude record e fasce dal riepilogo e dal PDF. Le frecce nel dettaglio scorrono i rilevamenti.
 
 La v0.4.2 mostra PDF, CSV ed Excel all’apertura di Assistita. CSV e XLSX esportano tutti i rilevamenti della finestra con lo stato Ignora. L’interfaccia usa i colori e l’onda dell’icona, con elenco eventi a due colonne su desktop.
+
+La v0.4.3 aggiunge il nome cliente facoltativo ai nomi degli export e alle intestazioni PDF in entrambe le modalità.
+
+La v0.4.4 introduce il profilo automatico ANT per tensione media, THD e rifasamento e include il campo Nome cliente nel rilascio. La validazione su prove simultanee a monte e a valle, i transitori e la classificazione ANO restano attività distinte.

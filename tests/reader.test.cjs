@@ -12,7 +12,7 @@ function app() {
   function element(tag = '') {
     let value = '', text = '', files = [];
     return { tag, hidden: true, checked: false, children: [], clientWidth: 1000, style: {},
-      focus() {}, setAttribute() {},
+      focus() {}, setAttribute() {}, cloneNode() { return element(tag); },
       get value() { return tag === 'select' && !this.children.some(child => child.value === value) ? this.children[0]?.value || '' : value; },
       set value(v) { value = String(v); if (tag.startsWith('file-') && !value) files = []; },
       get files() { return files; }, set files(v) { files = v; }, get textContent() { return text; }, set textContent(v) { text = String(v); },
@@ -20,13 +20,15 @@ function app() {
       click() {}, remove() {}, getContext() { return canvas; } };
   }
   const get = id => { if (!elements.has(id)) elements.set(id, element(['family', 'channel'].includes(id) ? 'select' : id)); return elements.get(id); };
-  let exported;
-  const context = vm.createContext({ document: { getElementById: get, createElement: element, body: element('body') },
+  let exported, filename;
+  const body = element('body');
+  body.append = anchor => { filename = anchor.download; };
+  const context = vm.createContext({ document: { getElementById: get, createElement: element, body },
     window: { addEventListener() {}, devicePixelRatio: 1, getComputedStyle: () => ({ color: 'black' }) }, getComputedStyle: () => ({ color: 'black' }),
-    HTDecoder: decoder, HTExport: exporter, HTComparison: require('../src/comparison.js'), HTAssisted: require('../src/assisted.js'), Blob, setTimeout() {},
+    HTDecoder: decoder, HTExport: exporter, HTComparison: require('../src/comparison.js'), HTAssisted: require('../src/assisted.js'), Blob, TextEncoder, setTimeout() {},
     URL: { createObjectURL(blob) { exported = blob; return 'blob:synthetic'; }, revokeObjectURL() {} } });
   vm.runInContext(source, context);
-  return { get, exported: () => exported, async load(files) {
+  return { get, exported: () => exported, filename: () => filename, async load(files) {
     for (const ext of ['hed', 'per', 'ano']) get('file-' + ext).files =
       files.filter(file => file.name.toLowerCase().endsWith('.' + ext));
     await get('file-per').onchange();
@@ -72,6 +74,17 @@ test('CSV del canale conserva il marcatore e il suo valore anche senza il box di
   a.get('channel').value = 'V_bat';
   a.get('csv').onclick();
   assert.match(await a.exported().text(), /;-1;marcatore_candidato_FFFF00/);
+});
+
+test('i nomi dei file esportati usano il cliente corrente e ripiegano sul nome della registrazione', async () => {
+  const a = app();
+  a.get('client-name').value = '  Società / Esempio  ';
+  await a.load(fixture(2, 'sintetico').files);
+  a.get('csv').onclick();
+  assert.equal(a.filename(), 'Società _ Esempio_V1.csv');
+  a.get('client-name').value = '   ';
+  a.get('all').onclick();
+  assert.equal(a.filename(), 'sintetico_campi_signed_sperimentali.csv');
 });
 
 test('UI errori: input incompleto, nomi diversi e PER invalido azzerano i dati', async () => {
