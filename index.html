@@ -22,7 +22,7 @@
 <body>
   <header class="site-header">
     <h1>Gestore Misure HT</h1>
-    <p>Analisi delle registrazioni PQA820 · v0.4.7</p>
+    <p>Analisi delle registrazioni PQA820 · v0.4.8</p>
   </header>
   <main>
     <section class="workspace-panel" aria-labelledby="import-title">
@@ -99,11 +99,7 @@
         <div id="compare-controls" hidden>
           <div id="compare-series"></div>
           <section id="compare-summary" class="measure-module" aria-labelledby="compare-summary-title">
-            <div class="module-heading">
-              <h3 id="compare-summary-title">Riepilogo delle misure</h3>
-              <button type="button" id="pdf">Esporta PDF</button>
-            </div>
-            <p id="pdf-status" class="warn" role="status"></p>
+            <h3 id="compare-summary-title">Riepilogo delle misure</h3>
             <p class="muted">Ogni curva usa la propria scala Y, identificata dal colore e dal codice del canale. L’asse X è comune a tutte le curve.</p>
             <label for="compare-cursor">Record al cursore</label>
             <input id="compare-cursor" type="range" min="1" step="1">
@@ -138,12 +134,16 @@
             Solo famiglie di misurazioni selezionate
           </label>
           <p id="csv-family-hint" class="muted">Entrambi i CSV includono tutte le famiglie. Con la spunta, includono solo le famiglie presenti nel confronto.</p>
-          <div class="controls">
+          <div class="controls" role="group" aria-label="Esportazioni delle misure">
             <button id="csv" type="button">Esporta CSV periodo selezionato</button>
             <button id="all" type="button">Esporta CSV completo</button>
+            <button id="pdf" type="button">Esporta PDF periodo selezionato</button>
+            <button id="pdf-all" type="button">Esporta PDF completo</button>
           </div>
           <p id="csv-status" class="warn" role="status"></p>
+          <p id="pdf-status" class="warn" role="status"></p>
         </div>
+        <h3>Gestione eventi</h3>
         <div id="manual-events"></div>
       </div>
       <section id="assisted-mode" class="measure-module" hidden aria-labelledby="assisted-title">

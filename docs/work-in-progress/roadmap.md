@@ -60,3 +60,5 @@ La v0.4.7 migliora importazione, selezione della modalità e navigazione da tast
 La v0.4.7 in Manuale porta il periodo sopra la scelta dei canali e aggiunge due CSV per intervallo o registrazione intera con filtro per famiglie.
 
 La v0.4.7 aggiunge l’eliminazione confermata degli eventi nelle tre modalità e distingue l’azione dal flag Ignora nel report.
+
+La v0.4.8 affianca ai due CSV di Manuale i PDF del periodo selezionato e della registrazione completa. Le esportazioni delle misure precedono la sezione Gestione eventi.

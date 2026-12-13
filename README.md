@@ -1,6 +1,6 @@
 # Gestore Misure HT
 
-Webapp indipendente **v0.4.7** per registrazioni HT Instruments, con elaborazione locale nel browser e priorità a Safari su macOS. Nessun servizio a pagamento, dipendenza runtime esterna, codice proprietario o software Windows necessario.
+Webapp indipendente **v0.4.8** per registrazioni HT Instruments, con elaborazione locale nel browser e priorità a Safari su macOS. Nessun servizio a pagamento, dipendenza runtime esterna, codice proprietario o software Windows necessario.
 
 Applicazione: https://siriusmac.github.io/gestore-misure-ht/
 
@@ -68,7 +68,7 @@ Il lettore resta sperimentale: i risultati non sono ancora validati per diagnosi
 
 ## Esportazioni
 
-**Esporta PDF** scarica il grafico riepilogativo in una pagina A4 orizzontale, con le curve, le scale colorate, le soglie e l’intervallo selezionato. Il grafico è un’immagine ad alta risoluzione e include tutte le scale anche se il pannello sullo schermo è scorrevole.
+In Manuale, **Esporta PDF periodo selezionato** usa i valori correnti di Da e A e **Esporta PDF completo** usa tutti i record. Entrambi scaricano il grafico delle curve del confronto in una pagina A4 orizzontale, con scale colorate e soglie. Il grafico include tutte le scale anche se il pannello sullo schermo è scorrevole. Sotto le esportazioni delle misure, **Gestione eventi** raccoglie gli eventi isolati e le loro esportazioni.
 
 I CSV usano UTF-8 con BOM, separatore `;` e virgola decimale. In Manuale, **Esporta CSV periodo selezionato** usa i valori correnti di Da e A, con gli estremi inclusi. **Esporta CSV completo** usa tutti i record della registrazione. Entrambi includono tutte le famiglie per impostazione iniziale. La spunta **Solo famiglie di misurazioni selezionate** limita entrambi ai canali delle famiglie presenti nel confronto. Ogni riga mantiene il numero originale del record, il timestamp senza fuso, il periodo di integrazione e gli stati dei valori.
 

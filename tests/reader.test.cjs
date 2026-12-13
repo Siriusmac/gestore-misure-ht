@@ -8,7 +8,11 @@ const exporter = require('../src/export.js');
 const { fixture } = require('./fixtures.cjs');
 const source = fs.readFileSync(path.join(__dirname, '../src/app.js'), 'utf8');
 function app() {
-  const elements = new Map(), canvas = new Proxy({}, { get: () => () => {} });
+  const elements = new Map(), pdfLabels = [];
+  const canvas = new Proxy({}, { get: () => () => {} });
+  const pdfCanvas = new Proxy({ fillText: label => pdfLabels.push(label) }, {
+    get: (target, key) => target[key] || canvas[key]
+  });
   function element(tag = '') {
     let value = '', text = '', files = [];
     return { tag, hidden: true, checked: false, children: [], clientWidth: 1000, style: {},
@@ -17,7 +21,7 @@ function app() {
       set value(v) { value = String(v); if (tag.startsWith('file-') && !value) files = []; },
       get files() { return files; }, set files(v) { files = v; }, get textContent() { return text; }, set textContent(v) { text = String(v); },
       append(x) { this.children.push(x); }, replaceChildren(...children) { this.children = children; value = ''; },
-      click() {}, remove() {}, getContext() { return canvas; } };
+      click() {}, remove() {}, getContext() { return this.width === 2240 ? pdfCanvas : canvas; } };
   }
   const get = id => { if (!elements.has(id)) elements.set(id, element(['family', 'channel'].includes(id) ? 'select' : id)); return elements.get(id); };
   let exported, filename;
@@ -25,10 +29,11 @@ function app() {
   body.append = anchor => { filename = anchor.download; };
   const context = vm.createContext({ document: { getElementById: get, createElement: element, body },
     window: { addEventListener() {}, devicePixelRatio: 1, getComputedStyle: () => ({ color: 'black' }) }, getComputedStyle: () => ({ color: 'black' }),
-    HTDecoder: decoder, HTExport: exporter, HTComparison: require('../src/comparison.js'), HTAssisted: require('../src/assisted.js'), Blob, TextEncoder, setTimeout() {},
+    HTDecoder: decoder, HTExport: exporter, HTComparison: require('../src/comparison.js'), HTAssisted: require('../src/assisted.js'),
+    HTPdf: { landscape: () => new Blob([], { type: 'application/pdf' }) }, Blob, TextEncoder, setTimeout() {},
     URL: { createObjectURL(blob) { exported = blob; return 'blob:synthetic'; }, revokeObjectURL() {} } });
   vm.runInContext(source, context);
-  return { get, exported: () => exported, filename: () => filename, async load(files) {
+  return { get, pdfLabels, exported: () => exported, filename: () => filename, async load(files) {
     for (const ext of ['hed', 'per', 'ano']) get('file-' + ext).files =
       files.filter(file => file.name.toLowerCase().endsWith('.' + ext));
     await get('file-per').onchange();
@@ -103,6 +108,34 @@ test('i due CSV distinguono il periodo dal rilievo intero e segnalano un filtro 
   a.get('all').onclick();
   assert.equal(a.exported(), before);
   assert.match(a.get('csv-status').textContent, /Aggiungi almeno una famiglia/);
+});
+
+test('UI esporta PDF con scale e intervalli indipendenti dalla vista corrente', async () => {
+  const a = app(), f = fixture(4);
+  for (let record = 0; record < 4; record++) f.put(record, 0, 100 + record * 10);
+  await a.load(f.files);
+  a.get('family').value = 'Tensioni';
+  a.get('family').onchange();
+  a.get('channel').value = 'V1';
+  a.get('compare-add').onclick();
+  a.get('compare-last').value = '2031-04-08T23:59:05';
+  a.get('compare-window').onsubmit({ preventDefault() {} });
+  const cursor = a.get('compare-time').textContent;
+  a.get('compare-first').value = '2031-04-08T23:59:10';
+  a.get('compare-last').value = '2031-04-08T23:59:15';
+  a.get('pdf').onclick();
+  assert.equal(a.filename(), 'synthetic_periodo_selezionato.pdf');
+  const selected = a.pdfLabels.splice(0);
+  assert.match(selected[1], /23:59:10 – 2031-04-08 23:59:15/);
+  assert.ok(selected.includes('120') && selected.includes('130'));
+  assert.ok(!selected.includes('100'));
+  a.get('pdf-all').onclick();
+  assert.equal(a.filename(), 'synthetic_completo.pdf');
+  const full = a.pdfLabels.splice(0);
+  assert.match(full[1], /23:59:00 – 2031-04-08 23:59:15/);
+  assert.ok(full.includes('100') && full.includes('130'));
+  assert.equal(a.get('compare-time').textContent, cursor);
+  assert.equal(a.get('compare-first').value, '2031-04-08T23:59:10');
 });
 
 test('UI errori: input incompleto, nomi diversi e PER invalido azzerano i dati', async () => {

@@ -245,5 +245,11 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .assist-ant-criteria summary { cursor: pointer; font-weight: 650; color: var(--brand-ink); }
 
 .isolated-analysis .assist-rule-picker, .isolated-analysis #isolated-assist-plot { display: none; }
+.isolated-analysis { border-width: 2px; }
+.isolated-analysis #isolated-assist-detail { border-color: var(--brand-mint); }
+.isolated-analysis .assist-detail-chart { border-color: #075e55; }
+@media (prefers-color-scheme: dark) {
+  .isolated-analysis .assist-detail-chart { border-color: var(--brand-line); }
+}
 #manual-isolate input { width: 9em; }
 #manual-event-message:empty { display: none; }

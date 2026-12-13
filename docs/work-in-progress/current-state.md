@@ -1,4 +1,10 @@
-# Stato corrente — v0.4.7, interfaccia e gestione eventi
+# Stato corrente — v0.4.8, esportazioni delle misure
+
+## v0.4.8 — PDF del periodo e PDF completo
+
+In Manuale i due PDF del riepilogo sono affiancati ai due CSV. Il PDF del periodo usa i campi Da e A anche prima di applicare l’intervallo al grafico. Il PDF completo usa il primo e l’ultimo record della registrazione. Entrambi mantengono curve, statistiche e soglie del confronto e calcolano le scale per l’intervallo esportato. Il periodo a video e il cursore restano disponibili nella posizione corrente. Sotto le esportazioni, Gestione eventi introduce il pannello degli eventi isolati. Il bordo del pannello è di 2 px, quello del dettaglio è verde menta e quello del grafico contestuale è verde scuro.
+
+**Collaudo locale.** 38 test Node e 11 Python superati. Chrome 159.0.8154.58 e WebKit 26.5 automatizzato con dati sintetici hanno verificato allineamento desktop, disposizione mobile, bordi, estremi e scale dei due PDF A4 orizzontali, entrambi i CSV, PER malformato e nuova importazione. Safari macOS non è stato provato direttamente.
 
 ## v0.4.7 — Elimina evento
 

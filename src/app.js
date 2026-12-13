@@ -213,13 +213,26 @@
   $('csv-selected-families').onchange = () => { $('csv-status').textContent = ''; };
   $('csv').onclick = () => downloadCsv(false);
   $('all').onclick = () => downloadCsv(true);
-  $('pdf').onclick = () => {
-    $('pdf-status').textContent = '';
-    try {
-      const canvas = comparison.summaryImage();
-      if (canvas) download(HTPdf.landscape(canvas, [], clientName()), '_riepilogo.pdf');
-    } catch (error) {
-      $('pdf-status').textContent = 'Impossibile generare il PDF del riepilogo.';
+  function downloadSummaryPdf(all) {
+    if (!recording) return;
+    const status = $('pdf-status');
+    status.textContent = '';
+    const bounds = all ? { first: 0, last: recording.header.count - 1 } : comparison.selectedPeriod();
+    if (!bounds) {
+      status.textContent = 'Scegli un periodo che contenga almeno un record della registrazione.';
+      return;
     }
-  };
+    try {
+      const canvas = comparison.summaryImage(bounds);
+      if (!canvas) {
+        status.textContent = 'Aggiungi almeno un canale al confronto per esportare il PDF.';
+        return;
+      }
+      download(HTPdf.landscape(canvas, [], clientName()), (all ? '_completo' : '_periodo_selezionato') + '.pdf');
+    } catch (error) {
+      status.textContent = 'Impossibile generare il PDF del riepilogo.';
+    }
+  }
+  $('pdf').onclick = () => downloadSummaryPdf(false);
+  $('pdf-all').onclick = () => downloadSummaryPdf(true);
 })();

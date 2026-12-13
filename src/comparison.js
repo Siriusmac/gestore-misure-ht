@@ -210,6 +210,20 @@
       render();
     }
 
+    function axesFor(group, individualAxes) {
+      const grouped = new Map();
+      for (const entry of group) {
+        const key = individualAxes ? entry.channel.code : groupKey(entry.channel);
+        if (!grouped.has(key)) grouped.set(key, []);
+        grouped.get(key).push(entry);
+      }
+      return Array.from(grouped.values(), sameScale => ({
+        entries: sameScale,
+        color: individualAxes ? sameScale[0].color : null,
+        title: individualAxes ? sameScale[0].channel.code : unitLabel(sameScale[0].channel),
+        limits: scale(sameScale)
+      }));
+    }
     function chart(container, group, individualAxes) {
       const canvas = element('canvas'), scroll = element('div');
       canvas.setAttribute('role', 'img');
@@ -224,18 +238,7 @@
       }
       container.append(legend);
       scroll.className = 'chart-scroll';
-      const grouped = new Map();
-      for (const entry of group) {
-        const key = individualAxes ? entry.channel.code : groupKey(entry.channel);
-        if (!grouped.has(key)) grouped.set(key, []);
-        grouped.get(key).push(entry);
-      }
-      const axes = Array.from(grouped.values(), sameScale => ({
-        entries: sameScale,
-        color: individualAxes ? sameScale[0].color : null,
-        title: individualAxes ? sameScale[0].channel.code : unitLabel(sameScale[0].channel),
-        limits: scale(sameScale)
-      }));
+      const axes = axesFor(group, individualAxes);
       if (axes.length > 1) {
         canvas.style.minWidth = (axes.length * 68 + 260) + 'px';
         scroll.tabIndex = 0;
@@ -252,6 +255,10 @@
       };
       return { canvas, axes };
     }
+    function seriesData(entry, first, last) {
+      const field = entry.channel.fields.find(field => field.role === entry.role.value);
+      return rangeSeries(recording, field, first, last, entry.threshold, entry.direction.value);
+    }
     function render() {
       plots.replaceChildren();
       panels = [];
@@ -261,9 +268,8 @@
         return;
       }
       for (const entry of entries.values()) {
-        const field = entry.channel.fields.find(field => field.role === entry.role.value);
         entry.threshold = decimal(entry.limit.value);
-        entry.data = rangeSeries(recording, field, first, last, entry.threshold, entry.direction.value);
+        entry.data = seriesData(entry, first, last);
         const invalid = !!entry.limit.value.trim() && entry.threshold === null;
         entry.limit.setAttribute('aria-invalid', String(invalid));
         const countLabel = invalid ? 'Inserisci un numero valido.' : entry.threshold === null ? 'Soglia non impostata.' :
@@ -294,11 +300,11 @@
       canvas.height = height * ratio;
       const ctx = canvas.getContext('2d');
       ctx.scale(ratio, ratio);
-      drawChart(ctx, axes, width, height, window.getComputedStyle(document.body).color, true);
+      drawChart(ctx, axes, width, height, window.getComputedStyle(document.body).color, { first, last }, position);
     }
-    function drawChart(ctx, axes, width, height, ink, withCursor) {
+    function drawChart(ctx, axes, width, height, ink, { first, last }, cursorIndex) {
       const { left, right, spacing, leftCount } = frame(width, axes.length), top = 29, bottom = height - 35;
-      const x = r => left + (right - left) * (last === first ? .5 : (r - first) / (last - first));
+      const x = i => left + (right - left) * (last === first ? .5 : i / (last - first));
       ctx.fillStyle = ink;
       ctx.font = '11px system-ui';
       ctx.fillText(recording.timestamp(first).slice(11), left, height - 12);
@@ -339,8 +345,8 @@
         ctx.fillStyle = ink;
         ctx.fillText('Nessun valore valutabile', left + 6, 48);
       }
-      if (withCursor) {
-        const at = x(position);
+      if (cursorIndex !== undefined) {
+        const at = x(cursorIndex - first);
         ctx.save();
         ctx.strokeStyle = '#101b2c';
         ctx.lineWidth = 5;
@@ -351,7 +357,7 @@
         ctx.restore();
       }
     }
-    function summaryImage() {
+    function summaryImage(bounds) {
       if (!recording || !entries.size) return null;
       const canvas = element('canvas');
       const width = 1120, height = 720;
@@ -365,10 +371,13 @@
       ctx.font = 'bold 25px system-ui';
       ctx.fillText('Riepilogo delle misure · PQA820', 22, 38);
       ctx.font = '14px system-ui';
-      ctx.fillText(recording.timestamp(first).replace('T', ' ') + ' – ' +
-        recording.timestamp(last).replace('T', ' ') + ' · ora dello strumento senza fuso · ' +
+      ctx.fillText(recording.timestamp(bounds.first).replace('T', ' ') + ' – ' +
+        recording.timestamp(bounds.last).replace('T', ' ') + ' · ora dello strumento senza fuso · ' +
         recording.header.periodSeconds + ' s per record', 22, 64);
-      const group = [...entries.values()];
+      const group = Array.from(entries.values(), entry => ({
+        ...entry,
+        data: bounds.first === first && bounds.last === last ? entry.data : seriesData(entry, bounds.first, bounds.last)
+      }));
       group.forEach((entry, i) => {
         const x = 22 + (i % 2) * 544, y = 93 + Math.floor(i / 2) * 22;
         ctx.fillStyle = entry.color;
@@ -382,8 +391,7 @@
       const chartTop = 107 + Math.ceil(group.length / 2) * 22;
       ctx.save();
       ctx.translate(22, chartTop);
-      const overview = panels[panels.length - 1];
-      drawChart(ctx, overview.axes, width - 44, height - chartTop - 49, '#172234', false);
+      drawChart(ctx, axesFor(group, true), width - 44, height - chartTop - 49, '#172234', bounds);
       ctx.restore();
       ctx.fillStyle = '#334154';
       ctx.font = '13px system-ui';
@@ -404,8 +412,8 @@
           connected = false;
           return;
         }
-        if (connected) ctx.lineTo(x(i + first), y(value));
-        else ctx.moveTo(x(i + first), y(value));
+        if (connected) ctx.lineTo(x(i), y(value));
+        else ctx.moveTo(x(i), y(value));
         connected = true;
       });
       ctx.stroke();
@@ -414,7 +422,7 @@
         const isolated = (i === 0 || values[i - 1] === null) && (i === values.length - 1 || values[i + 1] === null);
         if (isolated || entry.data.hits[i]) {
           const size = entry.data.hits[i] ? 6 : 3;
-          ctx.fillRect(x(i + first) - size / 2, y(value) - size / 2, size, size);
+          ctx.fillRect(x(i) - size / 2, y(value) - size / 2, size, size);
         }
       });
     }
