@@ -6,7 +6,7 @@ Rimosso Rimuovi canale dalle impostazioni delle serie. Il pulsante Elimina di fa
 
 **Collaudo locale.** 37 test Node e 11 Python superati. Chrome 159.0.8154.58 e WebKit 26.5 automatizzato con dati sintetici hanno verificato eliminazione, annullamento, Esc, assenza del pulsante di rimozione canale, azzeramento all’importazione, due CSV manuali ed esportazioni PDF/CSV/XLSX. Safari macOS non è stato provato direttamente.
 
-**Rilascio v0.4.7.** Comprende le modifiche a interfaccia, periodo e CSV. Prima della pubblicazione, GitHub Pages serviva la v0.4.6 al commit `071b059`.
+**Pubblicazione.** La v0.4.7 è online dal commit `11d4f68`. [Test sintetici](https://github.com/Siriusmac/gestore-misure-ht/actions/runs/49122907366) e [GitHub Pages](https://github.com/Siriusmac/gestore-misure-ht/actions/runs/49122905835) completati con successo. La pagina, gli script modificati, lo stile e l’handoff coincidono byte per byte con il commit di rilascio. Sul sito pubblico, Chrome 159 ha ripetuto rimozione nelle tre modalità, annullamento, Esc, importazione successiva e verifica dei CSV con dati sintetici.
 
 ## v0.4.7 — Periodo e CSV in Manuale
 
