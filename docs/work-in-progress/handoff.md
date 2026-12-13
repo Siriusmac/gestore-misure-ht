@@ -8,7 +8,7 @@ Intervallo, curve e flag Ignora sono indipendenti da Assistita e si azzerano con
 
 **Collaudo locale.** 33 test Node e 11 Python. Chrome 159.0.8154.58 e WebKit 26.5 automatizzato con dati sintetici a 1280 e 390 px. Verificati ricerca senza configurazione, intervallo, cause concomitanti, navigazione, isolamento delle modalità, Ignora, file malformato, importazione successiva e tre download. Il PDF sintetico contiene 14 pagine A4 orizzontali. Verificati il contenuto del PDF e le celle XLSX con lettori indipendenti. Safari macOS non è stato provato direttamente.
 
-**Rilascio v0.4.4.** Il pacchetto in pubblicazione comprende la modalità ANT e il campo Nome cliente della v0.4.3. Prima del rilascio, GitHub Pages serviva la v0.4.2 al commit `ed28608`.
+**Pubblicazione.** La v0.4.4 è online dal commit `da6e98a` e comprende la modalità ANT e il campo Nome cliente. [Test sintetici](https://github.com/Siriusmac/gestore-misure-ht/actions/runs/49096481136) e [GitHub Pages](https://github.com/Siriusmac/gestore-misure-ht/actions/runs/49096480150) completati con successo. La pagina, gli script modificati, lo stile e l’handoff coincidono byte per byte con il commit di rilascio. Sul sito pubblico, Chrome 159 e WebKit 26.5 automatizzato hanno ripetuto ricerca ANT, gestione degli ignorati, nuova importazione e download PDF, CSV e XLSX con nome cliente sintetico. Verificati anche i contenuti del PDF e dell’XLSX scaricati.
 
 ## v0.4.3 — Nome cliente
 
