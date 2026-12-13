@@ -6,7 +6,7 @@ I report di Manuale, Assistita e ANT aprono ogni evento incluso con una pagina g
 
 **Collaudo locale.** 36 test Node e 11 Python superati. In Chrome 159.0.8154.58 e WebKit 26.5 automatizzato, i PDF sintetici hanno prodotto 28 pagine per un evento manuale su due record, 29 per due eventi assistiti e 15 per un evento ANT. Verificate posizione e numero dei grafici, riepilogo finale, nome cliente, scarto degli ignorati, PDF del solo riepilogo e spostamento del cursore in tema chiaro e scuro. Safari macOS non è stato provato direttamente.
 
-**Rilascio v0.4.6.** Prima della pubblicazione, GitHub Pages serviva la v0.4.5 al commit `8b8484a`.
+**Pubblicazione.** La v0.4.6 è online dal commit `6f07739`. [Test sintetici](https://github.com/Siriusmac/gestore-misure-ht/actions/runs/49102426143) e [GitHub Pages](https://github.com/Siriusmac/gestore-misure-ht/actions/runs/49102424749) completati con successo. La pagina, gli script modificati, lo stile e l’handoff coincidono byte per byte con il commit di rilascio. Sul sito pubblico Chrome 159 ha ripetuto i tre download, il movimento del cursore in tema chiaro e scuro e la verifica delle pagine grafiche nei PDF sintetici.
 
 ## v0.4.5 — Grafico nel dettaglio evento
 
