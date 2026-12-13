@@ -6,6 +6,8 @@ In Manuale i due PDF del riepilogo sono affiancati ai due CSV. Il PDF del period
 
 **Collaudo locale.** 38 test Node e 11 Python superati. Chrome 159.0.8154.58 e WebKit 26.5 automatizzato con dati sintetici hanno verificato allineamento desktop, disposizione mobile, bordi, estremi e scale dei due PDF A4 orizzontali, entrambi i CSV, PER malformato e nuova importazione. Safari macOS non è stato provato direttamente.
 
+**Pubblicazione.** La v0.4.8 è online dal commit `a4319cc`. [Test sintetici](https://github.com/Siriusmac/gestore-misure-ht/actions/runs/49124784467) e [GitHub Pages](https://github.com/Siriusmac/gestore-misure-ht/actions/runs/49124782916) completati con successo. La pagina, gli script modificati, lo stile e l’handoff coincidono byte per byte con il commit di rilascio. Chrome 159 ha ripetuto sul sito pubblico il collaudo con dati sintetici. Il workflow Pages segnala la deprecazione di Node 20 per l’azione di caricamento artefatti, eseguita su Node 24.
+
 ## v0.4.7 — Elimina evento
 
 Rimosso Rimuovi canale dalle impostazioni delle serie. Il pulsante Elimina di famiglia resta disponibile. Elimina evento è nel dettaglio delle tre modalità e chiede conferma in una finestra chiudibile con Annulla o Esc. L'evento è rimosso da elenco, fasce e report, mentre le misure PER restano disponibili. In Assistita e ANT l’esclusione resta attiva nella singola modalità fino alla nuova importazione. Ignora nel report mantiene l’evento consultabile.
