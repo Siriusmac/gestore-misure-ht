@@ -84,3 +84,27 @@ test('tutti i record rilevati sono inclusi per default e Ignora toglie fasce e c
   assert.deepEqual(series.values, [212, null, 218, 215]);
   assert.deepEqual(scanResult.records, [1, 2, 4]);
 });
+
+test('CSV e XLSX esportano tutti gli eventi della finestra con la regola e il flag Ignora', async () => {
+  const { eventRows, tableCSV } = require('../src/export.js');
+  const { eventsWorkbook } = require('../src/xlsx.js');
+  const { hed, per, put } = fixture(5);
+  [200, 212, -1, 214, 216].forEach((value, i) => put(i, 2, value));
+  const rec = decodeRecording({ hed, per });
+  const channel = rec.channel('V1'), field = channel.fields[2];
+  const threshold = 215.5, direction = 'below';
+  const analysis = { ...scan(rec, field, { first: 1, last: 4 }, threshold, direction), channel, field,
+    threshold, direction };
+  const rows = eventRows(rec, analysis, new Set([1]));
+  assert.deepEqual(rows.slice(1), [
+    [2, rec.timestamp(1), 5, 'Tensioni', 'V1', 'Min', 'Sotto', 215.5, 212, 'V', 'Sì'],
+    [4, rec.timestamp(3), 5, 'Tensioni', 'V1', 'Min', 'Sotto', 215.5, 214, 'V', 'No']
+  ]);
+  assert.match(tableCSV(rows), /^\ufeffRecord;[^\r]+\r\n2;[^\r]+;215,5;212;V;Sì\r\n4;[^\r]+;215,5;214;V;No$/);
+  const blob = eventsWorkbook(rows);
+  assert.equal(blob.type, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  const archive = Buffer.from(await blob.arrayBuffer());
+  assert.equal(archive.readUInt32LE(0), 0x04034b50);
+  assert.match(archive.toString(), /<c r="H2"><v>215\.5<\/v><\/c>/);
+  assert.match(archive.toString(), /<c r="K2" t="inlineStr"><is><t>Sì<\/t>/);
+});

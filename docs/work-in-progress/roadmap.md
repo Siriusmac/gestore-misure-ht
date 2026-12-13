@@ -40,3 +40,5 @@ La v0.4.0 introduce la scelta Manuale/Assistita, con ricerca di record oltre sog
 La v0.4.0 offre in Assistita un report PDF dei record spuntati, con dati di tutte le famiglie e riepilogo finale con le curve attive e le fasce di tutti i superamenti.
 
 La v0.4.1 include per impostazione iniziale tutti i rilevamenti nel report. Ignora esclude record e fasce dal riepilogo e dal PDF. Le frecce nel dettaglio scorrono i rilevamenti.
+
+La v0.4.2 mostra PDF, CSV ed Excel all’apertura di Assistita. CSV e XLSX esportano tutti i rilevamenti della finestra con lo stato Ignora. L’interfaccia usa i colori e l’onda dell’icona, con elenco eventi a due colonne su desktop.

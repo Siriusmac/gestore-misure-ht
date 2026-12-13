@@ -7,7 +7,7 @@
   const timeLabel = value => value.replace('T', ' ');
   const comparison = HTComparison.create(document, window, () => $('channel').value, fmt);
   const assisted = HTAssisted.create(document, window, fmt, (canvas, pages) =>
-    download(HTPdf.landscape(canvas, pages), base + '_report_assistito.pdf'));
+    download(HTPdf.landscape(canvas, pages), base + '_report_assistito.pdf'), downloadEvents);
   function chooseMode(mode) {
     for (const name of ['manual', 'assisted']) {
       const active = name === mode;
@@ -100,6 +100,12 @@
     const csv = all ? HTExport.allCSV(recording) : HTExport.selectedCSV(recording, code);
     download(new Blob([csv], { type: 'text/csv;charset=utf-8' }),
       base + (all ? '_campi_signed_sperimentali' : '_' + code) + '.csv');
+  }
+  function downloadEvents(analysis, ignoredRecords, format) {
+    const rows = HTExport.eventRows(recording, analysis, ignoredRecords);
+    const blob = format === 'csv' ? new Blob([HTExport.tableCSV(rows)], { type: 'text/csv;charset=utf-8' }) :
+      HTXlsx.eventsWorkbook(rows);
+    download(blob, base + '_eventi.' + format);
   }
   function download(blob, filename) {
     const url = URL.createObjectURL(blob);

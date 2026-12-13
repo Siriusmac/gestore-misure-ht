@@ -36,5 +36,20 @@
     }
     return '\ufeff' + out.join('\r\n');
   }
-  return Object.freeze({ selectedCSV, allCSV });
+  function eventRows(recording, analysis, ignoredRecords) {
+    const { channel, field, direction, threshold, first, records, values } = analysis;
+    const columns = ['Record', 'Data e ora strumento (senza fuso)', 'Periodo integrazione (s)', 'Famiglia',
+      'Canale', 'Statistica', 'Direzione', 'Soglia', 'Valore', 'Unità', 'Ignorato nel report'];
+    const rows = records.map(index => [
+      index + 1, recording.timestamp(index), recording.header.periodSeconds, channel.family, channel.code, field.role,
+      direction === 'below' ? 'Sotto' : 'Sopra', threshold, values[index - first], channel.unit || 'da validare',
+      ignoredRecords.has(index) ? 'Sì' : 'No'
+    ]);
+    return [columns, ...rows];
+  }
+  function tableCSV(rows) {
+    return '\ufeff' + rows.map(row => line(row.map(value =>
+      typeof value === 'number' ? String(value).replace('.', ',') : value))).join('\r\n');
+  }
+  return Object.freeze({ selectedCSV, allCSV, eventRows, tableCSV });
 });

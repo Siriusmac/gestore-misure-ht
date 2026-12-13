@@ -1,6 +1,6 @@
 # Gestore Misure HT
 
-Webapp indipendente **v0.4.1** per registrazioni HT Instruments, con elaborazione locale nel browser e priorità a Safari su macOS. Nessun servizio a pagamento, dipendenza runtime esterna, codice proprietario o software Windows necessario.
+Webapp indipendente **v0.4.2** per registrazioni HT Instruments, con elaborazione locale nel browser e priorità a Safari su macOS. Nessun servizio a pagamento, dipendenza runtime esterna, codice proprietario o software Windows necessario.
 
 Applicazione: https://siriusmac.github.io/gestore-misure-ht/
 
@@ -24,7 +24,9 @@ Il riepilogo usa l'intervallo analizzato. Attiva le famiglie e scegli canale e s
 
 Tutti i record rilevati entrano nel report per impostazione iniziale. La spunta **Ignora** esclude il dettaglio dal PDF e rimuove la fascia e i valori del record dalle curve del riepilogo. La finestra temporale resta la stessa. Le frecce nel dettaglio scorrono tutti i record rilevati, compresi quelli ignorati, per permettere di riesaminarli.
 
-Il PDF assistito contiene i dati di tutte le famiglie per ogni record incluso. L’ultima pagina mostra le curve attive e i superamenti mantenuti nel riepilogo.
+**Esporta PDF** è accanto al titolo **Analisi assistita** e si attiva quando il report contiene almeno un record. Il PDF assistito contiene i dati di tutte le famiglie per ogni record incluso. L’ultima pagina mostra le curve attive e i superamenti mantenuti nel riepilogo.
+
+**Esporta eventi in CSV** e **Esporta eventi in Excel** scaricano una riga per ogni superamento nell’intervallo selezionato, anche sulle altre pagine dell’elenco. La tabella riporta timestamp dello strumento, canale, statistica, valore, soglia e stato Ignora. Anche i record ignorati restano nella tabella con il loro stato. Il file Excel è un foglio XLSX con colonne numeriche e intestazione filtrabile.
 
 ## Confronto di più canali
 
@@ -52,7 +54,7 @@ Il lettore resta sperimentale: i risultati non sono ancora validati per diagnosi
 
 CSV UTF-8 con BOM, separatore `;`, virgola decimale. Il CSV del canale contiene valori singoli oppure la tripla effettiva, timestamp senza fuso, periodo, unità o indicazione di mancata validazione, stati e controllo dell'ordine degli estremi. Il CSV completo contiene 539 valori e 539 stati per ogni record, oltre ai quattro campi contestuali.
 
-I grafici usano l’intervallo selezionato. I CSV usano l’intera registrazione. File molto grandi e altre configurazioni richiedono ulteriori collaudi.
+I grafici e le esportazioni assistite usano l’intervallo selezionato. I CSV della modalità manuale usano l’intera registrazione. File molto grandi e altre configurazioni richiedono ulteriori collaudi.
 
 ## Architettura e test
 
@@ -60,7 +62,8 @@ Non sono richiesti build o pacchetti runtime. Gli script classici locali permett
 
 - `src/channels.js`: modello indipendente generato per famiglie; nessuna tabella proprietaria incorporata.
 - `src/decoder.js`: parser puro senza DOM, rete o dipendenze da TopView; riutilizzabile da Node o browser.
-- `src/export.js`: esportazione CSV separata dalla UI.
+- `src/export.js`: esportazione CSV e righe della tabella eventi separate dalla UI.
+- `src/xlsx.js`: foglio XLSX generato localmente senza dipendenze runtime.
 - `src/comparison.js`: confronto multicanale, soglie e cursore condiviso.
 - `src/app.js` e `src/style.css`: importazione, stato, tabella e grafico.
 

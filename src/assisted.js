@@ -65,12 +65,15 @@
     return pages;
   }
 
-  function create(document, window, fmt, downloadReport) {
+  function create(document, window, fmt, downloadReport, downloadEvents) {
     const $ = id => document.getElementById(id);
     const family = $('assist-family'), channel = $('assist-channel'), role = $('assist-role');
     const limit = $('assist-limit'), direction = $('assist-direction');
     const first = $('assist-first'), last = $('assist-last');
     const detail = $('assist-detail'), result = $('assist-result'), canvas = $('assist-plot');
+    const pdfButton = $('assist-pdf'), pdfStatus = $('assist-pdf-status'), reportCount = $('assist-report-count');
+    const reportUnavailable = pdfStatus.textContent;
+    const csvButton = $('assist-event-csv'), xlsxButton = $('assist-event-xlsx'), eventStatus = $('assist-event-status');
     const ignoredRecords = new Set(), curveOptions = new Map();
     const overviewCanvas = $('assist-overview-plot');
     let recording = null, analysis = null, page = 0, selected = null, timer, summaryAnalysis = null, visibleCurves = [];
@@ -93,8 +96,12 @@
       selected = null;
       page = 0;
       result.hidden = detail.hidden = $('assist-overview').hidden = true;
-      $('assist-pdf').disabled = true;
-      $('assist-pdf-status').textContent = '';
+      pdfButton.disabled = true;
+      csvButton.disabled = xlsxButton.disabled = true;
+      eventStatus.textContent = '';
+      reportCount.hidden = true;
+      reportCount.textContent = '';
+      pdfStatus.textContent = reportUnavailable;
       $('assist-records').replaceChildren();
       $('assist-families').replaceChildren();
       $('assist-status').textContent = message;
@@ -168,6 +175,7 @@
       }
       updateCurves();
       const count = analysis.records.length;
+      csvButton.disabled = xlsxButton.disabled = count === 0;
       const evaluated = analysis.values.length - analysis.missing;
       const outcome = evaluated === 0 ? 'Nessun record valutabile.' :
         count === 0 ? 'Nessun superamento.' : count + ' record oltre soglia.';
@@ -291,9 +299,13 @@
     }
     function updateReportCount() {
       const included = summaryAnalysis.records.length;
-      $('assist-report-count').textContent = 'Record nel PDF: ' + included + ' · Ignorati: ' +
-        summaryAnalysis.excluded.size;
-      $('assist-pdf').disabled = included === 0;
+      const ignored = summaryAnalysis.excluded.size;
+      reportCount.hidden = false;
+      reportCount.textContent = 'Record nel PDF: ' + included + ' · Ignorati: ' + ignored;
+      pdfButton.disabled = included === 0;
+      pdfStatus.textContent = included ? '' : ignored ?
+        'Togli la spunta Ignora da almeno un record per esportare il PDF.' :
+        'Nessun record oltre soglia da esportare nell’intervallo selezionato.';
     }
     function reportImage() {
       const canvas = element('canvas'), width = 1120, height = 720;
@@ -324,15 +336,28 @@
       overview.draw(ctx, width - 44, height - top - 27, recording, summaryAnalysis, visibleCurves, fmt, unit, '#172234');
       return canvas;
     }
-    $('assist-pdf').onclick = () => {
+    pdfButton.onclick = () => {
       if (!summaryAnalysis?.records.length) return;
-      $('assist-pdf-status').textContent = '';
+      pdfStatus.textContent = '';
       try {
         downloadReport(reportImage(), reportPages(recording, analysis, summaryAnalysis.records, fmt));
       } catch {
-        $('assist-pdf-status').textContent = 'Impossibile generare il PDF del report.';
+        pdfStatus.textContent = 'Impossibile generare il PDF del report.';
       }
     };
+    function exportEvents(format) {
+      if (!analysis?.records.length) return;
+      eventStatus.textContent = '';
+      try {
+        downloadEvents(analysis, ignoredRecords, format);
+      } catch (error) {
+        eventStatus.textContent = error instanceof RangeError ?
+          'Il foglio Excel supera il limite di righe. Usa Esporta eventi in CSV.' :
+          'Impossibile esportare gli eventi in ' + (format === 'csv' ? 'CSV.' : 'Excel.');
+      }
+    }
+    csvButton.onclick = () => exportEvents('csv');
+    xlsxButton.onclick = () => exportEvents('xlsx');
     function table(rows) {
       const wrapper = element('div'), node = element('table'), body = element('tbody'), head = element('thead');
       wrapper.className = 'assist-table';

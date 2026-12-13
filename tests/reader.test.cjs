@@ -121,6 +121,11 @@ test('HTML usa moduli locali separati, nessuna dipendenza remota o API di upload
   const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
   assert.match(html, /src="src\/decoder.js"/); assert.doesNotMatch(html, /<script>/);
   for (const file of ['index.html', ...fs.readdirSync(path.join(__dirname, '../src')).map(name => 'src/' + name)]) {
-    assert.doesNotMatch(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'), /https?:\/\/|\bfetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket/);
+    let source = fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
+    if (file === 'src/xlsx.js') {
+      // Gli URI nel file XLSX identificano gli spazi dei nomi XML.
+      source = source.replaceAll(/http:\/\/schemas\.openxmlformats\.org\/(spreadsheetml\/2006\/main|officeDocument\/2006\/relationships|package\/2006\/)'/g, "'");
+    }
+    assert.doesNotMatch(source, /https?:\/\/|\bfetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket/);
   }
 });

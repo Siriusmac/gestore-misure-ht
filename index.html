@@ -10,6 +10,7 @@
   <script defer src="src/channels.js"></script>
   <script defer src="src/decoder.js"></script>
   <script defer src="src/export.js"></script>
+  <script defer src="src/xlsx.js"></script>
   <script defer src="src/comparison.js"></script>
   <script defer src="src/pdf.js"></script>
   <script defer src="src/assisted-overview.js"></script>
@@ -17,9 +18,9 @@
   <script defer src="src/app.js"></script>
 </head>
 <body>
-  <header>
+  <header class="site-header">
     <h1>Gestore Misure HT</h1>
-    <p class="muted">PQA820 · v0.4.1 · Elaborazione locale · Nessun invio delle registrazioni</p>
+    <p>PQA820 · v0.4.2 · Elaborazione locale · Nessun invio delle registrazioni</p>
   </header>
   <main>
     <section aria-labelledby="import-title">
@@ -39,7 +40,6 @@
     </section>
     <section id="data" hidden aria-labelledby="data-title">
       <h2 id="data-title">Misure</h2>
-      <p class="warn">Lettore sperimentale. Sul campione verificato, 534 campi e tutti i timestamp coincidono con l’esportazione TopView. Gli altri cinque campi restano senza confronto. Accuratezza metrologica da validare.</p>
       <p class="muted">L’asse X usa l’ora dello strumento ricostruita dall’HED. Fuso e sincronizzazione dell’orologio restano sconosciuti.</p>
       <fieldset class="mode-choice">
         <legend>Modalità di consultazione</legend>
@@ -90,7 +90,17 @@
         </div>
       </div>
       <section id="assisted-mode" class="measure-module" hidden aria-labelledby="assisted-title">
-        <h3 id="assisted-title">Analisi assistita</h3>
+        <div class="module-heading assist-heading">
+          <h3 id="assisted-title">Analisi assistita</h3>
+          <div class="assist-exports" role="group" aria-label="Esportazioni assistite">
+            <button type="button" id="assist-pdf" aria-describedby="assist-report-count assist-pdf-status" disabled>Esporta PDF</button>
+            <button type="button" id="assist-event-csv" aria-describedby="assist-status" disabled>Esporta eventi in CSV</button>
+            <button type="button" id="assist-event-xlsx" aria-describedby="assist-status" disabled>Esporta eventi in Excel</button>
+          </div>
+        </div>
+        <p id="assist-event-status" class="warn" role="status"></p>
+        <p id="assist-report-count" role="status" hidden></p>
+        <p id="assist-pdf-status" class="muted" role="status">Le esportazioni si attivano quando l’analisi rileva almeno un record oltre soglia.</p>
         <p class="muted">Scegli il canale e la soglia. Seleziona un record segnalato per vedere i valori di tutte le famiglie allo stesso timestamp.</p>
         <div class="controls">
           <label for="assist-family">Famiglia<select id="assist-family"></select></label>
@@ -114,12 +124,7 @@
         <div id="assist-result" hidden>
           <canvas id="assist-plot" role="img"></canvas>
           <p class="muted">Punti evidenziati: superamenti. Un record descrive un intervallo di integrazione. FFFF00 è escluso dal controllo.</p>
-          <div class="module-heading">
-            <h4>Record oltre soglia</h4>
-            <button type="button" id="assist-pdf" disabled>Esporta PDF</button>
-          </div>
-          <p id="assist-report-count" role="status"></p>
-          <p id="assist-pdf-status" role="status"></p>
+          <h4>Record oltre soglia</h4>
           <ol id="assist-records"></ol>
           <div id="assist-pages" class="controls" hidden>
             <button type="button" id="assist-prev">Precedenti</button>

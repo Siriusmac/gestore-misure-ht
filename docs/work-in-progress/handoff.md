@@ -1,4 +1,14 @@
-# Handoff — v0.4.1, Ignora e navigazione record
+# Handoff — v0.4.2, esportazione eventi e interfaccia
+
+## v0.4.2 — PDF visibile, CSV ed Excel in Assistita
+
+I tre pulsanti sono accanto al titolo Analisi assistita. CSV ed Excel riportano una riga per ogni record oltre soglia dell’intervallo e indicano la spunta Ignora. Il PDF mantiene i soli record inclusi e il riepilogo. La tabella include canale, statistica, soglia, valore, unità, timestamp senza fuso e periodo di integrazione. Il foglio XLSX contiene valori numerici, intestazione bloccata e filtri. La generazione dei tre file avviene nel browser.
+
+Gli eventi sono su due colonne da 900 px e su una colonna a larghezze inferiori. L’header usa l’onda estratta dall’icona. Titoli e pulsanti riprendono blu notte e verde menta, con Montserrat e licenza SIL OFL in locale. Rimossa la dicitura richiesta da Misure, dove resta visibile la nota sui riferimenti temporali.
+
+**Collaudo locale.** 31 test Node e 11 Python superati. Chrome 159.0.8154.58 e WebKit 26.5 automatizzato con dati sintetici a 1280 e 390 px. Verificati soglie, due colonne, una colonna, stato dei pulsanti, file malformato, importazione successiva e download CSV, XLSX e PDF. Un lettore indipendente ha verificato il contenuto XLSX e la corrispondenza con il CSV di 40 record su due pagine. Safari macOS e Microsoft Excel non sono stati provati direttamente.
+
+**Pubblicazione.** Prima di questa correzione, GitHub Pages serviva la v0.4.1 al commit `4153c77`. Lo stato del nuovo rilascio è verificabile nel workflow [GitHub Pages](https://github.com/Siriusmac/gestore-misure-ht/actions/workflows/pages/pages-build-deployment).
 
 ## v0.4.1 — Ignora e navigazione dei record
 
