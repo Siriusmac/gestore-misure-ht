@@ -8,7 +8,7 @@ Gli eventi sono su due colonne da 900 px e su una colonna a larghezze inferiori.
 
 **Collaudo locale.** 31 test Node e 11 Python superati. Chrome 159.0.8154.58 e WebKit 26.5 automatizzato con dati sintetici a 1280 e 390 px. Verificati soglie, due colonne, una colonna, stato dei pulsanti, file malformato, importazione successiva e download CSV, XLSX e PDF. Un lettore indipendente ha verificato il contenuto XLSX e la corrispondenza con il CSV di 40 record su due pagine. Safari macOS e Microsoft Excel non sono stati provati direttamente.
 
-**Pubblicazione.** Prima di questa correzione, GitHub Pages serviva la v0.4.1 al commit `4153c77`. Lo stato del nuovo rilascio è verificabile nel workflow [GitHub Pages](https://github.com/Siriusmac/gestore-misure-ht/actions/workflows/pages/pages-build-deployment).
+**Pubblicazione.** La v0.4.2 è online dal commit `276bb08`. [Test sintetici](https://github.com/Siriusmac/gestore-misure-ht/actions/runs/49092444027) e [GitHub Pages](https://github.com/Siriusmac/gestore-misure-ht/actions/runs/49092442742) hanno completato con successo. La pagina, gli script modificati, l’onda e il font coincidono byte per byte con il commit. Sul sito pubblico, Chrome 159 ha ripetuto i download assistiti e manuali. Il CSV e l’XLSX assistiti scaricati contengono i medesimi 40 eventi sintetici.
 
 ## v0.4.1 — Ignora e navigazione dei record
 
