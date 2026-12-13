@@ -22,41 +22,70 @@
 <body>
   <header class="site-header">
     <h1>Gestore Misure HT</h1>
-    <p>PQA820 · v0.4.6 · Elaborazione locale · Nessun invio delle registrazioni</p>
+    <p>Analisi delle registrazioni PQA820 · v0.4.7</p>
   </header>
   <main>
-    <section aria-labelledby="import-title">
+    <section class="workspace-panel" aria-labelledby="import-title">
       <h2 id="import-title">Importa registrazione</h2>
       <label class="client-field" for="client-name">Nome cliente
         <input type="text" id="client-name" maxlength="120" autocomplete="off" aria-describedby="client-hint">
       </label>
       <p id="client-hint" class="muted">Facoltativo. Compare nei nomi dei file esportati e nell’intestazione dei PDF.</p>
-      <p>Seleziona HED e PER dello stesso rilievo. Il file ANO è facoltativo.</p>
-      <p class="muted">Supportato il profilo trifase completo ricostruito. Altre configurazioni saranno segnalate senza applicare una mappatura.</p>
+      <p class="muted" id="import-hint">Seleziona PER e HED dello stesso rilievo. I file vengono elaborati sul dispositivo.</p>
       <div class="import-slots">
-        <label for="file-per">File PER<input type="file" id="file-per" accept=".per"></label>
-        <label for="file-hed">File HED<input type="file" id="file-hed" accept=".hed"></label>
-        <div>
-          <label for="file-ano">File ANO (facoltativo)<input type="file" id="file-ano" accept=".ano"></label>
+        <div class="import-slot">
+          <label for="file-per">Misure <span>.PER</span></label>
+          <input type="file" id="file-per" accept=".per" aria-describedby="import-hint">
+        </div>
+        <div class="import-slot">
+          <label for="file-hed">Intestazione <span>.HED</span></label>
+          <input type="file" id="file-hed" accept=".hed" aria-describedby="import-hint">
+        </div>
+        <div class="import-slot">
+          <div class="import-slot-heading">
+            <label for="file-ano">Anomalie <span>.ANO</span></label>
+            <span id="ano-hint" class="muted">Facoltativo</span>
+          </div>
+          <input type="file" id="file-ano" accept=".ano" aria-describedby="import-hint ano-hint">
           <button type="button" id="clear-ano" hidden>Rimuovi ANO</button>
         </div>
       </div>
-      <p id="status" role="status" aria-live="polite">Nessun file caricato.</p>
-      <pre id="meta"></pre>
+      <p id="status" class="import-status" role="status">In attesa dei file PER e HED.</p>
+      <details class="recording-meta" id="recording-meta" hidden>
+        <summary>Dati della registrazione</summary>
+        <pre id="meta"></pre>
+      </details>
     </section>
-    <section id="data" hidden aria-labelledby="data-title">
+    <section class="workspace-panel" id="data" hidden aria-labelledby="data-title">
       <h2 id="data-title">Misure</h2>
       <p class="muted">L’asse X usa l’ora dello strumento ricostruita dall’HED. Fuso e sincronizzazione dell’orologio restano sconosciuti.</p>
       <fieldset class="mode-choice">
         <legend>Modalità di consultazione</legend>
-        <div class="controls">
-          <button type="button" id="mode-manual" aria-pressed="false" aria-controls="manual-mode">Manuale</button>
-          <button type="button" id="mode-assisted" aria-pressed="false" aria-controls="assisted-mode">Assistita</button>
-          <button type="button" id="mode-ant" aria-pressed="false" aria-controls="ant-assisted-mode">ANT</button>
+        <div class="mode-options">
+          <button type="button" id="mode-manual" aria-pressed="false" aria-controls="manual-mode" aria-labelledby="mode-manual-name" aria-describedby="mode-manual-hint">
+            <strong id="mode-manual-name">Manuale</strong>
+            <span id="mode-manual-hint">Confronta le curve e isola gli eventi dal cursore.</span>
+          </button>
+          <button type="button" id="mode-assisted" aria-pressed="false" aria-controls="assisted-mode" aria-labelledby="mode-assisted-name" aria-describedby="mode-assisted-hint">
+            <strong id="mode-assisted-name">Assistita</strong>
+            <span id="mode-assisted-hint">Cerca superamenti con una soglia personalizzata.</span>
+          </button>
+          <button type="button" id="mode-ant" aria-pressed="false" aria-controls="ant-mode-panel" aria-labelledby="mode-ant-name" aria-describedby="mode-ant-hint">
+            <strong id="mode-ant-name">ANT</strong>
+            <span id="mode-ant-hint">Cerca automaticamente gli eventi potenzialmente mitigabili.</span>
+          </button>
         </div>
-        <p id="mode-hint" class="muted">Scegli Manuale, Assistita con soglia personalizzata oppure ANT per la ricerca automatica.</p>
       </fieldset>
       <div id="manual-mode" hidden>
+        <form id="compare-window" class="controls time-controls" hidden aria-labelledby="compare-window-title">
+          <h3 id="compare-window-title">Scegli periodo</h3>
+          <label for="compare-first">Da<input id="compare-first" type="datetime-local" step="1" required></label>
+          <label for="compare-last">A<input id="compare-last" type="datetime-local" step="1" required></label>
+          <button type="submit">Mostra intervallo</button>
+          <button id="compare-full" type="button">Intera registrazione</button>
+        </form>
+        <p id="compare-window-label" class="muted" hidden></p>
+        <h3 class="measure-selection-title">Aggiungi famiglia misurazioni</h3>
         <div class="controls measure-selection">
           <label for="family">Famiglia
             <select id="family"><option value="">Tutte le famiglie</option></select>
@@ -67,13 +96,6 @@
           <button id="compare-add" type="button">Aggiungi il canale selezionato</button>
         </div>
         <p id="compare-message" role="status"></p>
-        <form id="compare-window" class="controls time-controls" hidden aria-label="Intervallo comune">
-          <label for="compare-first">Da<input id="compare-first" type="datetime-local" step="1" required></label>
-          <label for="compare-last">A<input id="compare-last" type="datetime-local" step="1" required></label>
-          <button type="submit">Mostra intervallo</button>
-          <button id="compare-full" type="button">Intera registrazione</button>
-        </form>
-        <p id="compare-window-label" class="muted" hidden></p>
         <div id="compare-controls" hidden>
           <div id="compare-series"></div>
           <section id="compare-summary" class="measure-module" aria-labelledby="compare-summary-title">
@@ -110,9 +132,17 @@
             <p class="muted">I punti evidenziati superano la soglia nella direzione scelta. I marcatori FFFF00 sono esclusi dai grafici e dalle soglie e conservati nei CSV.</p>
           </section>
         </div>
-        <div class="controls export-controls">
-          <button id="csv" type="button">Esporta CSV canale</button>
-          <button id="all" type="button">Esporta CSV tutti i campi</button>
+        <div class="export-controls">
+          <label class="csv-family-option" for="csv-selected-families">
+            <input id="csv-selected-families" type="checkbox" aria-describedby="csv-family-hint">
+            Solo famiglie di misurazioni selezionate
+          </label>
+          <p id="csv-family-hint" class="muted">Entrambi i CSV includono tutte le famiglie. Con la spunta, includono solo le famiglie presenti nel confronto.</p>
+          <div class="controls">
+            <button id="csv" type="button">Esporta CSV periodo selezionato</button>
+            <button id="all" type="button">Esporta CSV completo</button>
+          </div>
+          <p id="csv-status" class="warn" role="status"></p>
         </div>
         <div id="manual-events"></div>
       </div>
@@ -155,7 +185,7 @@
             <button type="button" id="assist-full">Intera registrazione</button>
           </div>
         </div>
-        <p id="assist-status" role="status">Scegli una famiglia di misure.</p>
+        <p id="assist-status" role="status" tabindex="-1">Scegli una famiglia di misure.</p>
         <div id="assist-result" hidden>
           <canvas id="assist-plot" role="img"></canvas>
           <p class="muted assist-rule-picker">Punti evidenziati: superamenti. Un record descrive un intervallo di integrazione. FFFF00 è escluso dal controllo.</p>
@@ -175,7 +205,18 @@
               <button type="button" id="assist-detail-next" aria-label="Record anomalo successivo" disabled>›</button>
             </div>
           </div>
-          <p id="assist-detail-reason"></p>
+          <div class="assist-detail-actions">
+            <p id="assist-detail-reason"></p>
+            <button type="button" class="danger-button" id="assist-delete">Elimina evento</button>
+          </div>
+          <dialog class="event-delete-dialog" id="assist-delete-dialog" aria-labelledby="assist-delete-title" aria-describedby="assist-delete-description">
+            <h4 id="assist-delete-title">Eliminare l’evento?</h4>
+            <p id="assist-delete-description"></p>
+            <form method="dialog" class="controls">
+              <button value="cancel" autofocus>Annulla</button>
+              <button value="delete" class="danger-button">Elimina evento</button>
+            </form>
+          </dialog>
           <div class="controls" id="assist-measure-controls" hidden>
             <label for="assist-measure-record">Record di misura
               <select id="assist-measure-record"></select>
@@ -202,6 +243,7 @@
           </div>
         </section>
       </section>
+      <div id="ant-mode-panel"></div>
     </section>
   </main>
 </body>

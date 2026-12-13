@@ -1,4 +1,24 @@
-# Handoff — v0.4.6, grafici evento nei PDF
+# Handoff — v0.4.7, interfaccia e gestione eventi
+
+## v0.4.7 — Elimina evento
+
+Rimosso Rimuovi canale dalle impostazioni delle serie. Il pulsante Elimina di famiglia resta disponibile. Elimina evento è nel dettaglio delle tre modalità e chiede conferma in una finestra chiudibile con Annulla o Esc. L'evento è rimosso da elenco, fasce e report, mentre le misure PER restano disponibili. In Assistita e ANT l’esclusione resta attiva nella singola modalità fino alla nuova importazione. Ignora nel report mantiene l’evento consultabile.
+
+**Collaudo locale.** 37 test Node e 11 Python superati. Chrome 159.0.8154.58 e WebKit 26.5 automatizzato con dati sintetici hanno verificato eliminazione, annullamento, Esc, assenza del pulsante di rimozione canale, azzeramento all’importazione, due CSV manuali ed esportazioni PDF/CSV/XLSX. Safari macOS non è stato provato direttamente.
+
+**Rilascio v0.4.7.** Comprende le modifiche a interfaccia, periodo e CSV. Prima della pubblicazione, GitHub Pages serviva la v0.4.6 al commit `071b059`.
+
+## v0.4.7 — Periodo e CSV in Manuale
+
+Scegli periodo è visibile all’apertura di Manuale sopra Aggiungi famiglia misurazioni. Il CSV del periodo usa gli estremi indicati. Il CSV completo include tutta la registrazione. Il filtro facoltativo si applica a entrambi e include tutti i canali delle famiglie effettivamente aggiunte al confronto. Se il filtro è attivo e il confronto è vuoto, l’app chiede di aggiungere una famiglia o togliere la spunta.
+
+**Verifica.** 37 test Node e 11 Python superati. Chrome 159.0.8154.58 e WebKit 26.5 automatizzato con dati sintetici hanno verificato ordine dei controlli, record e colonne scaricati, aggiunta e rimozione delle famiglie, filtro a confronto vuoto, PDF e nuova importazione. Safari macOS non è stato provato direttamente.
+
+## v0.4.7 — Revisione dell’interfaccia
+
+Importazione ripartita in schede PER, HED e ANO con controlli nativi, istruzioni associate e stato visibile di attesa, successo o errore. I metadati apribili lasciano più spazio alla scelta tra Manuale, Assistita e ANT. La modalità attiva è identificabile dal colore e dallo stato accessibile. La griglia si adatta alla larghezza disponibile e l’indicatore di focus è visibile da tastiera.
+
+**Verifica.** 36 test Node e 11 Python superati. Chrome 159.0.8154.58 e WebKit 26.5 automatizzato con dati sintetici hanno verificato navigazione da tastiera, tema chiaro e scuro, desktop e mobile, file malformato, importazioni successive, grafici e download nelle tre modalità. Safari macOS non è stato provato direttamente.
 
 ## v0.4.6 — Grafico per evento nei report
 

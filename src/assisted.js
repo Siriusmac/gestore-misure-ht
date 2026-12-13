@@ -98,12 +98,13 @@
     const pdfButton = $('assist-pdf'), pdfStatus = $('assist-pdf-status'), reportCount = $('assist-report-count');
     const reportUnavailable = manual ? 'Isola un evento dal grafico per esportarlo.' : pdfStatus.textContent;
     const csvButton = $('assist-event-csv'), xlsxButton = $('assist-event-xlsx'), eventStatus = $('assist-event-status');
-    const ignoredRecords = new Set(), curveOptions = new Map(), events = new Map();
+    const ignoredRecords = new Set(), deletedRecords = new Set(), curveOptions = new Map(), events = new Map();
+    const deleteDialog = $('assist-delete-dialog');
     const overviewCanvas = $('assist-overview-plot');
     const detailCanvas = $('assist-detail-plot');
     let recording = null, analysis = null, page = 0, selected = null, timer, summaryAnalysis = null, visibleCurves = [];
     let curvesTouched = false;
-    let measurement = null;
+    let measurement = null, nextEventId = 1, pendingDelete = null;
     function element(tag, text) {
       const node = document.createElement(tag);
       if (text !== undefined) node.textContent = text;
@@ -118,6 +119,8 @@
       select.replaceChildren(...nodes);
     }
     function resetResult(message) {
+      pendingDelete = null;
+      if (deleteDialog.open) deleteDialog.close();
       analysis = summaryAnalysis = null;
       selected = null;
       page = 0;
@@ -140,7 +143,9 @@
       clearTimeout(timer);
       recording = next;
       ignoredRecords.clear();
+      deletedRecords.clear();
       events.clear();
+      nextEventId = 1;
       curveOptions.clear();
       visibleCurves = [];
       curvesTouched = false;
@@ -164,7 +169,7 @@
       for (const existing of events.values()) {
         if (existing.start === event.start && existing.end === event.end) return false;
       }
-      const id = events.size + 1;
+      const id = nextEventId++;
       events.set(id, event);
       analysis = manualEvents.analysis(recording.header, events);
       setDefaultCurves(curves);
@@ -208,12 +213,6 @@
       if (!field) return;
       analysis = { ...scan(recording, field, bounds, threshold, direction.value), channel: current, field, threshold, direction: direction.value };
       setDefaultCurves([[current.code, field.role]]);
-      const count = analysis.records.length;
-      const evaluated = analysis.values.length - analysis.missing;
-      const outcome = evaluated === 0 ? 'Nessun record valutabile.' :
-        count === 0 ? 'Nessun superamento.' : count + ' record oltre soglia.';
-      $('assist-status').textContent = outcome + ' Record valutati: ' + evaluated + ' su ' + analysis.values.length +
-        '. Record esclusi: ' + analysis.missing + '.';
       showResults();
     }
     function runAnt() {
@@ -226,9 +225,6 @@
       const causes = analysis.matches.get(analysis.records[0]) || [];
       setDefaultCurves([['V1', 'Avg'], ['I1', 'Avg'], ['thdV1', 'Value'], ['P1+', 'Avg'], ['Pf1i+', 'Avg'],
         ...causes.map(({ channel, field }) => [channel.code, field.role])]);
-      const count = analysis.records.length;
-      $('assist-status').textContent = (count ? count + ' record ANT da esaminare.' : 'Nessun rilevamento con questi criteri.') +
-        ' Record senza dati valutabili: ' + analysis.missing + ' · copertura parziale: ' + analysis.partial + '.';
       showResults();
     }
     function setDefaultCurves(defaults) {
@@ -245,12 +241,33 @@
       }
     }
     function showResults() {
+      if (!manual && deletedRecords.size) {
+        analysis.records = analysis.records.filter(index => !deletedRecords.has(index));
+        analysis.hits = analysis.hits.map((hit, offset) => hit && !deletedRecords.has(analysis.first + offset));
+      }
+      updateResultStatus();
       updateCurves();
       csvButton.disabled = xlsxButton.disabled = analysis.records.length === 0;
       result.hidden = $('assist-overview').hidden = false;
       updateReportCount();
       renderPage();
       draw();
+    }
+    function updateResultStatus() {
+      const count = analysis.records.length;
+      const status = $('assist-status');
+      if (manual) {
+        status.textContent = count + (count === 1 ? ' evento isolato.' : ' eventi isolati.');
+      } else if (automatic) {
+        status.textContent = (count ? count + ' record ANT da esaminare.' : 'Nessun rilevamento con questi criteri.') +
+          ' Record senza dati valutabili: ' + analysis.missing + ' · copertura parziale: ' + analysis.partial + '.';
+      } else {
+        const evaluated = analysis.values.length - analysis.missing;
+        const outcome = evaluated === 0 ? 'Nessun record valutabile.' :
+          count === 0 ? 'Nessun superamento.' : count + ' record oltre soglia.';
+        status.textContent = outcome + ' Record valutati: ' + evaluated + ' su ' + analysis.values.length +
+          '. Record esclusi: ' + analysis.missing + '.';
+      }
     }
     function renderPage() {
       const records = $('assist-records');
@@ -277,7 +294,7 @@
         const ignore = element('input');
         ignore.type = 'checkbox';
         ignore.checked = ignoredRecords.has(index);
-        ignore.setAttribute('aria-label', event ? 'Ignora l’evento ' + index : 'Ignora il record ' + (index + 1));
+        ignore.setAttribute('aria-label', 'Ignora nel report · ' + (event ? 'Evento ' + index : 'Record ' + (index + 1)));
         ignore.onchange = () => {
           if (ignore.checked) ignoredRecords.add(index);
           else ignoredRecords.delete(index);
@@ -288,7 +305,7 @@
         };
         const label = element('label');
         label.append(ignore);
-        label.append(element('span', 'Ignora'));
+        label.append(element('span', 'Ignora nel report'));
         row.append(button);
         row.append(label);
         item.append(row);
@@ -401,8 +418,8 @@
       reportCount.textContent = (manual ? 'Eventi nel PDF: ' : 'Record nel PDF: ') + included + ' · Ignorati: ' + ignored;
       pdfButton.disabled = included === 0;
       pdfStatus.textContent = included ? '' : ignored ?
-        (manual ? 'Togli la spunta Ignora da almeno un evento per esportare il PDF.' :
-          'Togli la spunta Ignora da almeno un record per esportare il PDF.') :
+        (manual ? 'Togli la spunta «Ignora nel report» da almeno un evento per esportare il PDF.' :
+          'Togli la spunta «Ignora nel report» da almeno un record per esportare il PDF.') :
         'Nessun record oltre soglia da esportare nell’intervallo selezionato.';
     }
     function reportCanvas(height) {
@@ -592,6 +609,42 @@
     }
     $('assist-detail-prev').onclick = () => navigateDetail(-1);
     $('assist-detail-next').onclick = () => navigateDetail(1);
+    $('assist-delete').onclick = () => {
+      if (selected === null) return;
+      pendingDelete = selected;
+      const description = manual ? 'L’evento isolato verrà rimosso.' :
+        'L’evento verrà rimosso dai risultati di questa modalità fino alla prossima importazione.';
+      $('assist-delete-description').textContent = $('assist-detail-title').textContent + '. ' + description +
+        ' I file della registrazione restano disponibili.';
+      deleteDialog.returnValue = '';
+      deleteDialog.showModal();
+    };
+    deleteDialog.onclose = () => {
+      const id = pendingDelete;
+      pendingDelete = null;
+      if (deleteDialog.returnValue !== 'delete' || id === null || !analysis) return;
+      const current = analysis.records.indexOf(id);
+      if (current < 0) return;
+      const next = analysis.records[current + 1] ?? analysis.records[current - 1];
+      ignoredRecords.delete(id);
+      if (manual) {
+        events.delete(id);
+        if (!events.size) {
+          resetResult('Nessun evento isolato.');
+          $('assist-status').focus();
+          return;
+        }
+        analysis = manualEvents.analysis(recording.header, events);
+      } else {
+        deletedRecords.add(id);
+      }
+      selected = null;
+      detail.hidden = true;
+      page = 0;
+      showResults();
+      if (next !== undefined) inspect(next);
+      else $('assist-status').focus();
+    };
     function line(ctx, x1, y1, x2, y2) {
       ctx.beginPath();
       ctx.moveTo(x1, y1);

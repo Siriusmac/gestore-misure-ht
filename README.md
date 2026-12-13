@@ -1,6 +1,6 @@
 # Gestore Misure HT
 
-Webapp indipendente **v0.4.6** per registrazioni HT Instruments, con elaborazione locale nel browser e priorità a Safari su macOS. Nessun servizio a pagamento, dipendenza runtime esterna, codice proprietario o software Windows necessario.
+Webapp indipendente **v0.4.7** per registrazioni HT Instruments, con elaborazione locale nel browser e priorità a Safari su macOS. Nessun servizio a pagamento, dipendenza runtime esterna, codice proprietario o software Windows necessario.
 
 Applicazione: https://siriusmac.github.io/gestore-misure-ht/
 
@@ -20,19 +20,21 @@ Dopo ogni importazione scegli **Manuale** per esplorare i grafici, **Assistita**
 
 In Assistita scegli una famiglia e un canale, quindi statistica, direzione e soglia. La finestra iniziale è l’intera registrazione. Il grafico e la lista si aggiornano quando modifichi i parametri. Selezionando un record della lista puoi aprire tutte le famiglie e consultare i valori dello stesso timestamp. Il dettaglio conserva i marcatori FFFF00 e indica gli estremi incoerenti. Il rilevamento a soglia esclude i marcatori e riporta il numero di record valutati.
 
-Il dettaglio evento di **Manuale**, **Assistita** e **ANT** mostra le curve attive del riepilogo, con fino a cinque record prima e dopo l’evento. La fascia indica l’intervallo e la linea tratteggiata segue il record consultato. La legenda riporta i valori di quel record. Il grafico di dettaglio resta disponibile anche per gli eventi marcati Ignora.
+Il dettaglio evento di **Manuale**, **Assistita** e **ANT** mostra le curve attive del riepilogo, con fino a cinque record prima e dopo l’evento. La fascia indica l’intervallo e la linea tratteggiata segue il record consultato. La legenda riporta i valori di quel record. Il grafico di dettaglio resta disponibile anche per gli eventi marcati **Ignora nel report**.
+
+Nel dettaglio, **Elimina evento** rimuove l’evento dalla lista, dal riepilogo degli eventi e dalle esportazioni dopo conferma. In Assistita e ANT l’esclusione vale per il record nella modalità corrente fino al prossimo caricamento. Le misure della registrazione rimangono consultabili.
 
 ### Ricerca automatica ANT
 
 Selezionando **ANT**, la ricerca parte sull’intera registrazione. Puoi restringere l’intervallo. Il profilo segnala per fase la tensione media fuori da 207–253 V, la THD di tensione sopra 8%, la THD di corrente sopra 20% con almeno 1 kVA assorbito e il PF induttivo medio sotto 0,90 con almeno 1 kVA e 300 var induttivi assorbiti. Le soglie sono indicative e sono visibili sotto **Criteri di ricerca ANT**. Gli zeri di tensione, gli eventi brevi ANO e i transitori impulsivi non sono classificati da questa ricerca.
 
-L’elenco mostra un record per timestamp e il dettaglio riporta tutti i criteri scattati insieme ai valori delle altre famiglie. Il grafico riepilogativo, la navigazione e il flag **Ignora** seguono la modalità Assistita. CSV ed Excel contengono una riga per criterio scattato, anche per i record ignorati. Il PDF contiene solo i record inclusi. Una segnalazione è compatibile con un potenziale intervento di ANT e non dimostra l’efficacia del dispositivo.
+L’elenco mostra un record per timestamp e il dettaglio riporta tutti i criteri scattati insieme ai valori delle altre famiglie. Il grafico riepilogativo, la navigazione e il flag **Ignora nel report** seguono la modalità Assistita. CSV ed Excel contengono una riga per criterio scattato, anche per i record ignorati. Il PDF contiene solo i record inclusi. Una segnalazione è compatibile con un potenziale intervento di ANT e non dimostra l’efficacia del dispositivo.
 
 ### Report assistito
 
 Il riepilogo usa l'intervallo analizzato. Attiva le famiglie e scegli canale e statistica della curva per ciascuna. Le fasce verticali segnano i record oltre soglia.
 
-Tutti i record rilevati entrano nel report per impostazione iniziale. La spunta **Ignora** esclude il dettaglio dal PDF e rimuove la fascia e i valori del record dalle curve del riepilogo. La finestra temporale resta la stessa. Le frecce nel dettaglio scorrono tutti i record rilevati, compresi quelli ignorati, per permettere di riesaminarli.
+Tutti i record rilevati entrano nel report per impostazione iniziale. La spunta **Ignora nel report** esclude il dettaglio dal PDF e rimuove la fascia e i valori del record dalle curve del riepilogo. La finestra temporale resta la stessa. Le frecce nel dettaglio scorrono tutti i record rilevati, compresi quelli ignorati, per permettere di riesaminarli.
 
 **Esporta PDF** è accanto al titolo **Analisi assistita** e si attiva quando il report contiene almeno un record. Il PDF assistito contiene i dati di tutte le famiglie per ogni record incluso. I report eventi di Manuale, Assistita e ANT aprono ogni evento incluso con una pagina di grafico contestuale. L’ultima pagina mostra le curve attive e gli eventi mantenuti nel riepilogo generale.
 
@@ -40,7 +42,7 @@ Tutti i record rilevati entrano nel report per impostazione iniziale. La spunta 
 
 ## Confronto di più canali
 
-In **Misure**, scegli una famiglia e un canale. Premi **Aggiungi il canale selezionato** sulla stessa riga. L’intervallo di data e ora è comune a tutte le famiglie e si apre alla prima scelta. Puoi confrontare fino a otto canali.
+In **Misure**, scegli una famiglia e un canale. Premi **Aggiungi il canale selezionato** sulla stessa riga. Il riquadro **Scegli periodo** è sopra la scelta di famiglia e canale. L’intervallo è comune a tutte le famiglie. Puoi confrontare fino a otto canali.
 
 Ogni famiglia raccoglie regolazioni e soglie. Apri **Visualizza grafico** per vedere il grafico della famiglia. I canali della stessa unità condividono la scala nel grafico della famiglia. Nel riepilogo tutte le curve sono sovrapposte, ciascuna con la scala Y del proprio colore. Il cursore e l'intervallo sono sincronizzati. Il pulsante **Elimina** rimuove la famiglia dal confronto.
 
@@ -50,7 +52,7 @@ Scegli la statistica e, se serve, una soglia superiore o inferiore per ogni cana
 
 Posiziona il cursore verde menta sul grafico riepilogativo, scegli la granularità da 1 s a 0,001 s e imposta la durata. Il campo **Inizio rispetto al cursore (s)** accetta anche uno scostamento negativo. Premi **Isola evento**. L’intervallo deve rientrare nella copertura della registrazione e contenere una durata compatibile con la granularità scelta.
 
-Il dettaglio mostra gli estremi annotati e tutti i record PER che intersecano l’intervallo. I dati mantengono il proprio periodo di integrazione. La lista include frecce di navigazione, flag **Ignora** e grafico con le fasce annotate. CSV ed Excel esportano intervallo e copertura dei record per evento. Il PDF include i valori dei record degli eventi selezionati e il riepilogo. La lista appartiene alla registrazione aperta.
+Il dettaglio mostra gli estremi annotati e tutti i record PER che intersecano l’intervallo. I dati mantengono il proprio periodo di integrazione. La lista include frecce di navigazione, flag **Ignora nel report** e grafico con le fasce annotate. CSV ed Excel esportano intervallo e copertura dei record per evento. Il PDF include i valori dei record degli eventi selezionati e il riepilogo. La lista appartiene alla registrazione aperta.
 
 ## Attendibilità e incertezze visibili
 
@@ -68,9 +70,9 @@ Il lettore resta sperimentale: i risultati non sono ancora validati per diagnosi
 
 **Esporta PDF** scarica il grafico riepilogativo in una pagina A4 orizzontale, con le curve, le scale colorate, le soglie e l’intervallo selezionato. Il grafico è un’immagine ad alta risoluzione e include tutte le scale anche se il pannello sullo schermo è scorrevole.
 
-CSV UTF-8 con BOM, separatore `;`, virgola decimale. Il CSV del canale contiene valori singoli oppure la tripla effettiva, timestamp senza fuso, periodo, unità o indicazione di mancata validazione, stati e controllo dell'ordine degli estremi. Il CSV completo contiene 539 valori e 539 stati per ogni record, oltre ai quattro campi contestuali.
+I CSV usano UTF-8 con BOM, separatore `;` e virgola decimale. In Manuale, **Esporta CSV periodo selezionato** usa i valori correnti di Da e A, con gli estremi inclusi. **Esporta CSV completo** usa tutti i record della registrazione. Entrambi includono tutte le famiglie per impostazione iniziale. La spunta **Solo famiglie di misurazioni selezionate** limita entrambi ai canali delle famiglie presenti nel confronto. Ogni riga mantiene il numero originale del record, il timestamp senza fuso, il periodo di integrazione e gli stati dei valori.
 
-I grafici e le esportazioni assistite usano l’intervallo selezionato. I CSV della modalità manuale usano l’intera registrazione. File molto grandi e altre configurazioni richiedono ulteriori collaudi.
+I grafici usano il periodo applicato con **Mostra intervallo**. Le esportazioni assistite usano la propria finestra di ricerca. File molto grandi e altre configurazioni richiedono ulteriori collaudi.
 
 ## Architettura e test
 

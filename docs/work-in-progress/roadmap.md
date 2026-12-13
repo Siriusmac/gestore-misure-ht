@@ -54,3 +54,9 @@ La v0.4.5 permette di isolare e annotare intervalli manuali dal cursore e di riu
 La vista di dettaglio della v0.4.5 mostra il grafico contestuale nelle tre modalità, con fascia dell’evento e cursore sul record consultato.
 
 La v0.4.6 aggiunge il grafico contestuale per ogni evento incluso nel PDF delle tre modalità, con riepilogo generale finale e cursore manuale verde menta.
+
+La v0.4.7 migliora importazione, selezione della modalità e navigazione da tastiera in tema chiaro e scuro.
+
+La v0.4.7 in Manuale porta il periodo sopra la scelta dei canali e aggiunge due CSV per intervallo o registrazione intera con filtro per famiglie.
+
+La v0.4.7 aggiunge l’eliminazione confermata degli eventi nelle tre modalità e distingue l’azione dal flag Ignora nel report.

@@ -23,12 +23,14 @@
     }
     return '\ufeff' + out.join('\r\n');
   }
-  function allCSV(recording) {
-    const out = [line([...contextHeaders, ...recording.fields.flatMap(field =>
+  function allCSV(recording, { first = 0, last = recording.header.count - 1, families = null } = {}) {
+    const fields = families ? recording.fields.filter(field => families.has(recording.channel(field.channelCode).family)) :
+      recording.fields;
+    const out = [line([...contextHeaders, ...fields.flatMap(field =>
       [field.code + '[' + (field.unit || 'unita_non_validata') + ']', field.code + '_stato'])])];
-    for (let r = 0; r < recording.header.count; r++) {
+    for (let r = first; r <= last; r++) {
       const values = [];
-      for (const field of recording.fields) {
+      for (const field of fields) {
         const sample = recording.fieldSample(r, field.index);
         values.push(formatNumber(sample.value), sample.status);
       }

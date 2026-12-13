@@ -58,9 +58,9 @@ test('dopo ogni import la scelta della modalità è esplicita e i pannelli sono 
   assert.equal(a.get('assisted-mode').hidden, true);
 });
 
-test('UI espande l’intervallo alla scelta della famiglia e conserva il segno nel CSV', async () => {
+test('UI espone il periodo prima di scegliere la famiglia e conserva il segno nel CSV', async () => {
   const a = app(); await a.load(fixture().files);
-  assert.equal(a.get('compare-window').hidden, true);
+  assert.equal(a.get('compare-window').hidden, false);
   a.get('family').value = 'Armoniche e DC'; a.get('family').onchange();
   assert.equal(a.get('compare-window').hidden, false);
   assert.equal(a.get('channel').children.length, 300);
@@ -69,7 +69,7 @@ test('UI espande l’intervallo alla scelta della famiglia e conserva il segno n
   assert.match(await a.exported().text(), /;-10;decodificato_non_certificato/);
 });
 
-test('CSV del canale conserva il marcatore e il suo valore anche senza il box di dettaglio', async () => {
+test('CSV del periodo conserva il marcatore e il suo valore anche senza il box di dettaglio', async () => {
   const a = app(); await a.load(fixture().files);
   a.get('channel').value = 'V_bat';
   a.get('csv').onclick();
@@ -81,10 +81,28 @@ test('i nomi dei file esportati usano il cliente corrente e ripiegano sul nome d
   a.get('client-name').value = '  Società / Esempio  ';
   await a.load(fixture(2, 'sintetico').files);
   a.get('csv').onclick();
-  assert.equal(a.filename(), 'Società _ Esempio_V1.csv');
+  assert.equal(a.filename(), 'Società _ Esempio_periodo_selezionato.csv');
   a.get('client-name').value = '   ';
   a.get('all').onclick();
-  assert.equal(a.filename(), 'sintetico_campi_signed_sperimentali.csv');
+  assert.equal(a.filename(), 'sintetico_completo.csv');
+});
+
+test('i due CSV distinguono il periodo dal rilievo intero e segnalano un filtro senza famiglie', async () => {
+  const a = app();
+  await a.load(fixture(4).files);
+  a.get('compare-first').value = '2031-04-08T23:59:05';
+  a.get('compare-last').value = '2031-04-08T23:59:10';
+  a.get('csv').onclick();
+  const period = (await a.exported().text()).split('\r\n');
+  assert.deepEqual(period.slice(1).map(row => row.split(';')[0]), ['2', '3']);
+  assert.match(period[0], /V_bat_stato/);
+  a.get('all').onclick();
+  assert.equal((await a.exported().text()).split('\r\n').length, 5);
+  const before = a.exported();
+  a.get('csv-selected-families').checked = true;
+  a.get('all').onclick();
+  assert.equal(a.exported(), before);
+  assert.match(a.get('csv-status').textContent, /Aggiungi almeno una famiglia/);
 });
 
 test('UI errori: input incompleto, nomi diversi e PER invalido azzerano i dati', async () => {

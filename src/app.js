@@ -27,7 +27,7 @@
     preparePanel(antPanel, 'ant', 'Analisi ANT');
     antPanel.classList.add('ant-analysis');
     antPanel.querySelector('.assist-ant-criteria').hidden = false;
-    $('assisted-mode').after(antPanel);
+    $('ant-mode-panel').append(antPanel);
     ant = HTAssisted.create(document, window, fmt, (canvas, pages) =>
       download(HTPdf.landscape(canvas, pages, clientName()), '_report_ant.pdf'), downloadEvents, 'ant');
     ant.setRecording(recording);
@@ -41,7 +41,6 @@
     $('mode-ant').setAttribute('aria-pressed', String(mode === 'ant'));
     if (mode === 'ant' && !ant) mountAnt();
     antPanel.hidden = mode !== 'ant';
-    $('mode-hint').hidden = !!mode;
     if (mode === 'manual') {
       comparison.redraw();
       isolated?.activate();
@@ -60,9 +59,13 @@
     isolatedPanel.hidden = true;
     $('manual-event-message').textContent = '';
     comparison.setRecording(null);
+    $('csv-selected-families').checked = false;
+    $('csv-status').textContent = '';
     recording = null;
     $('data').hidden = true;
     $('meta').textContent = '';
+    $('recording-meta').hidden = true;
+    $('recording-meta').open = false;
     $('channel').replaceChildren();
   }
   function options() {
@@ -77,9 +80,15 @@
     if (Array.from($('channel').children).some(option => option.value === previous)) $('channel').value = previous;
   }
   const slots = ['per', 'hed', 'ano'];
+  function importStatus(message, state) {
+    const status = $('status');
+    status.setAttribute('data-state', state);
+    status.textContent = message;
+  }
   async function importFiles() {
     const currentVersion = ++version;
-    reset(); $('status').textContent = 'Lettura locale in corso…';
+    reset();
+    importStatus('Lettura locale in corso…', 'pending');
     try {
       const by = {};
       for (const ext of slots) {
@@ -95,7 +104,7 @@
       }
       $('clear-ano').hidden = !by.ano;
       if (!by.hed || !by.per) {
-        $('status').textContent = 'Seleziona un file HED e un file PER per aprire la registrazione.';
+        importStatus('Seleziona un file HED e un file PER per aprire la registrazione.', 'pending');
         return;
       }
       const fileBase = by.per.name.replace(/\.per$/i, '');
@@ -126,10 +135,13 @@
       assisted.setRecording(recording);
       ant?.setRecording(recording);
       isolated?.setRecording(recording);
-      $('status').textContent = 'File aperti; struttura verificata. ' + recording.channels.length + ' canali · ' + recording.fields.length + ' campi fisici. Interpretazione sperimentale.';
+      $('recording-meta').hidden = false;
+      importStatus('File aperti; struttura verificata. ' + recording.channels.length + ' canali · ' +
+        recording.fields.length + ' campi fisici. Interpretazione sperimentale.', 'success');
     } catch (error) {
       if (currentVersion !== version) return;
-      reset(); $('status').textContent = error.message;
+      reset();
+      importStatus(error.message, 'error');
     }
   }
   for (const ext of slots) $('file-' + ext).onchange = importFiles;
@@ -163,10 +175,21 @@
   };
   function downloadCsv(all) {
     if (!recording) return;
-    const code = $('channel').value;
-    const csv = all ? HTExport.allCSV(recording) : HTExport.selectedCSV(recording, code);
+    const status = $('csv-status');
+    status.textContent = '';
+    const families = $('csv-selected-families').checked ? comparison.activeFamilies() : null;
+    if (families?.size === 0) {
+      status.textContent = 'Aggiungi almeno una famiglia al confronto oppure togli la spunta.';
+      return;
+    }
+    const bounds = all ? {} : comparison.selectedPeriod();
+    if (!bounds) {
+      status.textContent = 'Scegli un periodo che contenga almeno un record della registrazione.';
+      return;
+    }
+    const csv = HTExport.allCSV(recording, { ...bounds, families });
     download(new Blob([csv], { type: 'text/csv;charset=utf-8' }),
-      (all ? '_campi_signed_sperimentali' : '_' + code) + '.csv');
+      (all ? '_completo' : '_periodo_selezionato') + '.csv');
   }
   function downloadEvents(analysis, ignoredRecords, format) {
     const rows = HTExport.eventRows(recording, analysis, ignoredRecords);
@@ -186,10 +209,8 @@
     // Lascia tempo anche alla conferma del download da parte del browser.
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   }
-  $('family').onchange = () => {
-    options();
-    if ($('family').value) comparison.showWindow();
-  };
+  $('family').onchange = options;
+  $('csv-selected-families').onchange = () => { $('csv-status').textContent = ''; };
   $('csv').onclick = () => downloadCsv(false);
   $('all').onclick = () => downloadCsv(true);
   $('pdf').onclick = () => {

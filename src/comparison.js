@@ -102,16 +102,13 @@
       panels = [];
       for (const id of ['compare-series', 'compare-plots', 'compare-values']) $(id).replaceChildren();
       for (const id of ['compare-message', 'compare-time', 'compare-window-label', 'pdf-status']) $(id).textContent = '';
-      controls.hidden = form.hidden = $('compare-window-label').hidden = true;
+      controls.hidden = true;
+      form.hidden = $('compare-window-label').hidden = !next;
       if (next) {
         firstInput.min = lastInput.min = next.header.start;
         firstInput.max = lastInput.max = next.header.last;
         setWindow(0, next.header.count - 1);
       }
-    }
-    function showWindow() {
-      if (!recording) return;
-      form.hidden = $('compare-window-label').hidden = false;
     }
     function setWindow(start, end) {
       first = start;
@@ -196,13 +193,9 @@
       limit.type = 'text';
       limit.inputMode = 'decimal';
       limit.placeholder = 'Facoltativa';
-      const remove = element('button', 'Rimuovi canale');
-      remove.type = 'button';
-      remove.setAttribute('aria-label', 'Rimuovi ' + channel.code + ' dal confronto');
       labeled(fields, 'Statistica', role);
       labeled(fields, 'Evidenzia valori', direction);
       labeled(fields, 'Soglia · ' + unitLabel(channel), limit);
-      fields.append(remove);
       box.append(fields);
       const summary = element('p');
       summary.setAttribute('aria-live', 'polite');
@@ -211,14 +204,9 @@
       family.codes.add(channel.code);
       family.settings.append(box);
       controls.hidden = false;
-      showWindow();
       message(channel.code + ' aggiunto al confronto.');
       role.onchange = direction.onchange = render;
       limit.oninput = render;
-      remove.onclick = () => {
-        removeEntries(family, [channel.code], channel.code + ' rimosso dal confronto.');
-        if (families.has(family.name)) $('compare-add').focus();
-      };
       render();
     }
 
@@ -463,10 +451,13 @@
       position = Number(cursor.value) - 1;
       drawCursor();
     };
+    function selectedPeriod() {
+      return recording && timeWindow(recording, firstInput.value, lastInput.value);
+    }
     form.onsubmit = event => {
       event.preventDefault();
       if (!recording) return;
-      const bounds = timeWindow(recording, firstInput.value, lastInput.value);
+      const bounds = selectedPeriod();
       if (!bounds) {
         message('L’intervallo deve contenere almeno un timestamp della registrazione.');
         return;
@@ -484,7 +475,7 @@
       if (!recording || !entries.size) return null;
       return { position, curves: Array.from(entries.values(), entry => [entry.channel.code, entry.role.value]) };
     }
-    return { setRecording, showWindow, summaryImage, selection, redraw: drawCursor };
+    return { setRecording, selectedPeriod, activeFamilies: () => new Set(families.keys()), summaryImage, selection, redraw: drawCursor };
   }
   return { create, rangeSeries, decimal, groupKey, timeWindow };
 });
