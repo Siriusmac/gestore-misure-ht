@@ -6,7 +6,7 @@ Manuale, Assistita e ANT mostrano nel dettaglio le stesse curve attive del riepi
 
 **Collaudo locale.** 36 test Node e 11 Python superati. Chrome 159.0.8154.58 e WebKit 26.5 automatizzato con dati sintetici hanno verificato il cambio evento, il cambio del record manuale, l’aggiornamento delle curve, le viste desktop e mobile e i download. Safari macOS non è stato provato direttamente.
 
-**Rilascio v0.4.5.** Il pacchetto in pubblicazione comprende gli eventi manuali, il grafico di dettaglio nelle tre modalità e la correzione della numerazione. Prima del rilascio, GitHub Pages serviva la v0.4.4 al commit `25fcba6`.
+**Pubblicazione.** La v0.4.5 è online dal commit `c3df2e5`. Comprende gli eventi manuali, il grafico di dettaglio nelle tre modalità e la correzione della numerazione. [Test sintetici](https://github.com/Siriusmac/gestore-misure-ht/actions/runs/49099009706) e [GitHub Pages](https://github.com/Siriusmac/gestore-misure-ht/actions/runs/49099008504) completati con successo. La pagina, gli script modificati, lo stile e l’handoff coincidono byte per byte con il commit di rilascio. Sul sito pubblico Chrome 159 ha ripetuto isolamento manuale, navigazione e grafico di dettaglio nelle tre modalità, variazione delle curve, gestione Ignora, importazione successiva e download PDF, CSV e XLSX con dati sintetici.
 
 ## v0.4.5 — Isola evento
 
