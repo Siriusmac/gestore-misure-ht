@@ -1,6 +1,6 @@
 # Gestore Misure HT
 
-Webapp indipendente **v0.4.11** per registrazioni HT Instruments, con elaborazione locale nel browser e priorità a Safari su macOS. Nessun servizio a pagamento, dipendenza runtime esterna, codice proprietario o software Windows necessario.
+Webapp indipendente **v0.4.12** per registrazioni HT Instruments, con elaborazione locale nel browser e priorità a Safari su macOS. Nessun servizio a pagamento, dipendenza runtime esterna, codice proprietario o software Windows necessario.
 
 Applicazione: https://siriusmac.github.io/gestore-misure-ht/
 
@@ -38,7 +38,7 @@ Il riepilogo usa l'intervallo analizzato. Attiva le famiglie e scegli canale e s
 
 Tutti gli episodi entrano nel report per impostazione iniziale. La spunta **Ignora nel report** esclude tutto l’episodio dal PDF e rimuove la fascia e i valori dei suoi record dalle curve del riepilogo. La finestra temporale resta la stessa. Le frecce scorrono gli episodi, compresi quelli ignorati. Se cambi periodo o soglia, un episodio risultante resta ignorato quando tutti i suoi record erano già marcati.
 
-**Esporta PDF** è accanto al titolo **Analisi assistita** e si attiva quando il report contiene almeno un record. I PDF di Assistita e ANT iniziano con i riepiloghi per fase e i relativi istogrammi. Seguono i grafici degli episodi inclusi e le tabelle delle misure per ogni record. Il report eventi di Manuale apre ogni evento incluso con il grafico contestuale. In tutte le modalità l’ultima pagina mostra le curve attive e gli eventi mantenuti nel riepilogo generale.
+**Esporta PDF** è disponibile dopo un’analisi valida in Assistita e ANT, anche quando il periodo non contiene episodi o sono tutti ignorati. Il PDF apre con riepiloghi per fase e istogrammi. Se ci sono episodi inclusi, seguono i relativi grafici e le tabelle delle misure per ogni record. Il report eventi di Manuale apre ogni evento incluso con il grafico contestuale. In tutte le modalità l’ultima pagina mostra le curve attive e gli eventi mantenuti nel riepilogo generale.
 
 **Esporta eventi in CSV** e **Esporta eventi in Excel** scaricano i singoli superamenti nell’intervallo selezionato, anche sulle altre pagine dell’elenco. La tabella riporta timestamp dello strumento, canale, statistica, valore, soglia, primo record, intervallo, durata e stato Ignora dell’episodio. I record ignorati restano nella tabella con il loro stato. Il file Excel è un foglio XLSX con colonne numeriche e intestazione filtrabile.
 

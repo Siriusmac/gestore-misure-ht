@@ -12,6 +12,7 @@
   const candidate = sample => sample.status === 'marcatore_candidato_FFFF00';
   const percentFormat = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 2 });
   const phaseColumns = ['Fase', 'Canale', 'Soglia', 'Valutati', 'Esclusi', 'In fascia'];
+  const sampleCountLabel = count => count === 1 ? '1 campione' : count + ' campioni';
 
   function phaseCells(row, fmt) {
     const threshold = row.lower === null ? '≤ ' + fmt(row.upper) :
@@ -353,7 +354,7 @@
         figure.append(element('p', 'Nessun campione valutabile.'));
         return figure;
       }
-      const axis = element('div', peak + ' campioni');
+      const axis = element('div', sampleCountLabel(peak));
       axis.className = 'phase-hist-axis';
       const plot = element('div');
       plot.className = 'phase-hist-plot';
@@ -575,16 +576,18 @@
       ctx.scale(ratio, ratio);
       overview.draw(ctx, width, height, recording, chartAnalysis, curves, fmt, unit, window.getComputedStyle(document.body).color);
     }
+    function canExportReport() {
+      return !!summaryAnalysis && (!manual || summaryAnalysis.records.length > 0);
+    }
     function updateReportCount() {
       const ignored = eventIds.filter(id => summaryAnalysis.excluded.has(id)).length;
       const included = eventIds.length - ignored;
       reportCount.hidden = false;
       reportCount.textContent = (manual ? 'Eventi nel PDF: ' : 'Episodi nel PDF: ') + included + ' · Ignorati: ' + ignored;
-      pdfButton.disabled = included === 0;
-      pdfStatus.textContent = included ? '' : ignored ?
-        (manual ? 'Togli la spunta «Ignora nel report» da almeno un evento per esportare il PDF.' :
-          'Togli la spunta «Ignora nel report» da almeno un episodio per esportare il PDF.') :
-        'Nessun record oltre soglia da esportare nell’intervallo selezionato.';
+      pdfButton.disabled = !canExportReport();
+      pdfStatus.textContent = included ? '' : manual ?
+        'Togli la spunta «Ignora nel report» da almeno un evento per esportare il PDF.' :
+        'Il PDF contiene il riepilogo per fase e il grafico finale.';
     }
     function reportCanvas(height) {
       const canvas = element('canvas'), width = 1120;
@@ -627,7 +630,7 @@
         }
         ctx.strokeStyle = '#c2d4df';
         for (const y of [top, bottom]) line(ctx, plotLeft, y, right, y);
-        ctx.fillText(peak + ' campioni', plotLeft, top - 12);
+        ctx.fillText(sampleCountLabel(peak), plotLeft, top - 12);
         ctx.fillText('0', plotLeft - 16, bottom);
         const binWidth = plotWidth / row.bins.length;
         row.bins.forEach(({ inside, outside }, bin) => {
@@ -687,8 +690,8 @@
       return canvas;
     }
     pdfButton.onclick = () => {
-      if (!summaryAnalysis?.records.length) return;
-      pdfStatus.textContent = '';
+      if (!canExportReport()) return;
+      updateReportCount();
       try {
         const included = eventIds.filter(id => !summaryAnalysis.excluded.has(id));
         downloadReport(reportImage(), reportPages(recording, analysis, included, fmt, eventChart, phaseChart));

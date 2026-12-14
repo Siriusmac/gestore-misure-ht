@@ -40,7 +40,7 @@ body { max-width: 1180px; margin: 28px auto; padding: 0 20px; background: var(--
   aspect-ratio: 2;
   grid-column: 2;
   grid-row: 1 / span 2;
-  background: url("../assets/wave.png") center / contain no-repeat;
+  background: url("../assets/wave.svg") center / contain no-repeat;
 }
 .site-header h1 { margin: 0; align-self: end; color: var(--brand-mint); font-size: clamp(1.65rem, 1.15rem + 2.2vw, 2.65rem); line-height: 1.16; }
 .site-header p { margin: 0; align-self: start; line-height: 1.55; }

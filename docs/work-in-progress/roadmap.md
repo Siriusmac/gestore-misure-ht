@@ -68,3 +68,5 @@ La v0.4.9 raggruppa i record consecutivi in episodi in Assistita e ANT. La lista
 La v0.4.10 aggiunge il riepilogo per fase con soglie, campioni valutati ed esclusi, percentuale in fascia e istogrammi con scale comuni. I criteri ANT e la soglia di Assistita determinano quali campioni rientrano nei conteggi.
 
 La v0.4.11 inserisce i riepiloghi per fase con gli istogrammi all’inizio dei PDF di Assistita e ANT. Seguono gli episodi inclusi e il grafico riepilogativo generale in ultima pagina.
+
+La v0.4.12 rende esportabile il PDF di Assistita e ANT anche senza episodi inclusi. La curva nella testata usa l’SVG locale.

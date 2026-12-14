@@ -133,6 +133,10 @@ test('gli episodi separano i record non valutabili e coprono l’ultimo periodo 
   assert.ok(titles.includes('Episodio dal record 4 · Record 4'));
   assert.ok(titles.includes('Episodio dal record 4 · Record 5'));
   assert.ok(titles.every(title => title.startsWith('Episodio dal record 4')));
+  const noEpisodes = Array.from(reportPages(recording, analysis, [], String, () => {
+    assert.fail('Gli episodi esclusi non producono pagine di dettaglio');
+  }, () => phaseImage));
+  assert.deepEqual(noEpisodes, [pages[0]]);
 });
 
 test('il riepilogo usa solo le curve richieste nella finestra di analisi', () => {

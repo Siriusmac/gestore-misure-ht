@@ -1,4 +1,10 @@
-# Stato corrente — v0.4.11, riepilogo per fase nei PDF
+# Stato corrente — v0.4.12, PDF senza episodi e testata SVG
+
+## v0.4.12 — PDF di Assistita e ANT senza episodi inclusi
+
+Il PDF è disponibile dopo un’analisi valida in Assistita e ANT. Se il periodo non contiene episodi o sono tutti ignorati, il documento contiene i riepiloghi per fase con istogrammi e il grafico generale finale. I conteggi per fase si riferiscono all’analisi del periodo e i campioni degli episodi ignorati restano esclusi dalle curve del grafico finale. La testata usa il tracciato e il colore dello SVG fornito dall’utente, con il riquadro di visualizzazione rifilato attorno alla curva.
+
+**Collaudo locale.** 40 test Node e 11 Python superati. Chrome 159.0.8154.58 e WebKit 26.5 automatizzato con dati sintetici hanno verificato l’SVG su desktop e mobile e i PDF con episodi inclusi, con tutti gli episodi ignorati e senza episodi rilevati. Nei due casi senza episodi inclusi, verificati visivamente i PDF A4 con 2 pagine in Assistita e 5 in ANT, intestazione cliente e grafico finale. Verificati anche CSV/XLSX, isolamento in Manuale, PER malformato e nuova importazione. Safari macOS non è stato provato direttamente.
 
 ## v0.4.11 — Istogrammi nei PDF di Assistita e ANT
 
