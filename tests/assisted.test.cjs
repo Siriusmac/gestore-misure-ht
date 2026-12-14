@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const { decodeRecording } = require('../src/decoder.js');
 const { scan, recordFamilies, groupEpisodes, reportPages } = require('../src/assisted.js');
 const { fixture } = require('./fixtures.cjs');
+const { relatedChannels, summarize } = require('../src/phase-summary.js');
 
 test('analisi assistita restituisce gli indici assoluti dei soli record oltre soglia nella finestra', () => {
   const { hed, per, put } = fixture(7);
@@ -14,6 +15,34 @@ test('analisi assistita restituisce gli indici assoluti dei soli record oltre so
   assert.equal(result.missing, 1);
   assert.deepEqual(result.values, [216, 215, null, 220, 207]);
   assert.equal(rec.timestamp(result.records[1]), '2031-04-08T23:59:25');
+});
+
+test('riepilogo confronta canali omogenei, usa assi comuni e preserva il conteggio in ogni classe', () => {
+  const { hed, per, put } = fixture(4);
+  const recording = decodeRecording({ hed, per });
+  const related = code => relatedChannels(recording, recording.channel(code)).map(({ phase, channel }) => [phase, channel.code]);
+  assert.deepEqual(related('V2'), [['L1', 'V1'], ['L2', 'V2'], ['L3', 'V3']]);
+  assert.deepEqual(related('V31'), [['L1–L2', 'V12'], ['L2–L3', 'V23'], ['L3–L1', 'V31']]);
+  assert.deepEqual(related('har09I3').map(pair => pair[1]), ['har09I1', 'har09I2', 'har09I3']);
+  assert.deepEqual(related('Pf2i-').map(pair => pair[1]), ['Pf1i-', 'Pf2i-', 'Pf3i-']);
+  assert.deepEqual(related('In'), [['Neutro', 'In']]);
+  assert.deepEqual(related('freq'), [['Generale', 'freq']]);
+  const rows = relatedChannels(recording, recording.channel('V2'));
+  const samples = [[220, 207, 206, -1], [207, 207, 207, 207], [-1, -1, -1, -1]];
+  const series = rows.map((row, i) => {
+    const field = row.channel.fields[0];
+    samples[i].forEach((value, j) => put(j, field.index, value));
+    return { ...row, ...scan(recording, field, { first: 1, last: 3 }, 207, 'below') };
+  });
+  const result = summarize(series, 3);
+  assert.equal(result.edges[0], 206);
+  assert.equal(result.edges.at(-1), 207);
+  assert.equal(result.peak, 3);
+  assert.deepEqual(result.rows.map(row => [row.evaluated, row.excluded, row.percent]), [[2, 1, 50], [3, 0, 100], [0, 3, null]]);
+  assert.deepEqual(result.rows[0].bins[0], { inside: 0, outside: 1 });
+  assert.deepEqual(result.rows[0].bins.at(-1), { inside: 1, outside: 0 });
+  assert.deepEqual(summarize([series[1]], 3).rows[0].bins, [{ inside: 3, outside: 0 }]);
+  assert.deepEqual(summarize([series[2]], 3).edges, []);
 });
 
 test('ispezione allinea tutti i canali allo stesso record e conserva marcatori ed estremi', () => {

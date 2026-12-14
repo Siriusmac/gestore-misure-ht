@@ -64,3 +64,5 @@ La v0.4.7 aggiunge l’eliminazione confermata degli eventi nelle tre modalità 
 La v0.4.8 affianca ai due CSV di Manuale i PDF del periodo selezionato e della registrazione completa. Le esportazioni delle misure precedono la sezione Gestione eventi.
 
 La v0.4.9 raggruppa i record consecutivi in episodi in Assistita e ANT. La lista, la navigazione, Ignora nel report e la rimozione operano sull’episodio. Il dettaglio consente di consultare ogni record.
+
+La v0.4.10 aggiunge il riepilogo per fase con soglie, campioni valutati ed esclusi, percentuale in fascia e istogrammi con scale comuni. I criteri ANT e la soglia di Assistita determinano quali campioni rientrano nei conteggi.

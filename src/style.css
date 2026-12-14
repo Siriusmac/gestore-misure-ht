@@ -211,6 +211,24 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .assist-table { overflow: auto; margin: 8px 0 0; max-height: 340px; }
 .assist-table table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .assist-table th, .assist-table td { padding: 7px; border-bottom: 1px solid #8885; text-align: left; vertical-align: top; }
+.phase-group { padding: 12px 0; border-top: 1px solid var(--edge); }
+.phase-group summary { cursor: pointer; font-weight: 650; color: var(--brand-ink); }
+.phase-histograms {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 12px;
+}
+.phase-histograms figure { min-width: 0; margin: 0; border: 1px solid var(--edge); border-radius: 8px; padding: 12px; }
+.phase-histograms figcaption { color: var(--brand-ink); font-weight: 650; }
+.phase-hist-axis { display: flex; justify-content: space-between; gap: 4px; flex-wrap: wrap; font-size: .8rem; }
+.phase-hist-plot { display: flex; gap: 1px; height: 100px; border-block: 1px solid var(--edge); }
+.phase-hist-plot > div { flex: 1; display: flex; flex-direction: column; justify-content: end; }
+.phase-hist-inside { background: var(--brand-line); }
+.phase-hist-outside { background: #d17435; }
+@media (max-width: 600px) {
+  .phase-group table { font-size: .75rem; }
+  .phase-group th, .phase-group td { padding: 6px 3px; }
+}
 .assist-record-item { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-inline-start: .85em; }
 .assist-record-item label, .assist-curve-toggle { display: inline-flex; gap: 6px; align-items: center; }
 :is(#assist-curves, #ant-assist-curves, #isolated-assist-curves) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr)); gap: 12px; }

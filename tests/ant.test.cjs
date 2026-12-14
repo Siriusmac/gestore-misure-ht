@@ -43,6 +43,14 @@ test('ANT valuta criteri mirati per fase, scarta marcatori e carichi bassi, cons
   assert.deepEqual(result.matches.get(1).map(item => item.channel.code), ['V2', 'thdV3']);
   assert.deepEqual(result.matches.get(3).map(item => item.channel.code), ['thdI1', 'Pf1i+']);
   assert.equal(result.matches.get(6)[0].direction, 'below');
+  const [voltage, voltageThd, currentThd, pf] = result.summaries;
+  assert.deepEqual(voltage.rows.map(row => [row.phase, row.evaluated, row.excluded, row.outside]), [
+    ['L1', 5, 1, 0], ['L2', 6, 0, 1], ['L3', 6, 0, 1]
+  ]);
+  assert.equal(voltageThd.rows[1].evaluated, 5);
+  assert.equal(voltageThd.rows[0].percent, 100); // Il valore esattamente sul limite è in fascia.
+  assert.deepEqual(currentThd.rows.map(row => [row.evaluated, row.excluded, row.percent]), [[2, 4, 50], [0, 6, null], [0, 6, null]]);
+  assert.deepEqual(pf.rows.map(row => [row.evaluated, row.excluded, row.percent]), [[1, 5, 0], [0, 6, null], [0, 6, null]]);
   const rows = eventRows(rec, result, new Set([3]));
   assert.deepEqual(rows.slice(1).map(row => [row[0], row[4], row[8], row[10]]),
     [[2, 'V2', 254, 'No'], [2, 'thdV3', 9, 'No'], [4, 'thdI1', 23, 'Sì'], [4, 'Pf1i+', .85, 'Sì'], [7, 'V3', 199, 'No']]);

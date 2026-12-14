@@ -15,6 +15,7 @@
   <script defer src="src/comparison.js"></script>
   <script defer src="src/pdf.js"></script>
   <script defer src="src/assisted-overview.js"></script>
+  <script defer src="src/phase-summary.js"></script>
   <script defer src="src/ant.js"></script>
   <script defer src="src/assisted.js"></script>
   <script defer src="src/app.js"></script>
@@ -22,7 +23,7 @@
 <body>
   <header class="site-header">
     <h1>Gestore Misure HT</h1>
-    <p>Analisi delle registrazioni PQA820 · v0.4.9</p>
+    <p>Analisi delle registrazioni PQA820 · v0.4.10</p>
   </header>
   <main>
     <section class="workspace-panel" aria-labelledby="import-title">
@@ -186,6 +187,11 @@
           </div>
         </div>
         <p id="assist-status" role="status" tabindex="-1">Scegli una famiglia di misure.</p>
+        <section id="assist-phase-summary" class="measure-module" hidden aria-labelledby="assist-phase-title">
+          <h4 id="assist-phase-title">Riepilogo per fase</h4>
+          <p id="assist-phase-hint" class="muted"></p>
+          <div id="assist-phase-groups"></div>
+        </section>
         <div id="assist-result" hidden>
           <canvas id="assist-plot" role="img"></canvas>
           <p class="muted assist-rule-picker">Punti evidenziati: superamenti. Un record descrive un intervallo di integrazione. FFFF00 è escluso dal controllo.</p>

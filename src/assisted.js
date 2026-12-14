@@ -1,8 +1,8 @@
 /* Ricerca per soglia e consultazione dei canali sul medesimo record PER. */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(require('./comparison.js'), require('./assisted-overview.js'), require('./ant.js'), require('./manual-events.js'));
-  else root.HTAssisted = factory(root.HTComparison, root.HTAssistedOverview, root.HTAnt, root.HTManualEvents);
-})(globalThis, function (comparison, overview, antSearch, manualEvents) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./comparison.js'), require('./assisted-overview.js'), require('./ant.js'), require('./manual-events.js'), require('./phase-summary.js'));
+  else root.HTAssisted = factory(root.HTComparison, root.HTAssistedOverview, root.HTAnt, root.HTManualEvents, root.HTPhaseSummary);
+})(globalThis, function (comparison, overview, antSearch, manualEvents, phaseSummary) {
   'use strict';
   const pageSize = 25;
   const roles = { Avg: 'Media (Avg)', Max: 'Massimo (Max)', Min: 'Minimo (Min)', Value: 'Valore' };
@@ -10,6 +10,7 @@
   const unit = channel => channel.unit ||
     (channel.family === 'Fattori di potenza' ? 'adimensionale' : 'unità da validare');
   const candidate = sample => sample.status === 'marcatore_candidato_FFFF00';
+  const percentFormat = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 2 });
 
   function scan(recording, field, bounds, limit, direction) {
     const data = comparison.rangeSeries(recording, field, bounds.first, bounds.last, limit, direction);
@@ -150,6 +151,8 @@
       selected = null;
       page = 0;
       result.hidden = detail.hidden = $('assist-overview').hidden = true;
+      $('assist-phase-summary').hidden = true;
+      $('assist-phase-groups').replaceChildren();
       pdfButton.disabled = true;
       csvButton.disabled = xlsxButton.disabled = true;
       eventStatus.textContent = '';
@@ -237,6 +240,16 @@
       const field = current.fields.find(field => field.role === role.value);
       if (!field) return;
       analysis = { ...scan(recording, field, bounds, threshold, direction.value), channel: current, field, threshold, direction: direction.value };
+      const lower = analysis.direction === 'below' ? threshold : null;
+      const upper = analysis.direction === 'above' ? threshold : null;
+      const series = phaseSummary.relatedChannels(recording, current).map(({ phase, channel }) => {
+        const peerField = channel.fields.find(peer => peer.role === field.role);
+        const { values, hits } = channel === current ? analysis :
+          comparison.rangeSeries(recording, peerField, bounds.first, bounds.last, threshold, analysis.direction);
+        return { phase, channel, field: peerField, lower, upper, values, hits };
+      });
+      renderPhaseSummary([{ title: current.family + ' · ' + roles[field.role],
+        ...phaseSummary.summarize(series, bounds.last - bounds.first + 1) }]);
       setDefaultCurves([[current.code, field.role]]);
       showResults();
     }
@@ -246,11 +259,103 @@
         $('assist-status').textContent = 'Scegli un intervallo che contenga almeno un timestamp della registrazione.';
         return;
       }
-      analysis = antSearch.analyze(recording, bounds);
+      const { summaries, ...result } = antSearch.analyze(recording, bounds);
+      analysis = result;
+      renderPhaseSummary(summaries);
       const causes = analysis.matches.get(analysis.records[0]) || [];
       setDefaultCurves([['V1', 'Avg'], ['I1', 'Avg'], ['thdV1', 'Value'], ['P1+', 'Avg'], ['Pf1i+', 'Avg'],
         ...causes.map(({ channel, field }) => [channel.code, field.role])]);
       showResults();
+    }
+    function renderPhaseSummary(groups) {
+      $('assist-phase-hint').textContent = 'Analisi dal ' + time(recording, analysis.first) + ' al ' +
+        time(recording, analysis.last) + ' (timestamp del primo e ultimo record). ' +
+        'La percentuale usa solo i campioni valutati. ' +
+        (automatic ? 'Gli esclusi comprendono i dati non validi e i campioni fuori dalle condizioni del criterio. ' :
+          'La soglia è applicata alle fasi equivalenti del canale scelto. ') +
+        'I conteggi si riferiscono alla ricerca prima della gestione degli episodi.';
+      const container = $('assist-phase-groups');
+      container.replaceChildren();
+      groups.forEach(({ title, rows, edges, peak }, index) => {
+        const group = element('details');
+        group.className = 'phase-group';
+        group.open = index === 0;
+        group.append(element('summary', title));
+        const scroll = element('div');
+        scroll.className = 'assist-table';
+        scroll.tabIndex = 0;
+        scroll.setAttribute('role', 'region');
+        scroll.setAttribute('aria-label', 'Tabella per fase · ' + title);
+        const table = element('table');
+        table.setAttribute('aria-label', title);
+        const header = table.createTHead().insertRow();
+        for (const label of ['Fase', 'Canale', 'Soglia', 'Valutati', 'Esclusi', 'In fascia']) {
+          const cell = element('th', label);
+          cell.scope = 'col';
+          header.append(cell);
+        }
+        const body = table.createTBody();
+        for (const row of rows) {
+          const line = body.insertRow(), phase = element('th', row.phase);
+          phase.scope = 'row';
+          line.append(phase);
+          const threshold = row.lower === null ? '≤ ' + fmt(row.upper) :
+            row.upper === null ? '≥ ' + fmt(row.lower) : fmt(row.lower) + '–' + fmt(row.upper);
+          for (const value of [row.channel.code, threshold + ' ' + unit(row.channel), row.evaluated, row.excluded,
+            row.percent === null ? '—' : percentFormat.format(row.percent) + '%']) line.append(element('td', String(value)));
+        }
+        scroll.append(table);
+        group.append(scroll);
+        const legend = element('p', 'Istogrammi · campioni in fascia (verde) e fuori fascia (arancione).');
+        legend.className = 'muted';
+        group.append(legend);
+        const plots = element('div');
+        plots.className = 'phase-histograms';
+        for (const row of rows) plots.append(histogram(row, edges, peak));
+        group.append(plots);
+        container.append(group);
+      });
+      $('assist-phase-summary').hidden = false;
+    }
+    function histogram(row, edges, peak) {
+      const figure = element('figure');
+      figure.append(element('figcaption', row.phase + ' · ' + row.channel.code));
+      if (!row.evaluated) {
+        figure.append(element('p', 'Nessun campione valutabile.'));
+        return figure;
+      }
+      const axis = element('div', peak + ' campioni');
+      axis.className = 'phase-hist-axis';
+      const plot = element('div');
+      plot.className = 'phase-hist-plot';
+      plot.setAttribute('role', 'img');
+      const bins = [];
+      row.bins.forEach(({ inside, outside }, i) => {
+        const start = fmt(edges[i]), end = fmt(edges[i + 1]);
+        const range = start === end ? start : start + '–' + end;
+        const bin = element('div');
+        bin.title = range + ': ' + inside + ' in fascia, ' + outside + ' fuori fascia';
+        if (inside || outside) bins.push(bin.title);
+        for (const [kind, count] of [['outside', outside], ['inside', inside]]) {
+          const bar = element('span');
+          bar.className = 'phase-hist-' + kind;
+          bar.style.height = (count * 100 / peak) + '%';
+          bin.append(bar);
+        }
+        plot.append(bin);
+      });
+      plot.setAttribute('aria-label', 'Distribuzione di ' + row.channel.code + '. ' + bins.join('. '));
+      const marks = element('div');
+      marks.className = 'phase-hist-axis';
+      if (row.bins.length === 1) {
+        marks.append(element('span', fmt(edges[0]) + ' ' + unit(row.channel)));
+      } else {
+        marks.append(element('span', fmt(edges[0])));
+        marks.append(element('span', unit(row.channel)));
+        marks.append(element('span', fmt(edges[edges.length - 1])));
+      }
+      figure.append(axis, plot, marks);
+      return figure;
     }
     function setDefaultCurves(defaults) {
       if (curvesTouched) return;

@@ -1,4 +1,10 @@
-# Stato corrente — v0.4.9, episodi in Assistita e ANT
+# Stato corrente — v0.4.10, riepilogo per fase in Assistita e ANT
+
+## v0.4.10 — Riepilogo per fase
+
+Assistita confronta la stessa statistica e soglia sulle tre fasi o sulle coppie di tensioni concatenate del canale scelto. Neutro e grandezze generali hanno una riga propria. ANT presenta quattro riepiloghi per le fasi L1, L2 e L3. I calcoli riusano le condizioni della ricerca, comprese le soglie di carico per THD di corrente e PF induttivo. La percentuale in fascia usa solo i campioni valutati, comprende i valori uguali ai limiti ed è assente quando il denominatore è zero. I conteggi precedono Ignora nel report ed Elimina evento. Gli istogrammi usano le stesse classi e la stessa scala verticale tra fasi omogenee. Il riferimento TopView ha guidato la presentazione. Il filtro dei 13 campioni osservato nel PDF del singolo campione resta un’ipotesi sul comportamento interno di TopView.
+
+**Collaudo locale.** 40 test Node e 11 Python superati. Chrome 159.0.8154.58 e WebKit 26.5 automatizzato con dati sintetici hanno verificato conteggi per fase, cambio del periodo, condizioni ANT, assenza di campioni valutabili, scale degli istogrammi, vista desktop e mobile, gestione degli episodi ed esportazioni PDF/CSV/XLSX. Verificati anche isolamento in Manuale, PER malformato e nuova importazione. Safari macOS non è stato provato direttamente.
 
 ## v0.4.9 — Episodi consecutivi
 

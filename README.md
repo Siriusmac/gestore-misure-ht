@@ -1,6 +1,6 @@
 # Gestore Misure HT
 
-Webapp indipendente **v0.4.9** per registrazioni HT Instruments, con elaborazione locale nel browser e priorità a Safari su macOS. Nessun servizio a pagamento, dipendenza runtime esterna, codice proprietario o software Windows necessario.
+Webapp indipendente **v0.4.10** per registrazioni HT Instruments, con elaborazione locale nel browser e priorità a Safari su macOS. Nessun servizio a pagamento, dipendenza runtime esterna, codice proprietario o software Windows necessario.
 
 Applicazione: https://siriusmac.github.io/gestore-misure-ht/
 
@@ -31,6 +31,8 @@ Selezionando **ANT**, la ricerca parte sull’intera registrazione. Puoi restrin
 Ogni record che attiva almeno un criterio ANT può far parte di un episodio, anche quando il criterio cambia tra record consecutivi. Il dettaglio mostra i criteri del record selezionato insieme ai valori delle altre famiglie. CSV ed Excel contengono una riga per criterio scattato, con intervallo e stato dell’episodio. Una segnalazione è compatibile con un potenziale intervento di ANT e non dimostra l’efficacia del dispositivo.
 
 ### Report assistito
+
+Il **Riepilogo per fase** in Assistita e ANT riporta soglia, campioni valutati ed esclusi, percentuale in fascia e distribuzione dei campioni nel periodo analizzato. In Assistita la soglia e la statistica scelte si applicano ai canali equivalenti delle tre fasi o delle tre coppie concatenate. Le misure senza equivalente di fase, come la frequenza e la corrente di neutro, hanno una riga propria. In ANT il riepilogo è distinto per criterio e applica anche le condizioni di carico previste. Un valore sul limite è in fascia. Se mancano campioni valutabili, la percentuale è indicata con un trattino. Gli istogrammi di uno stesso criterio condividono le scale e distinguono i campioni in fascia da quelli fuori fascia. I conteggi precedono la gestione degli episodi.
 
 Il riepilogo usa l'intervallo analizzato. Attiva le famiglie e scegli canale e statistica della curva per ciascuna. Le fasce verticali segnano la durata degli episodi.
 
