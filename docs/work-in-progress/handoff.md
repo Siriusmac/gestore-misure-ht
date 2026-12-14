@@ -6,6 +6,8 @@ Comparativa usa due intervalli della stessa registrazione. Il grafico di riferim
 
 **Collaudo locale.** 41 test Node e 11 Python superati. Verificati in Chrome 159.0.8154.58 e WebKit 26.5 automatizzato con dati sintetici i cursori con mouse e tastiera, intervalli di durata diversa, passaggio di modalità, scelta di canale e statistica, layout mobile, singolo record, PER malformato, importazione successiva e PDF. Controllati contenuto e resa del PDF comparativo di 11 pagine. Ripetuto in Chrome il flusso esistente di Assistita, ANT e Manuale. Safari macOS non è stato provato direttamente.
 
+**Pubblicazione.** La v0.5.0 è stata pubblicata dal commit `ab89b8e`. [Test sintetici](https://github.com/Siriusmac/gestore-misure-ht/actions/runs/49295809368) e [GitHub Pages](https://github.com/Siriusmac/gestore-misure-ht/actions/runs/49295807286) completati con successo. La pagina, i moduli modificati, lo stile e l’handoff pubblicati coincidono byte per byte con il rilascio. Chrome 159 ha ripetuto sul sito pubblico il collaudo con registrazioni sintetiche, compreso il PDF comparativo.
+
 ## v0.4.12 — PDF di Assistita e ANT senza episodi inclusi
 
 Il PDF è disponibile dopo un’analisi valida in Assistita e ANT. Se il periodo non contiene episodi o sono tutti ignorati, il documento contiene i riepiloghi per fase con istogrammi e il grafico generale finale. I conteggi per fase si riferiscono all’analisi del periodo e i campioni degli episodi ignorati restano esclusi dalle curve del grafico finale. La testata usa il tracciato e il colore dello SVG fornito dall’utente, con il riquadro di visualizzazione rifilato attorno alla curva.
