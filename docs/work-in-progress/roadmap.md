@@ -62,3 +62,5 @@ La v0.4.7 in Manuale porta il periodo sopra la scelta dei canali e aggiunge due 
 La v0.4.7 aggiunge l’eliminazione confermata degli eventi nelle tre modalità e distingue l’azione dal flag Ignora nel report.
 
 La v0.4.8 affianca ai due CSV di Manuale i PDF del periodo selezionato e della registrazione completa. Le esportazioni delle misure precedono la sezione Gestione eventi.
+
+La v0.4.9 raggruppa i record consecutivi in episodi in Assistita e ANT. La lista, la navigazione, Ignora nel report e la rimozione operano sull’episodio. Il dettaglio consente di consultare ogni record.

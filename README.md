@@ -1,6 +1,6 @@
 # Gestore Misure HT
 
-Webapp indipendente **v0.4.8** per registrazioni HT Instruments, con elaborazione locale nel browser e priorità a Safari su macOS. Nessun servizio a pagamento, dipendenza runtime esterna, codice proprietario o software Windows necessario.
+Webapp indipendente **v0.4.9** per registrazioni HT Instruments, con elaborazione locale nel browser e priorità a Safari su macOS. Nessun servizio a pagamento, dipendenza runtime esterna, codice proprietario o software Windows necessario.
 
 Applicazione: https://siriusmac.github.io/gestore-misure-ht/
 
@@ -18,27 +18,27 @@ Scegliere famiglia e canale per vedere grafico, tabella e statistiche. Sono disp
 
 Dopo ogni importazione scegli **Manuale** per esplorare i grafici, **Assistita** per una soglia personalizzata oppure **ANT** per la ricerca automatica. Puoi passare da una modalità all’altra mantenendo le impostazioni della registrazione aperta.
 
-In Assistita scegli una famiglia e un canale, quindi statistica, direzione e soglia. La finestra iniziale è l’intera registrazione. Il grafico e la lista si aggiornano quando modifichi i parametri. Selezionando un record della lista puoi aprire tutte le famiglie e consultare i valori dello stesso timestamp. Il dettaglio conserva i marcatori FFFF00 e indica gli estremi incoerenti. Il rilevamento a soglia esclude i marcatori e riporta il numero di record valutati.
+In Assistita scegli una famiglia e un canale, quindi statistica, direzione e soglia. La finestra iniziale è l’intera registrazione. Il grafico e la lista si aggiornano quando modifichi i parametri. I superamenti consecutivi formano un episodio. La durata comprende tutti i periodi di integrazione coinvolti fino al termine dell’ultimo record, escluso dall’intervallo. Apri un episodio e scegli il record per consultare i valori delle famiglie allo stesso timestamp. Il dettaglio conserva i marcatori FFFF00 e indica gli estremi incoerenti. Il rilevamento a soglia esclude i marcatori e riporta il numero di record valutati.
 
 Il dettaglio evento di **Manuale**, **Assistita** e **ANT** mostra le curve attive del riepilogo, con fino a cinque record prima e dopo l’evento. La fascia indica l’intervallo e la linea tratteggiata segue il record consultato. La legenda riporta i valori di quel record. Il grafico di dettaglio resta disponibile anche per gli eventi marcati **Ignora nel report**.
 
-Nel dettaglio, **Elimina evento** rimuove l’evento dalla lista, dal riepilogo degli eventi e dalle esportazioni dopo conferma. In Assistita e ANT l’esclusione vale per il record nella modalità corrente fino al prossimo caricamento. Le misure della registrazione rimangono consultabili.
+Nel dettaglio, **Elimina evento** rimuove l’evento dalla lista, dal riepilogo degli eventi e dalle esportazioni dopo conferma. In Assistita e ANT l’esclusione vale per tutti i record dell’episodio nella modalità corrente fino al prossimo caricamento. Le misure della registrazione rimangono consultabili.
 
 ### Ricerca automatica ANT
 
 Selezionando **ANT**, la ricerca parte sull’intera registrazione. Puoi restringere l’intervallo. Il profilo segnala per fase la tensione media fuori da 207–253 V, la THD di tensione sopra 8%, la THD di corrente sopra 20% con almeno 1 kVA assorbito e il PF induttivo medio sotto 0,90 con almeno 1 kVA e 300 var induttivi assorbiti. Le soglie sono indicative e sono visibili sotto **Criteri di ricerca ANT**. Gli zeri di tensione, gli eventi brevi ANO e i transitori impulsivi non sono classificati da questa ricerca.
 
-L’elenco mostra un record per timestamp e il dettaglio riporta tutti i criteri scattati insieme ai valori delle altre famiglie. Il grafico riepilogativo, la navigazione e il flag **Ignora nel report** seguono la modalità Assistita. CSV ed Excel contengono una riga per criterio scattato, anche per i record ignorati. Il PDF contiene solo i record inclusi. Una segnalazione è compatibile con un potenziale intervento di ANT e non dimostra l’efficacia del dispositivo.
+Ogni record che attiva almeno un criterio ANT può far parte di un episodio, anche quando il criterio cambia tra record consecutivi. Il dettaglio mostra i criteri del record selezionato insieme ai valori delle altre famiglie. CSV ed Excel contengono una riga per criterio scattato, con intervallo e stato dell’episodio. Una segnalazione è compatibile con un potenziale intervento di ANT e non dimostra l’efficacia del dispositivo.
 
 ### Report assistito
 
-Il riepilogo usa l'intervallo analizzato. Attiva le famiglie e scegli canale e statistica della curva per ciascuna. Le fasce verticali segnano i record oltre soglia.
+Il riepilogo usa l'intervallo analizzato. Attiva le famiglie e scegli canale e statistica della curva per ciascuna. Le fasce verticali segnano la durata degli episodi.
 
-Tutti i record rilevati entrano nel report per impostazione iniziale. La spunta **Ignora nel report** esclude il dettaglio dal PDF e rimuove la fascia e i valori del record dalle curve del riepilogo. La finestra temporale resta la stessa. Le frecce nel dettaglio scorrono tutti i record rilevati, compresi quelli ignorati, per permettere di riesaminarli.
+Tutti gli episodi entrano nel report per impostazione iniziale. La spunta **Ignora nel report** esclude tutto l’episodio dal PDF e rimuove la fascia e i valori dei suoi record dalle curve del riepilogo. La finestra temporale resta la stessa. Le frecce scorrono gli episodi, compresi quelli ignorati. Se cambi periodo o soglia, un episodio risultante resta ignorato quando tutti i suoi record erano già marcati.
 
 **Esporta PDF** è accanto al titolo **Analisi assistita** e si attiva quando il report contiene almeno un record. Il PDF assistito contiene i dati di tutte le famiglie per ogni record incluso. I report eventi di Manuale, Assistita e ANT aprono ogni evento incluso con una pagina di grafico contestuale. L’ultima pagina mostra le curve attive e gli eventi mantenuti nel riepilogo generale.
 
-**Esporta eventi in CSV** e **Esporta eventi in Excel** scaricano una riga per ogni superamento nell’intervallo selezionato, anche sulle altre pagine dell’elenco. La tabella riporta timestamp dello strumento, canale, statistica, valore, soglia e stato Ignora. Anche i record ignorati restano nella tabella con il loro stato. Il file Excel è un foglio XLSX con colonne numeriche e intestazione filtrabile.
+**Esporta eventi in CSV** e **Esporta eventi in Excel** scaricano i singoli superamenti nell’intervallo selezionato, anche sulle altre pagine dell’elenco. La tabella riporta timestamp dello strumento, canale, statistica, valore, soglia, primo record, intervallo, durata e stato Ignora dell’episodio. I record ignorati restano nella tabella con il loro stato. Il file Excel è un foglio XLSX con colonne numeriche e intestazione filtrabile.
 
 ## Confronto di più canali
 

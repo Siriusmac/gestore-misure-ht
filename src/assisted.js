@@ -20,6 +20,27 @@
     return { ...data, records, ...bounds };
   }
 
+  function groupEpisodes(records, periodSeconds) {
+    const episodes = new Map(), period = periodSeconds * 1000;
+    let episode;
+    for (const index of records) {
+      if (!episode || index !== episode.last + 1) {
+        episode = { first: index, last: index, start: index * period, end: (index + 1) * period };
+        episodes.set(index, episode);
+      } else {
+        episode.last = index;
+        episode.end = (index + 1) * period;
+      }
+    }
+    return episodes;
+  }
+  const episodeTitle = id => 'Episodio dal record ' + (id + 1);
+  function eventDescription(recording, event, fmt) {
+    const end = manualEvents.timestamp(recording.header, event.end).slice(0, 19).replace('T', ' ');
+    return time(recording, event.first) + ' – ' + end + ' · ' + fmt((event.end - event.start) / 1000) +
+      ' s · ' + (event.last - event.first + 1) + ' record';
+  }
+
   function recordFamilies(recording, index) {
     const groups = new Map();
     for (const channel of recording.channels) {
@@ -35,7 +56,7 @@
 
   function* reportSelection(analysis, selectedRecords) {
     for (const id of selectedRecords) {
-      const event = analysis.manual?.get(id);
+      const event = (analysis.manual || analysis.episodes)?.get(id);
       if (!event) yield { index: id, id };
       else for (let index = event.first; index <= event.last; index++) yield { index, id, event };
     }
@@ -51,10 +72,11 @@
       for (let offset = 0; offset < rows.length; offset += pageRows) {
         const lines = [];
         const text = (value, x, y, size, bold) => lines.push({ text: value, x, y, size, bold });
-        const title = event ? 'Evento isolato ' + id : (automatic ? 'Analisi ANT' : 'Analisi assistita') + ' PQA820';
+        const title = analysis.manual ? 'Evento isolato ' + id : event ? episodeTitle(id) :
+          (automatic ? 'Analisi ANT' : 'Analisi assistita') + ' PQA820';
         text(title + ' · Record ' + (index + 1), 27, 559, 17, true);
         text(time(recording, index) + ' · ora dello strumento · ' + recording.header.periodSeconds + ' s per record', 27, 537, 10);
-        if (event) {
+        if (analysis.manual) {
           text('Intervallo annotato: ' + manualEvents.description(recording.header, event, fmt), 27, 520, 10);
         } else if (automatic) {
           const reasons = analysis.matches.get(index);
@@ -105,6 +127,8 @@
     let recording = null, analysis = null, page = 0, selected = null, timer, summaryAnalysis = null, visibleCurves = [];
     let curvesTouched = false;
     let measurement = null, nextEventId = 1, pendingDelete = null;
+    let eventIds = [];
+    const eventAt = id => (manual ? events : analysis.episodes).get(id);
     function element(tag, text) {
       const node = document.createElement(tag);
       if (text !== undefined) node.textContent = text;
@@ -122,6 +146,7 @@
       pendingDelete = null;
       if (deleteDialog.open) deleteDialog.close();
       analysis = summaryAnalysis = null;
+      eventIds = [];
       selected = null;
       page = 0;
       result.hidden = detail.hidden = $('assist-overview').hidden = true;
@@ -245,6 +270,8 @@
         analysis.records = analysis.records.filter(index => !deletedRecords.has(index));
         analysis.hits = analysis.hits.map((hit, offset) => hit && !deletedRecords.has(analysis.first + offset));
       }
+      if (!manual) analysis.episodes = groupEpisodes(analysis.records, recording.header.periodSeconds);
+      eventIds = manual ? analysis.records : [...analysis.episodes.keys()];
       updateResultStatus();
       updateCurves();
       csvButton.disabled = xlsxButton.disabled = analysis.records.length === 0;
@@ -256,15 +283,16 @@
     function updateResultStatus() {
       const count = analysis.records.length;
       const status = $('assist-status');
+      const episodes = eventIds.length + (eventIds.length === 1 ? ' episodio' : ' episodi');
       if (manual) {
         status.textContent = count + (count === 1 ? ' evento isolato.' : ' eventi isolati.');
       } else if (automatic) {
-        status.textContent = (count ? count + ' record ANT da esaminare.' : 'Nessun rilevamento con questi criteri.') +
+        status.textContent = (count ? episodes + ' · ' + count + ' record ANT da esaminare.' : 'Nessun rilevamento con questi criteri.') +
           ' Record senza dati valutabili: ' + analysis.missing + ' · copertura parziale: ' + analysis.partial + '.';
       } else {
         const evaluated = analysis.values.length - analysis.missing;
         const outcome = evaluated === 0 ? 'Nessun record valutabile.' :
-          count === 0 ? 'Nessun superamento.' : count + ' record oltre soglia.';
+          count === 0 ? 'Nessun superamento.' : episodes + ' · ' + count + ' record oltre soglia.';
         status.textContent = outcome + ' Record valutati: ' + evaluated + ' su ' + analysis.values.length +
           '. Record esclusi: ' + analysis.missing + '.';
       }
@@ -273,19 +301,18 @@
       const records = $('assist-records');
       records.replaceChildren();
       records.start = page * pageSize + 1;
-      const lastPage = Math.max(0, Math.ceil(analysis.records.length / pageSize) - 1);
+      const lastPage = Math.max(0, Math.ceil(eventIds.length / pageSize) - 1);
       $('assist-pages').hidden = lastPage === 0;
       $('assist-prev').disabled = page === 0;
       $('assist-next').disabled = page >= lastPage;
       $('assist-page').textContent = 'Pagina ' + (page + 1) + ' di ' + (lastPage + 1);
-      for (const index of analysis.records.slice(page * pageSize, (page + 1) * pageSize)) {
+      for (const index of eventIds.slice(page * pageSize, (page + 1) * pageSize)) {
         const item = element('li');
-        const event = manual ? events.get(index) : null;
-        const description = event ? manualEvents.description(recording.header, event, fmt) : automatic ? [...new Set(analysis.matches.get(index).map(reason => reason.label))].join(' · ') :
-          fmt(analysis.values[index - analysis.first]) + ' ' + unit(analysis.channel);
-        const text = event ? 'Evento ' + index + ' · ' + description :
-          time(recording, index) + ' · record ' + (index + 1) + ' · ' + description;
-        const button = element('button', text);
+        const event = eventAt(index);
+        const title = manual ? 'Evento ' + index : episodeTitle(index);
+        const description = manual ? manualEvents.description(recording.header, event, fmt) :
+          eventDescription(recording, event, fmt);
+        const button = element('button', title + ' · ' + description);
         button.type = 'button';
         button.setAttribute('aria-pressed', String(index === selected));
         button.onclick = () => inspect(index);
@@ -293,14 +320,17 @@
         row.className = 'assist-record-item';
         const ignore = element('input');
         ignore.type = 'checkbox';
-        ignore.checked = ignoredRecords.has(index);
-        ignore.setAttribute('aria-label', 'Ignora nel report · ' + (event ? 'Evento ' + index : 'Record ' + (index + 1)));
+        ignore.checked = summaryAnalysis.excluded.has(index);
+        ignore.setAttribute('aria-label', 'Ignora nel report · ' + title);
         ignore.onchange = () => {
-          if (ignore.checked) ignoredRecords.add(index);
-          else ignoredRecords.delete(index);
+          const firstIndex = manual ? index : event.first, lastIndex = manual ? index : event.last;
+          for (let record = firstIndex; record <= lastIndex; record++) {
+            if (ignore.checked) ignoredRecords.add(record);
+            else ignoredRecords.delete(record);
+          }
           updateCurves();
           updateReportCount();
-          if (selected === index) describeRecord(index);
+          if (selected === index) describeRecord();
           drawOverview();
         };
         const label = element('label');
@@ -374,14 +404,14 @@
     }
     function drawOverview() {
       if (!analysis) return;
-      overviewCanvas.setAttribute('aria-label', (manual ? 'Riepilogo con fasce degli eventi isolati. Curve: ' : 'Riepilogo con fasce dei record oltre soglia non ignorati. Curve: ') +
+      overviewCanvas.setAttribute('aria-label', (manual ? 'Riepilogo con fasce degli eventi isolati. Curve: ' : 'Riepilogo con fasce degli episodi inclusi nel report. Curve: ') +
         (visibleCurves.map(entry => entry.channel.code).join(', ') || 'nessuna'));
       drawChart(overviewCanvas, summaryAnalysis, visibleCurves);
     }
     function drawDetailChart() {
       if (!analysis || selected === null || detail.hidden || !detailCanvas.clientWidth) return;
-      const current = manual ? measurement : selected;
-      const focus = overview.eventWindow(recording.header, current, manual ? events.get(selected) : null);
+      const current = measurement;
+      const focus = overview.eventWindow(recording.header, current, eventAt(selected));
       const curves = overview.curves(recording, focus, visibleCurves);
       const context = 'Da ' + time(recording, focus.first) + ' a ' + focus.endOfCoverage.slice(0, 19).replace('T', ' ') +
         ' · record al cursore ' + (current + 1) + ' · ' + time(recording, current) + ' · integrazione ' +
@@ -412,14 +442,14 @@
       overview.draw(ctx, width, height, recording, chartAnalysis, curves, fmt, unit, window.getComputedStyle(document.body).color);
     }
     function updateReportCount() {
-      const included = summaryAnalysis.records.length;
-      const ignored = summaryAnalysis.excluded.size;
+      const ignored = eventIds.filter(id => summaryAnalysis.excluded.has(id)).length;
+      const included = eventIds.length - ignored;
       reportCount.hidden = false;
-      reportCount.textContent = (manual ? 'Eventi nel PDF: ' : 'Record nel PDF: ') + included + ' · Ignorati: ' + ignored;
+      reportCount.textContent = (manual ? 'Eventi nel PDF: ' : 'Episodi nel PDF: ') + included + ' · Ignorati: ' + ignored;
       pdfButton.disabled = included === 0;
       pdfStatus.textContent = included ? '' : ignored ?
         (manual ? 'Togli la spunta «Ignora nel report» da almeno un evento per esportare il PDF.' :
-          'Togli la spunta «Ignora nel report» da almeno un record per esportare il PDF.') :
+          'Togli la spunta «Ignora nel report» da almeno un episodio per esportare il PDF.') :
         'Nessun record oltre soglia da esportare nell’intervallo selezionato.';
     }
     function reportCanvas(height) {
@@ -451,12 +481,12 @@
       const curves = overview.curves(recording, focus, visibleCurves);
       const height = 480, { canvas, width, ctx } = reportCanvas(height);
       reportPlot(ctx, width, height, 24, focus, curves, curve => detailCurveLabel(curve, focus.cursor));
-      const identity = event ? 'Evento isolato ' + id : (automatic ? 'ANT · ' : '') + 'Record ' + (index + 1);
+      const identity = manual ? 'Evento isolato ' + id : episodeTitle(id);
       return {
         image: canvas,
         lines: [
           { text: 'Grafico di dettaglio · ' + identity, x: 27, y: 559, size: 17, bold: true },
-          { text: event ? manualEvents.description(recording.header, event, fmt) : time(recording, index),
+          { text: manual ? manualEvents.description(recording.header, event, fmt) : eventDescription(recording, event, fmt),
             x: 27, y: 537, size: 11 },
           { text: 'Fascia dell’evento e cursore sul record ' + (index + 1) + ' · integrazione ' +
               recording.header.periodSeconds + ' s · ora dello strumento', x: 27, y: 518, size: 10 }
@@ -474,8 +504,7 @@
       const rule = manual ? 'Intervalli annotati · valori integrati ogni ' + recording.header.periodSeconds + ' s' : automatic ? 'Criteri automatici ANT (compatibilità potenziale)' :
         'Regola: ' + analysis.channel.code + ' · ' + roles[analysis.field.role] + ' ' + direction + ' ' +
         fmt(analysis.threshold) + ' ' + unit(analysis.channel);
-      ctx.fillText(rule + (manual ? ' · Eventi documentati: ' : ' · Record documentati: ') + summaryAnalysis.records.length +
-        ' · Ignorati: ' + summaryAnalysis.excluded.size, 22, 87, width - 44);
+      ctx.fillText(rule + ' · ' + reportCount.textContent, 22, 87, width - 44);
       reportPlot(ctx, width, height, 116, summaryAnalysis, visibleCurves,
         ({ channel, field }) => channel.family + ' · ' + channel.code + ' · ' + roles[field.role]);
       return canvas;
@@ -484,7 +513,8 @@
       if (!summaryAnalysis?.records.length) return;
       pdfStatus.textContent = '';
       try {
-        downloadReport(reportImage(), reportPages(recording, analysis, summaryAnalysis.records, fmt, eventChart));
+        const included = eventIds.filter(id => !summaryAnalysis.excluded.has(id));
+        downloadReport(reportImage(), reportPages(recording, analysis, included, fmt, eventChart));
       } catch {
         pdfStatus.textContent = 'Impossibile generare il PDF del report.';
       }
@@ -493,7 +523,7 @@
       if (!analysis?.records.length) return;
       eventStatus.textContent = '';
       try {
-        downloadEvents(analysis, ignoredRecords, format);
+        downloadEvents(analysis, summaryAnalysis.excluded, format);
       } catch (error) {
         eventStatus.textContent = error instanceof RangeError ?
           'Il foglio Excel supera il limite di righe. Usa Esporta eventi in CSV.' :
@@ -528,55 +558,59 @@
       wrapper.append(node);
       return wrapper;
     }
-    function describeRecord(index) {
+    function describeRecord() {
+      const event = eventAt(selected);
+      const ignored = summaryAnalysis.excluded.has(selected);
       if (manual) {
-        const event = events.get(index);
         $('assist-detail-reason').textContent = manualEvents.description(recording.header, event, fmt) + ' · ' +
           (event.last - event.first + 1) + ' record da ' + recording.header.periodSeconds + ' s. Granularità annotazione: ' +
-          fmt(event.resolution / 1000) + ' s.' + (ignoredRecords.has(index) ? ' Evento ignorato nel report e nel riepilogo.' : '');
+          fmt(event.resolution / 1000) + ' s.' + (ignored ? ' Evento ignorato nel report e nel riepilogo.' : '');
         return;
       }
-      const reasons = automatic ? analysis.matches.get(index) : [{
-        channel: analysis.channel, field: analysis.field, value: analysis.values[index - analysis.first],
+      const reasons = automatic ? analysis.matches.get(measurement) : [{
+        channel: analysis.channel, field: analysis.field, value: analysis.values[measurement - analysis.first],
         direction: analysis.direction, threshold: analysis.threshold
       }];
-      $('assist-detail-reason').textContent = reasons.map(reason =>
+      $('assist-detail-reason').textContent = eventDescription(recording, event, fmt) + '. ' +
+        (ignored ? 'Episodio ignorato nel report e nel riepilogo. ' : '') + 'Record ' + (measurement + 1) + ' · ' +
+        reasons.map(reason =>
         (reason.label ? reason.label + ' · ' : '') + reason.channel.code + ' · ' + roles[reason.field.role] +
         ' · ' + fmt(reason.value) + ' ' + unit(reason.channel) +
         (reason.direction === 'below' ? ' sotto ' : ' sopra ') + fmt(reason.threshold) +
-        (reason.context ? ' (' + reason.context + ')' : '') + '.').join(' ') +
-        (ignoredRecords.has(index) ? ' Record ignorato nel report e nel riepilogo.' : '');
+        (reason.context ? ' (' + reason.context + ')' : '') + '.').join(' ');
     }
     function inspect(index, focusTitle = true) {
-      const current = analysis.records.indexOf(index);
+      const current = eventIds.indexOf(index);
       if (current < 0) return;
       selected = index;
       page = Math.floor(current / pageSize);
       renderPage();
       detail.hidden = false;
-      $('assist-detail-title').textContent = manual ? 'Evento isolato ' + index :
-        'Record ' + (index + 1) + ' · ' + time(recording, index);
+      const event = eventAt(index), recordSelect = $('assist-measure-record');
+      measurement = event.first;
+      $('assist-detail-title').textContent = manual ? 'Evento isolato ' + index : episodeTitle(index);
       $('assist-detail-prev').disabled = current === 0;
-      $('assist-detail-next').disabled = current === analysis.records.length - 1;
-      describeRecord(index);
+      $('assist-detail-next').disabled = current === eventIds.length - 1;
+      describeRecord();
       const matchedFamilies = manual ? ['Tensioni'] : automatic ?
         analysis.matches.get(index).map(reason => reason.channel.family) : [analysis.channel.family];
       const expanded = focusTitle ? new Set(matchedFamilies) : openFamilies();
-      if (manual) {
-        const event = events.get(index), recordSelect = $('assist-measure-record');
-        measurement = event.first;
-        options(recordSelect, Array.from({ length: event.last - event.first + 1 }, (_, offset) => {
-          const at = event.first + offset;
-          return [String(at), 'Record ' + (at + 1) + ' · ' + time(recording, at)];
-        }));
-        $('assist-measure-controls').hidden = false;
-        recordSelect.onchange = () => {
-          measurement = Number(recordSelect.value);
-          renderFamilies(measurement, openFamilies());
-          drawDetailChart();
-        };
+      recordSelect.replaceChildren();
+      for (let at = event.first; at <= event.last; at++) {
+        const option = element('option', 'Record ' + (at + 1) + ' · ' + time(recording, at));
+        option.value = String(at);
+        recordSelect.append(option);
       }
-      renderFamilies(manual ? measurement : index, expanded);
+      $('assist-measure-controls').hidden = false;
+      recordSelect.onchange = () => {
+        measurement = Number(recordSelect.value);
+        describeRecord();
+        const open = openFamilies();
+        if (automatic) for (const reason of analysis.matches.get(measurement)) open.add(reason.channel.family);
+        renderFamilies(measurement, open);
+        draw();
+      };
+      renderFamilies(measurement, expanded);
       draw();
       if (focusTitle || document.activeElement?.disabled) $('assist-detail-title').focus();
     }
@@ -604,7 +638,7 @@
     }
     function navigateDetail(step) {
       if (!analysis || selected === null) return;
-      const next = analysis.records[analysis.records.indexOf(selected) + step];
+      const next = eventIds[eventIds.indexOf(selected) + step];
       if (next !== undefined) inspect(next, false);
     }
     $('assist-detail-prev').onclick = () => navigateDetail(-1);
@@ -613,7 +647,7 @@
       if (selected === null) return;
       pendingDelete = selected;
       const description = manual ? 'L’evento isolato verrà rimosso.' :
-        'L’evento verrà rimosso dai risultati di questa modalità fino alla prossima importazione.';
+        'Tutti i record dell’episodio verranno rimossi dai risultati di questa modalità fino alla prossima importazione.';
       $('assist-delete-description').textContent = $('assist-detail-title').textContent + '. ' + description +
         ' I file della registrazione restano disponibili.';
       deleteDialog.returnValue = '';
@@ -623,11 +657,11 @@
       const id = pendingDelete;
       pendingDelete = null;
       if (deleteDialog.returnValue !== 'delete' || id === null || !analysis) return;
-      const current = analysis.records.indexOf(id);
+      const current = eventIds.indexOf(id);
       if (current < 0) return;
-      const next = analysis.records[current + 1] ?? analysis.records[current - 1];
-      ignoredRecords.delete(id);
+      const next = eventIds[current + 1] ?? eventIds[current - 1];
       if (manual) {
+        ignoredRecords.delete(id);
         events.delete(id);
         if (!events.size) {
           resetResult('Nessun evento isolato.');
@@ -636,7 +670,11 @@
         }
         analysis = manualEvents.analysis(recording.header, events);
       } else {
-        deletedRecords.add(id);
+        const event = eventAt(id);
+        for (let index = event.first; index <= event.last; index++) {
+          deletedRecords.add(index);
+          ignoredRecords.delete(index);
+        }
       }
       selected = null;
       detail.hidden = true;
@@ -721,7 +759,7 @@
       });
       if (selected !== null) {
         ctx.strokeStyle = ink;
-        line(ctx, x(selected - analysis.first), top, x(selected - analysis.first), bottom);
+        line(ctx, x(measurement - analysis.first), top, x(measurement - analysis.first), bottom);
       }
     }
     family.onchange = () => {
@@ -739,7 +777,7 @@
     };
     $('assist-full').onclick = () => { clearTimeout(timer); fullWindow(); run(); };
     $('assist-prev').onclick = () => { if (page > 0) { page--; renderPage(); } };
-    $('assist-next').onclick = () => { if ((page + 1) * pageSize < analysis.records.length) { page++; renderPage(); } };
+    $('assist-next').onclick = () => { if ((page + 1) * pageSize < eventIds.length) { page++; renderPage(); } };
     window.addEventListener('resize', draw);
     if (manual) {
       $('assist-records-title').textContent = 'Elenco degli eventi isolati';
@@ -747,7 +785,7 @@
       $('assist-detail-next').setAttribute('aria-label', 'Evento isolato successivo');
       $('assist-overview-hint').textContent = 'Le fasce indicano gli intervalli annotati. Le curve mostrano i record integrati disponibili.';
     } else if (automatic) {
-      $('assist-records-title').textContent = 'Eventi rilevati · ANT';
+      $('assist-records-title').textContent = 'Episodi rilevati · ANT';
       $('assist-criteria').replaceChildren(...antSearch.criteria.map(text => element('li', text)));
     }
     function activate() {
@@ -756,5 +794,5 @@
     }
     return { setRecording, activate, addEvent };
   }
-  return { create, scan, recordFamilies, reportPages };
+  return { create, scan, groupEpisodes, recordFamilies, reportPages };
 });

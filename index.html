@@ -22,7 +22,7 @@
 <body>
   <header class="site-header">
     <h1>Gestore Misure HT</h1>
-    <p>Analisi delle registrazioni PQA820 · v0.4.8</p>
+    <p>Analisi delle registrazioni PQA820 · v0.4.9</p>
   </header>
   <main>
     <section class="workspace-panel" aria-labelledby="import-title">
@@ -157,8 +157,8 @@
         </div>
         <p id="assist-event-status" class="warn" role="status"></p>
         <p id="assist-report-count" role="status" hidden></p>
-        <p id="assist-pdf-status" class="muted" role="status">Le esportazioni si attivano quando l’analisi rileva almeno un record oltre soglia.</p>
-        <p class="muted assist-rule-picker">Scegli il canale e la soglia. Seleziona un record segnalato per vedere i valori di tutte le famiglie allo stesso timestamp.</p>
+        <p id="assist-pdf-status" class="muted" role="status">Le esportazioni si attivano quando l’analisi rileva almeno un episodio.</p>
+        <p class="muted assist-rule-picker">Scegli il canale e la soglia. Apri un episodio per consultare i singoli record e i valori di tutte le famiglie.</p>
         <div class="assist-ant-criteria" hidden>
           <p>La ricerca segnala fenomeni che ANT potrebbe attenuare. La misura da sola non dimostra l’intervento del dispositivo.</p>
           <details>
@@ -189,7 +189,7 @@
         <div id="assist-result" hidden>
           <canvas id="assist-plot" role="img"></canvas>
           <p class="muted assist-rule-picker">Punti evidenziati: superamenti. Un record descrive un intervallo di integrazione. FFFF00 è escluso dal controllo.</p>
-          <h4 id="assist-records-title">Record oltre soglia</h4>
+          <h4 id="assist-records-title">Episodi oltre soglia</h4>
           <ol id="assist-records"></ol>
           <div id="assist-pages" class="controls" hidden>
             <button type="button" id="assist-prev">Precedenti</button>
@@ -201,8 +201,8 @@
           <div class="module-heading">
             <h4 id="assist-detail-title" tabindex="-1" aria-live="polite"></h4>
             <div class="assist-detail-navigation">
-              <button type="button" id="assist-detail-prev" aria-label="Record anomalo precedente" disabled>‹</button>
-              <button type="button" id="assist-detail-next" aria-label="Record anomalo successivo" disabled>›</button>
+              <button type="button" id="assist-detail-prev" aria-label="Episodio precedente" disabled>‹</button>
+              <button type="button" id="assist-detail-next" aria-label="Episodio successivo" disabled>›</button>
             </div>
           </div>
           <div class="assist-detail-actions">
@@ -236,7 +236,7 @@
         </section>
         <section id="assist-overview" class="measure-module" hidden aria-labelledby="assist-overview-title">
           <h4 id="assist-overview-title">Grafico riepilogativo</h4>
-          <p id="assist-overview-hint" class="muted">Attiva le famiglie da confrontare e scegli la curva di ciascuna. Le fasce colorate indicano i record oltre soglia. Le curve si interrompono in corrispondenza dei record ignorati.</p>
+          <p id="assist-overview-hint" class="muted">Attiva le famiglie da confrontare e scegli la curva di ciascuna. Le fasce colorate indicano gli episodi. Le curve si interrompono in corrispondenza degli episodi ignorati.</p>
           <div id="assist-curves"></div>
           <div class="chart-scroll" tabindex="0" aria-label="Grafico riepilogativo scorribile">
             <canvas id="assist-overview-plot" role="img"></canvas>

@@ -1,4 +1,12 @@
-# Handoff — v0.4.8, esportazioni delle misure
+# Handoff — v0.4.9, episodi in Assistita e ANT
+
+## v0.4.9 — Episodi consecutivi
+
+Assistita e ANT raggruppano i record segnalati consecutivi entro il periodo analizzato. Un record non segnalato interrompe la sequenza. In ANT il criterio può variare tra record dello stesso episodio. La durata copre i periodi di integrazione dal primo timestamp fino alla fine esclusa dell’ultimo record. Il grafico mostra l’intera fascia con contesto e cursore sul record scelto. Il selettore aggiorna misure e criteri del singolo record.
+
+Ignora nel report vale per tutto l’episodio e toglie fascia e valori dal riepilogo. Dopo un cambio di ricerca l’episodio risultante resta ignorato se tutti i suoi record sono già marcati. Elimina evento richiede conferma ed esclude tutti i record dell’episodio dalla modalità fino al successivo import. Il PDF contiene un grafico per episodio incluso, le tabelle dei suoi record e il riepilogo generale. CSV e XLSX mantengono le singole righe con intervallo, durata, primo record e stato dell’episodio.
+
+**Collaudo locale.** 39 test Node e 11 Python superati. Chrome 159.0.8154.58 e WebKit 26.5 automatizzato con dati sintetici hanno verificato durata, separazione degli episodi, criteri ANT diversi nello stesso episodio, selezione del record, grafici, Ignora, conferma di rimozione, PDF/CSV/XLSX, isolamento in Manuale, mobile, PER malformato e nuova importazione. Safari macOS non è stato provato direttamente.
 
 ## v0.4.8 — PDF del periodo e PDF completo
 

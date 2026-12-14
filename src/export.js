@@ -52,23 +52,34 @@
           header.periodSeconds, ignoredRecords.has(id) ? 'Sì' : 'No'];
       })];
     }
+    const episodeColumns = analysis.episodes ? ['Primo record episodio', 'Inizio episodio (senza fuso)',
+      'Fine episodio (esclusa, senza fuso)', 'Durata episodio (s)'] : [];
+    const episodeDetails = new Map();
+    if (analysis.episodes) {
+      const { header } = recording;
+      for (const episode of analysis.episodes.values()) {
+        const cells = [episode.first + 1, recording.timestamp(episode.first), manualEvents.timestamp(header, episode.end),
+          (episode.end - episode.start) / 1000];
+        for (let index = episode.first; index <= episode.last; index++) episodeDetails.set(index, cells);
+      }
+    }
     if (analysis.matches) {
       return [['Record', 'Data e ora strumento (senza fuso)', 'Periodo integrazione (s)', 'Criterio ANT',
-        'Canale', 'Statistica', 'Direzione', 'Soglia', 'Valore', 'Unità e condizioni', 'Ignorato nel report'],
+        'Canale', 'Statistica', 'Direzione', 'Soglia', 'Valore', 'Unità e condizioni', 'Ignorato nel report', ...episodeColumns],
       ...analysis.records.flatMap(index => analysis.matches.get(index).map(reason => [
         index + 1, recording.timestamp(index), recording.header.periodSeconds, reason.label, reason.channel.code,
         reason.field.role, reason.direction === 'below' ? 'Sotto' : 'Sopra', reason.threshold, reason.value,
         [reason.channel.unit || 'adimensionale', reason.context].filter(Boolean).join(' · '),
-        ignoredRecords.has(index) ? 'Sì' : 'No'
+        ignoredRecords.has(index) ? 'Sì' : 'No', ...(episodeDetails.get(index) || [])
       ]))];
     }
     const { channel, field, direction, threshold, first, records, values } = analysis;
     const columns = ['Record', 'Data e ora strumento (senza fuso)', 'Periodo integrazione (s)', 'Famiglia',
-      'Canale', 'Statistica', 'Direzione', 'Soglia', 'Valore', 'Unità', 'Ignorato nel report'];
+      'Canale', 'Statistica', 'Direzione', 'Soglia', 'Valore', 'Unità', 'Ignorato nel report', ...episodeColumns];
     const rows = records.map(index => [
       index + 1, recording.timestamp(index), recording.header.periodSeconds, channel.family, channel.code, field.role,
       direction === 'below' ? 'Sotto' : 'Sopra', threshold, values[index - first], channel.unit || 'da validare',
-      ignoredRecords.has(index) ? 'Sì' : 'No'
+      ignoredRecords.has(index) ? 'Sì' : 'No', ...(episodeDetails.get(index) || [])
     ]);
     return [columns, ...rows];
   }

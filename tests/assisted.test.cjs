@@ -1,7 +1,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { decodeRecording } = require('../src/decoder.js');
-const { scan, recordFamilies } = require('../src/assisted.js');
+const { scan, recordFamilies, groupEpisodes, reportPages } = require('../src/assisted.js');
 const { fixture } = require('./fixtures.cjs');
 
 test('analisi assistita restituisce gli indici assoluti dei soli record oltre soglia nella finestra', () => {
@@ -42,7 +42,6 @@ test('il report include tutti i canali dei soli record selezionati', () => {
   const channel = rec.channel('V1'), field = channel.fields[2];
   const analysis = { ...scan(rec, field, { first: 0, last: 3 }, 216, 'below'), channel, field,
     threshold: 216, direction: 'below' };
-  const { reportPages } = require('../src/assisted.js');
   const pages = Array.from(reportPages(rec, analysis, [1], String));
   const texts = pages.flat().map(line => line.text);
   assert.deepEqual(analysis.records, [1, 2]);
@@ -52,6 +51,50 @@ test('il report include tutti i canali dei soli record selezionati', () => {
   assert.ok(texts.includes('V_bat'));
   assert.ok(texts.includes('-1*'));
   assert.ok(rec.channels.every(channel => texts.includes(channel.code)));
+});
+
+test('gli episodi separano i record non valutabili e coprono l’ultimo periodo per intero', () => {
+  const { hed, per, put } = fixture(5);
+  [201, 202, -1, 200, 190].forEach((value, i) => put(i, 0, value));
+  const recording = decodeRecording({ hed, per });
+  const channel = recording.channel('V1'), field = channel.fields[0];
+  const result = scan(recording, field, { first: 1, last: 4 }, 207, 'below');
+  const episodes = groupEpisodes(result.records, recording.header.periodSeconds);
+  assert.deepEqual([...episodes], [
+    [1, { first: 1, last: 1, start: 5_000, end: 10_000 }],
+    [3, { first: 3, last: 4, start: 15_000, end: 25_000 }]
+  ]);
+  const { eventWindow, filterAnalysis, curves } = require('../src/assisted-overview.js');
+  const focus = eventWindow(recording.header, 4, episodes.get(3));
+  assert.deepEqual(focus.bands, [[3, 5]]);
+  assert.equal(focus.cursor, 4);
+  assert.equal(focus.endOfCoverage, '2031-04-08T23:59:25.000');
+  const analysis = { ...result, episodes, channel, field, direction: 'below', threshold: 207 };
+  assert.deepEqual(filterAnalysis(analysis, new Set([4])).records, [1, 3, 4]);
+  const filtered = filterAnalysis(analysis, new Set([3, 4]));
+  assert.deepEqual(filtered.records, [1]);
+  assert.deepEqual(filtered.hits, [true, false, false, false]);
+  assert.deepEqual([...filtered.excluded], [3, 4]);
+  const [curve] = curves(recording, filtered, [{ channel, field, color: '#000' }]);
+  assert.deepEqual(curve.values, [202, null, null, null]);
+  const { eventRows } = require('../src/export.js');
+  const rows = eventRows(recording, analysis, filtered.excluded);
+  assert.deepEqual(rows.slice(2).map(row => row.slice(-5)), [
+    ['Sì', 4, '2031-04-08T23:59:15', '2031-04-08T23:59:25.000', 10],
+    ['Sì', 4, '2031-04-08T23:59:15', '2031-04-08T23:59:25.000', 10]
+  ]);
+  const chart = { image: true };
+  const charts = [];
+  const pages = Array.from(reportPages(recording, analysis, [3], String, (record, id, event) => {
+    charts.push([record, id, event.last]);
+    return chart;
+  }));
+  assert.deepEqual(charts, [[3, 3, 4]]);
+  assert.equal(pages[0], chart);
+  const titles = pages.slice(1).map(lines => lines[0].text);
+  assert.ok(titles.includes('Episodio dal record 4 · Record 4'));
+  assert.ok(titles.includes('Episodio dal record 4 · Record 5'));
+  assert.ok(titles.every(title => title.startsWith('Episodio dal record 4')));
 });
 
 test('il riepilogo usa solo le curve richieste nella finestra di analisi', () => {

@@ -19,7 +19,16 @@
     };
   }
   function filterAnalysis(analysis, ignoredRecords) {
-    const excluded = new Set(analysis.records.filter(index => ignoredRecords.has(index)));
+    const excluded = new Set();
+    if (analysis.episodes) {
+      for (const { first, last } of analysis.episodes.values()) {
+        let index = first;
+        while (index <= last && ignoredRecords.has(index)) index++;
+        if (index > last) for (index = first; index <= last; index++) excluded.add(index);
+      }
+    } else {
+      for (const index of analysis.records) if (ignoredRecords.has(index)) excluded.add(index);
+    }
     const records = analysis.records.filter(index => !excluded.has(index));
     if (analysis.manual) {
       const { first, last, period, manual } = analysis;
