@@ -6,6 +6,8 @@ Il PDF è disponibile dopo un’analisi valida in Assistita e ANT. Se il periodo
 
 **Collaudo locale.** 40 test Node e 11 Python superati. Chrome 159.0.8154.58 e WebKit 26.5 automatizzato con dati sintetici hanno verificato l’SVG su desktop e mobile e i PDF con episodi inclusi, con tutti gli episodi ignorati e senza episodi rilevati. Nei due casi senza episodi inclusi, verificati visivamente i PDF A4 con 2 pagine in Assistita e 5 in ANT, intestazione cliente e grafico finale. Verificati anche CSV/XLSX, isolamento in Manuale, PER malformato e nuova importazione. Safari macOS non è stato provato direttamente.
 
+**Pubblicazione.** La v0.4.12 è stata pubblicata dal commit `bb0381b`. [Test sintetici](https://github.com/Siriusmac/gestore-misure-ht/actions/runs/49268236704) e [GitHub Pages](https://github.com/Siriusmac/gestore-misure-ht/actions/runs/49268234950) completati con successo. La pagina, il modulo modificato, lo stile, l’SVG e la documentazione verificata coincidono byte per byte con il rilascio. Chrome 159 ha ripetuto sul sito pubblico il collaudo con registrazioni sintetiche.
+
 ## v0.4.11 — Istogrammi nei PDF di Assistita e ANT
 
 Il PDF apre con una pagina di riepilogo in Assistita e con quattro pagine per criterio in ANT. Le tabelle riportano soglie, campioni valutati ed esclusi e percentuali in fascia. I grafici usano le stesse classi e scale tra fasi omogenee. Tabelle e istogrammi riusano il riepilogo calcolato a video prima della gestione degli episodi. Seguono grafici e record dei soli episodi inclusi e il grafico generale occupa l’ultima pagina. L’intestazione cliente compare anche sulle nuove pagine. Il report Manuale conserva il proprio formato.
