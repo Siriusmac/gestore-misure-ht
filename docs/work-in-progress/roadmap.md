@@ -66,3 +66,5 @@ La v0.4.8 affianca ai due CSV di Manuale i PDF del periodo selezionato e della r
 La v0.4.9 raggruppa i record consecutivi in episodi in Assistita e ANT. La lista, la navigazione, Ignora nel report e la rimozione operano sull’episodio. Il dettaglio consente di consultare ogni record.
 
 La v0.4.10 aggiunge il riepilogo per fase con soglie, campioni valutati ed esclusi, percentuale in fascia e istogrammi con scale comuni. I criteri ANT e la soglia di Assistita determinano quali campioni rientrano nei conteggi.
+
+La v0.4.11 inserisce i riepiloghi per fase con gli istogrammi all’inizio dei PDF di Assistita e ANT. Seguono gli episodi inclusi e il grafico riepilogativo generale in ultima pagina.

@@ -1,4 +1,10 @@
-# Handoff — v0.4.10, riepilogo per fase in Assistita e ANT
+# Handoff — v0.4.11, riepilogo per fase nei PDF
+
+## v0.4.11 — Istogrammi nei PDF di Assistita e ANT
+
+Il PDF apre con una pagina di riepilogo in Assistita e con quattro pagine per criterio in ANT. Le tabelle riportano soglie, campioni valutati ed esclusi e percentuali in fascia. I grafici usano le stesse classi e scale tra fasi omogenee. Tabelle e istogrammi riusano il riepilogo calcolato a video prima della gestione degli episodi. Seguono grafici e record dei soli episodi inclusi e il grafico generale occupa l’ultima pagina. L’intestazione cliente compare anche sulle nuove pagine. Il report Manuale conserva il proprio formato.
+
+**Collaudo locale.** 40 test Node e 11 Python superati. Chrome 159.0.8154.58 e WebKit 26.5 automatizzato con dati sintetici hanno verificato download, inclusione degli episodi e risultato del filtro temporale. Verificati anche CSV/XLSX, isolamento in Manuale, PER malformato e nuova importazione. I PDF di prova di Assistita (29 pagine) e ANT (45) sono stati analizzati e resi in immagini. Controllati ordine delle pagine, valori e soglie, intestazione cliente, istogrammi anche con fasi prive di campioni valutabili e grafico finale. Safari macOS non è stato provato direttamente.
 
 ## v0.4.10 — Riepilogo per fase
 

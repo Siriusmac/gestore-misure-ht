@@ -113,14 +113,23 @@ test('gli episodi separano i record non valutabili e coprono l’ultimo periodo 
     ['Sì', 4, '2031-04-08T23:59:15', '2031-04-08T23:59:25.000', 10]
   ]);
   const chart = { image: true };
+  const phaseImage = { histogram: true };
   const charts = [];
+  analysis.summaries = [{ title: 'Tensioni · Media (Avg)', rows: [
+    { phase: 'L1', channel, lower: 207, upper: null, evaluated: 3, excluded: 1, percent: 0 },
+    { phase: 'L2', channel: recording.channel('V2'), lower: 207, upper: null, evaluated: 0, excluded: 4, percent: null }
+  ] }];
   const pages = Array.from(reportPages(recording, analysis, [3], String, (record, id, event) => {
     charts.push([record, id, event.last]);
     return chart;
-  }));
+  }, () => phaseImage));
   assert.deepEqual(charts, [[3, 3, 4]]);
-  assert.equal(pages[0], chart);
-  const titles = pages.slice(1).map(lines => lines[0].text);
+  assert.equal(pages[0].image, phaseImage);
+  assert.equal(pages[0].lines[0].text, 'Riepilogo per fase · Assistita');
+  assert.deepEqual(pages[0].lines.slice(-13, -1).map(line => line.text),
+    ['L1', 'V1', '>= 207 V', '3', '1', '0%', 'L2', 'V2', '>= 207 V', '0', '4', '—']);
+  assert.equal(pages[1], chart);
+  const titles = pages.slice(2).map(lines => lines[0].text);
   assert.ok(titles.includes('Episodio dal record 4 · Record 4'));
   assert.ok(titles.includes('Episodio dal record 4 · Record 5'));
   assert.ok(titles.every(title => title.startsWith('Episodio dal record 4')));

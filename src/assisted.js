@@ -11,6 +11,14 @@
     (channel.family === 'Fattori di potenza' ? 'adimensionale' : 'unità da validare');
   const candidate = sample => sample.status === 'marcatore_candidato_FFFF00';
   const percentFormat = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 2 });
+  const phaseColumns = ['Fase', 'Canale', 'Soglia', 'Valutati', 'Esclusi', 'In fascia'];
+
+  function phaseCells(row, fmt) {
+    const threshold = row.lower === null ? '≤ ' + fmt(row.upper) :
+      row.upper === null ? '≥ ' + fmt(row.lower) : fmt(row.lower) + '–' + fmt(row.upper);
+    return [row.phase, row.channel.code, threshold + ' ' + unit(row.channel), row.evaluated, row.excluded,
+      row.percent === null ? '—' : percentFormat.format(row.percent) + '%'];
+  }
 
   function scan(recording, field, bounds, limit, direction) {
     const data = comparison.rangeSeries(recording, field, bounds.first, bounds.last, limit, direction);
@@ -63,10 +71,33 @@
     }
   }
 
-  function* reportPages(recording, analysis, selectedRecords, fmt, eventChart) {
+  function phaseReportLines(recording, analysis, { title, rows }, fmt) {
+    const lines = [];
+    const text = (value, x, y, size, bold) => lines.push({ text: value, x, y, size, bold });
+    const mode = analysis.matches ? 'ANT' : 'Assistita';
+    text('Riepilogo per fase · ' + mode, 27, 559, 17, true);
+    text(title, 27, 534, 13, true);
+    text(time(recording, analysis.first) + ' – ' + time(recording, analysis.last) +
+      ' · timestamp del primo e ultimo record · ora dello strumento', 27, 512, 10);
+    text('Percentuale sui campioni valutati. Conteggi prima della gestione degli episodi.', 27, 493, 10);
+    if (analysis.matches) {
+      text('Gli esclusi comprendono i dati non validi e i campioni fuori dalle condizioni del criterio.', 27, 477, 10);
+    }
+    const columns = [27, 130, 230, 482, 584, 686];
+    phaseColumns.forEach((label, i) => text(label, columns[i], 451, 11, true));
+    rows.forEach((row, i) => phaseCells(row, fmt).forEach((value, j) =>
+      text(String(value).replace('≤', '<=').replace('≥', '>='), columns[j], 428 - i * 22, 11, j === 0)));
+    text('Istogrammi · campioni in fascia (verde) e fuori fascia (arancione) · scale comuni', 27, 350, 10, true);
+    return lines;
+  }
+
+  function* reportPages(recording, analysis, selectedRecords, fmt, eventChart, phaseChart) {
     const direction = analysis.direction === 'below' ? '<' : '>';
     const automatic = !!analysis.matches;
     const pageRows = automatic ? 30 : 32;
+    for (const group of analysis.summaries || []) {
+      yield { lines: phaseReportLines(recording, analysis, group, fmt), image: phaseChart?.(group) };
+    }
     for (const { index, id, event } of reportSelection(analysis, selectedRecords)) {
       if (eventChart && (!event || index === event.first)) yield eventChart(index, id, event);
       const rows = [...recordFamilies(recording, index).values()].flat();
@@ -248,8 +279,9 @@
           comparison.rangeSeries(recording, peerField, bounds.first, bounds.last, threshold, analysis.direction);
         return { phase, channel, field: peerField, lower, upper, values, hits };
       });
-      renderPhaseSummary([{ title: current.family + ' · ' + roles[field.role],
-        ...phaseSummary.summarize(series, bounds.last - bounds.first + 1) }]);
+      analysis.summaries = [{ title: current.family + ' · ' + roles[field.role],
+        ...phaseSummary.summarize(series, bounds.last - bounds.first + 1) }];
+      renderPhaseSummary();
       setDefaultCurves([[current.code, field.role]]);
       showResults();
     }
@@ -259,15 +291,14 @@
         $('assist-status').textContent = 'Scegli un intervallo che contenga almeno un timestamp della registrazione.';
         return;
       }
-      const { summaries, ...result } = antSearch.analyze(recording, bounds);
-      analysis = result;
-      renderPhaseSummary(summaries);
+      analysis = antSearch.analyze(recording, bounds);
+      renderPhaseSummary();
       const causes = analysis.matches.get(analysis.records[0]) || [];
       setDefaultCurves([['V1', 'Avg'], ['I1', 'Avg'], ['thdV1', 'Value'], ['P1+', 'Avg'], ['Pf1i+', 'Avg'],
         ...causes.map(({ channel, field }) => [channel.code, field.role])]);
       showResults();
     }
-    function renderPhaseSummary(groups) {
+    function renderPhaseSummary() {
       $('assist-phase-hint').textContent = 'Analisi dal ' + time(recording, analysis.first) + ' al ' +
         time(recording, analysis.last) + ' (timestamp del primo e ultimo record). ' +
         'La percentuale usa solo i campioni valutati. ' +
@@ -276,7 +307,7 @@
         'I conteggi si riferiscono alla ricerca prima della gestione degli episodi.';
       const container = $('assist-phase-groups');
       container.replaceChildren();
-      groups.forEach(({ title, rows, edges, peak }, index) => {
+      analysis.summaries.forEach(({ title, rows, edges, peak }, index) => {
         const group = element('details');
         group.className = 'phase-group';
         group.open = index === 0;
@@ -289,20 +320,18 @@
         const table = element('table');
         table.setAttribute('aria-label', title);
         const header = table.createTHead().insertRow();
-        for (const label of ['Fase', 'Canale', 'Soglia', 'Valutati', 'Esclusi', 'In fascia']) {
+        for (const label of phaseColumns) {
           const cell = element('th', label);
           cell.scope = 'col';
           header.append(cell);
         }
         const body = table.createTBody();
         for (const row of rows) {
-          const line = body.insertRow(), phase = element('th', row.phase);
+          const [name, ...values] = phaseCells(row, fmt);
+          const line = body.insertRow(), phase = element('th', name);
           phase.scope = 'row';
           line.append(phase);
-          const threshold = row.lower === null ? '≤ ' + fmt(row.upper) :
-            row.upper === null ? '≥ ' + fmt(row.lower) : fmt(row.lower) + '–' + fmt(row.upper);
-          for (const value of [row.channel.code, threshold + ' ' + unit(row.channel), row.evaluated, row.excluded,
-            row.percent === null ? '—' : percentFormat.format(row.percent) + '%']) line.append(element('td', String(value)));
+          for (const value of values) line.append(element('td', String(value)));
         }
         scroll.append(table);
         group.append(scroll);
@@ -581,6 +610,49 @@
       ctx.translate(22, top);
       overview.draw(ctx, width - 44, height - top - 27, recording, focus, curves, fmt, unit, '#172234');
     }
+    function phaseChart({ rows, edges, peak }) {
+      const { canvas, width, ctx } = reportCanvas(360);
+      const panelWidth = width / rows.length;
+      const top = 72, bottom = 309;
+      rows.forEach((row, i) => {
+        const left = i * panelWidth + 18, right = (i + 1) * panelWidth - 18;
+        const plotLeft = left + 37, plotWidth = right - plotLeft;
+        ctx.fillStyle = '#172234';
+        ctx.font = 'bold 19px system-ui';
+        ctx.fillText(row.phase + ' · ' + row.channel.code, left, 28, right - left);
+        ctx.font = '15px system-ui';
+        if (!row.evaluated) {
+          ctx.fillText('Nessun campione valutabile.', left, top + 8, right - left);
+          return;
+        }
+        ctx.strokeStyle = '#c2d4df';
+        for (const y of [top, bottom]) line(ctx, plotLeft, y, right, y);
+        ctx.fillText(peak + ' campioni', plotLeft, top - 12);
+        ctx.fillText('0', plotLeft - 16, bottom);
+        const binWidth = plotWidth / row.bins.length;
+        row.bins.forEach(({ inside, outside }, bin) => {
+          const x = plotLeft + bin * binWidth + 1;
+          const inHeight = inside * (bottom - top) / peak, outHeight = outside * (bottom - top) / peak;
+          ctx.fillStyle = '#258f7e';
+          ctx.fillRect(x, bottom - inHeight, binWidth - 2, inHeight);
+          ctx.fillStyle = '#d17435';
+          ctx.fillRect(x, bottom - inHeight - outHeight, binWidth - 2, outHeight);
+        });
+        ctx.fillStyle = '#172234';
+        const measure = unit(row.channel);
+        if (row.bins.length === 1) {
+          ctx.fillText(fmt(edges[0]) + ' ' + measure, plotLeft, bottom + 24);
+        } else {
+          ctx.fillText(fmt(edges[0]), plotLeft, bottom + 24, plotWidth / 3);
+          ctx.textAlign = 'center';
+          ctx.fillText(measure, plotLeft + plotWidth / 2, bottom + 24, plotWidth / 3);
+          ctx.textAlign = 'right';
+          ctx.fillText(fmt(edges[edges.length - 1]), right, bottom + 24, plotWidth / 3);
+          ctx.textAlign = 'left';
+        }
+      });
+      return canvas;
+    }
     function eventChart(index, id, event) {
       const focus = overview.eventWindow(recording.header, index, event);
       const curves = overview.curves(recording, focus, visibleCurves);
@@ -619,7 +691,7 @@
       pdfStatus.textContent = '';
       try {
         const included = eventIds.filter(id => !summaryAnalysis.excluded.has(id));
-        downloadReport(reportImage(), reportPages(recording, analysis, included, fmt, eventChart));
+        downloadReport(reportImage(), reportPages(recording, analysis, included, fmt, eventChart, phaseChart));
       } catch {
         pdfStatus.textContent = 'Impossibile generare il PDF del report.';
       }
