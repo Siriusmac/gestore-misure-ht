@@ -1,6 +1,6 @@
 # Gestore Misure HT
 
-Webapp indipendente **v0.4.12** per registrazioni HT Instruments, con elaborazione locale nel browser e priorità a Safari su macOS. Nessun servizio a pagamento, dipendenza runtime esterna, codice proprietario o software Windows necessario.
+Webapp indipendente **v0.5.0** per registrazioni HT Instruments, con elaborazione locale nel browser e priorità a Safari su macOS. Nessun servizio a pagamento, dipendenza runtime esterna, codice proprietario o software Windows necessario.
 
 Applicazione: https://siriusmac.github.io/gestore-misure-ht/
 
@@ -16,13 +16,19 @@ Scegliere famiglia e canale per vedere grafico, tabella e statistiche. Sono disp
 
 ## Modalità di consultazione
 
-Dopo ogni importazione scegli **Manuale** per esplorare i grafici, **Assistita** per una soglia personalizzata oppure **ANT** per la ricerca automatica. Puoi passare da una modalità all’altra mantenendo le impostazioni della registrazione aperta.
+Dopo ogni importazione scegli **Manuale** per esplorare i grafici, **Assistita** per una soglia personalizzata, **ANT** per la ricerca automatica oppure **Comparativa** per confrontare due intervalli. Puoi passare da una modalità all’altra mantenendo le impostazioni della registrazione aperta.
 
 In Assistita scegli una famiglia e un canale, quindi statistica, direzione e soglia. La finestra iniziale è l’intera registrazione. Il grafico e la lista si aggiornano quando modifichi i parametri. I superamenti consecutivi formano un episodio. La durata comprende tutti i periodi di integrazione coinvolti fino al termine dell’ultimo record, escluso dall’intervallo. Apri un episodio e scegli il record per consultare i valori delle famiglie allo stesso timestamp. Il dettaglio conserva i marcatori FFFF00 e indica gli estremi incoerenti. Il rilevamento a soglia esclude i marcatori e riporta il numero di record valutati.
 
 Il dettaglio evento di **Manuale**, **Assistita** e **ANT** mostra le curve attive del riepilogo, con fino a cinque record prima e dopo l’evento. La fascia indica l’intervallo e la linea tratteggiata segue il record consultato. La legenda riporta i valori di quel record. Il grafico di dettaglio resta disponibile anche per gli eventi marcati **Ignora nel report**.
 
 Nel dettaglio, **Elimina evento** rimuove l’evento dalla lista, dal riepilogo degli eventi e dalle esportazioni dopo conferma. In Assistita e ANT l’esclusione vale per tutti i record dell’episodio nella modalità corrente fino al prossimo caricamento. Le misure della registrazione rimangono consultabili.
+
+### Confronto tra intervalli
+
+In **Comparativa** scegli il canale di riferimento e imposta gli estremi di A e B trascinando le linee sul grafico o usando i quattro cursori. La selezione si aggancia ai record PER. Gli orari dello strumento, la fine esclusa, la durata e il conteggio dei record sono indicati per entrambi gli intervalli.
+
+Premi **Confronta intervalli**. Ogni famiglia ha un grafico e permette di scegliere il canale e la statistica. Le curve usano il tempo trascorso dal primo record di ciascun intervallo e una scala verticale comune. Gli intervalli possono avere durate diverse. Il riepilogo mostra media, minimo, massimo, campioni validi ed esclusi e la differenza tra le medie B meno A. Il PDF include gli intervalli, i grafici e le statistiche delle famiglie e la vista della registrazione con A e B.
 
 ### Ricerca automatica ANT
 

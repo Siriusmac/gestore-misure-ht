@@ -70,3 +70,5 @@ La v0.4.10 aggiunge il riepilogo per fase con soglie, campioni valutati ed esclu
 La v0.4.11 inserisce i riepiloghi per fase con gli istogrammi all’inizio dei PDF di Assistita e ANT. Seguono gli episodi inclusi e il grafico riepilogativo generale in ultima pagina.
 
 La v0.4.12 rende esportabile il PDF di Assistita e ANT anche senza episodi inclusi. La curva nella testata usa l’SVG locale.
+
+La v0.5.0 aggiunge Comparativa per due intervalli della stessa registrazione, con selezione su grafico e cursori, confronto per famiglia e report PDF.

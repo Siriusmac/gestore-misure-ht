@@ -8,7 +8,7 @@
   const clientName = () => $('client-name').value.trim().normalize('NFC');
   const antPanel = $('assisted-mode').cloneNode(true);
   const isolatedPanel = $('assisted-mode').cloneNode(true);
-  let ant, isolated;
+  let ant, isolated, comparative;
   const comparison = HTComparison.create(document, window, () => $('channel').value, fmt);
   const assisted = HTAssisted.create(document, window, fmt, (canvas, pages) =>
     download(HTPdf.landscape(canvas, pages, clientName()), '_report_assistito.pdf'), downloadEvents);
@@ -33,7 +33,7 @@
     ant.setRecording(recording);
   }
   function chooseMode(mode) {
-    for (const name of ['manual', 'assisted']) {
+    for (const name of ['manual', 'assisted', 'comparative']) {
       const active = name === mode;
       $(name + '-mode').hidden = !active;
       $('mode-' + name).setAttribute('aria-pressed', String(active));
@@ -47,15 +47,25 @@
     }
     if (mode === 'assisted') assisted.activate();
     if (mode === 'ant') ant.activate();
+    if (mode === 'comparative') {
+      if (!comparative) {
+        comparative = HTComparative.create(document, window, fmt, (canvas, pages) =>
+          download(HTPdf.landscape(canvas, pages, clientName()), '_report_comparativo.pdf'));
+        comparative.setRecording(recording);
+      }
+      comparative.draw();
+    }
   }
   $('mode-manual').onclick = () => chooseMode('manual');
   $('mode-assisted').onclick = () => chooseMode('assisted');
   $('mode-ant').onclick = () => chooseMode('ant');
+  $('mode-comparative').onclick = () => chooseMode('comparative');
   function reset() {
     chooseMode(null);
     assisted.setRecording(null);
     ant?.setRecording(null);
     isolated?.setRecording(null);
+    comparative?.setRecording(null);
     isolatedPanel.hidden = true;
     $('manual-event-message').textContent = '';
     comparison.setRecording(null);
@@ -135,6 +145,7 @@
       assisted.setRecording(recording);
       ant?.setRecording(recording);
       isolated?.setRecording(recording);
+      comparative?.setRecording(recording);
       $('recording-meta').hidden = false;
       importStatus('File aperti; struttura verificata. ' + recording.channels.length + ' canali · ' +
         recording.fields.length + ' campi fisici. Interpretazione sperimentale.', 'success');

@@ -18,12 +18,13 @@
   <script defer src="src/phase-summary.js"></script>
   <script defer src="src/ant.js"></script>
   <script defer src="src/assisted.js"></script>
+  <script defer src="src/comparative.js"></script>
   <script defer src="src/app.js"></script>
 </head>
 <body>
   <header class="site-header">
     <h1>Gestore Misure HT</h1>
-    <p>Analisi delle registrazioni PQA820 · v0.4.12</p>
+    <p>Analisi delle registrazioni PQA820 · v0.5.0</p>
   </header>
   <main>
     <section class="workspace-panel" aria-labelledby="import-title">
@@ -59,7 +60,7 @@
     </section>
     <section class="workspace-panel" id="data" hidden aria-labelledby="data-title">
       <h2 id="data-title">Misure</h2>
-      <p class="muted">L’asse X usa l’ora dello strumento ricostruita dall’HED. Fuso e sincronizzazione dell’orologio restano sconosciuti.</p>
+      <p class="muted">I timestamp usano l’ora dello strumento ricostruita dall’HED. Fuso e sincronizzazione dell’orologio restano sconosciuti.</p>
       <fieldset class="mode-choice">
         <legend>Modalità di consultazione</legend>
         <div class="mode-options">
@@ -74,6 +75,10 @@
           <button type="button" id="mode-ant" aria-pressed="false" aria-controls="ant-mode-panel" aria-labelledby="mode-ant-name" aria-describedby="mode-ant-hint">
             <strong id="mode-ant-name">ANT</strong>
             <span id="mode-ant-hint">Cerca automaticamente gli eventi potenzialmente mitigabili.</span>
+          </button>
+          <button type="button" id="mode-comparative" aria-pressed="false" aria-controls="comparative-mode" aria-labelledby="mode-comparative-name" aria-describedby="mode-comparative-hint">
+            <strong id="mode-comparative-name">Comparativa</strong>
+            <span id="mode-comparative-hint">Confronta due intervalli della stessa registrazione.</span>
           </button>
         </div>
       </fieldset>
@@ -250,6 +255,44 @@
         </section>
       </section>
       <div id="ant-mode-panel"></div>
+      <section id="comparative-mode" class="measure-module" hidden aria-labelledby="comparative-title">
+        <h3 id="comparative-title">Confronto tra intervalli</h3>
+        <div class="controls">
+          <label for="comparative-source">Canale di riferimento
+            <select id="comparative-source"></select>
+          </label>
+        </div>
+        <p class="muted">Trascina le linee sul grafico oppure regola i quattro cursori. Ogni cursore si aggancia a un record.</p>
+        <canvas id="comparative-preview" class="comparative-plot" role="img"></canvas>
+        <div class="comparative-ranges">
+          <fieldset>
+            <legend>Intervallo A</legend>
+            <label for="comparative-a-first">Inizio</label>
+            <input id="comparative-a-first" type="range">
+            <label for="comparative-a-last">Ultimo record</label>
+            <input id="comparative-a-last" type="range">
+            <p id="comparative-a-label"></p>
+          </fieldset>
+          <fieldset>
+            <legend>Intervallo B</legend>
+            <label for="comparative-b-first">Inizio</label>
+            <input id="comparative-b-first" type="range">
+            <label for="comparative-b-last">Ultimo record</label>
+            <input id="comparative-b-last" type="range">
+            <p id="comparative-b-label"></p>
+          </fieldset>
+        </div>
+        <div class="controls">
+          <button id="comparative-run" type="button">Confronta intervalli</button>
+          <button id="comparative-pdf" type="button" disabled>Esporta report comparativo PDF</button>
+        </div>
+        <p id="comparative-status" role="status"></p>
+        <div id="comparative-results" hidden>
+          <h4>Confronto per famiglia</h4>
+          <p class="muted">Ogni curva parte da 0 s, all’inizio del proprio intervallo. Gli orari originali sono riportati sopra. Le interruzioni indicano campioni non valutabili.</p>
+          <div id="comparative-families"></div>
+        </div>
+      </section>
     </section>
   </main>
 </body>

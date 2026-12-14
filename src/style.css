@@ -197,6 +197,17 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .mode-options button:hover:enabled { border-color: var(--brand-line); }
 .mode-options button[aria-pressed="true"]:enabled { background: var(--brand-wash); color: var(--brand-ink); border-color: var(--brand-line); }
 .mode-options button[aria-pressed="true"] span { color: var(--brand-ink); }
+.comparative-plot { display: block; width: 100%; height: 245px; }
+#comparative-preview { touch-action: pan-y; cursor: ew-resize; }
+.comparative-ranges { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 12px; margin-block: 12px; }
+.comparative-ranges fieldset { min-width: 0; border: 1px solid var(--edge); border-radius: 8px; }
+.comparative-ranges label { display: block; }
+.comparative-ranges input { width: 100%; padding-inline: 0; accent-color: #3478df; }
+.comparative-ranges fieldset:nth-child(2) input { accent-color: #bc601e; }
+.comparative-ranges p { margin: 4px 0; font-size: .88rem; }
+.comparative-family { border-block-start: 1px solid var(--edge); padding-block: 12px; }
+.comparative-family summary { font-weight: 650; color: var(--brand-ink); cursor: pointer; }
+.comparative-family .controls { margin-block: 12px; }
 .assist-heading, .assist-exports { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 :is(#assist-rule, #ant-assist-rule, #isolated-assist-rule) > .controls { margin-top: 12px; }
 :is(#assist-plot, #ant-assist-plot, #isolated-assist-plot) { display: block; width: 100%; height: 245px; }

@@ -1,4 +1,10 @@
-# Stato corrente — v0.4.12, PDF senza episodi e testata SVG
+# Stato corrente — v0.5.0, confronto tra intervalli
+
+## v0.5.0 — Modalità Comparativa
+
+Comparativa usa due intervalli della stessa registrazione. Il grafico di riferimento e quattro cursori impostano gli estremi al passo dei record PER. Gli intervalli possono avere durate diverse o sovrapporsi. Le etichette riportano gli orari dello strumento, la fine esclusa, la durata e il numero di record. Ogni famiglia ha un grafico con un canale e una statistica selezionabili. Le curve A e B usano una scala verticale comune e un asse orizzontale relativo all’inizio di ciascun intervallo. FFFF00 lascia un’interruzione ed è contato tra gli esclusi. La differenza fra medie è B meno A. Il PDF A4 orizzontale contiene gli estremi, nove pagine di confronto per famiglia e la vista dell’intera registrazione con gli intervalli evidenziati.
+
+**Collaudo locale.** 41 test Node e 11 Python superati. Verificati in Chrome 159.0.8154.58 e WebKit 26.5 automatizzato con dati sintetici i cursori con mouse e tastiera, intervalli di durata diversa, passaggio di modalità, scelta di canale e statistica, layout mobile, singolo record, PER malformato, importazione successiva e PDF. Controllati contenuto e resa del PDF comparativo di 11 pagine. Ripetuto in Chrome il flusso esistente di Assistita, ANT e Manuale. Safari macOS non è stato provato direttamente.
 
 ## v0.4.12 — PDF di Assistita e ANT senza episodi inclusi
 
