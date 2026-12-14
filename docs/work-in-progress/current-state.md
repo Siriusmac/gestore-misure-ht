@@ -8,6 +8,8 @@ Ignora nel report vale per tutto l’episodio e toglie fascia e valori dal riepi
 
 **Collaudo locale.** 39 test Node e 11 Python superati. Chrome 159.0.8154.58 e WebKit 26.5 automatizzato con dati sintetici hanno verificato durata, separazione degli episodi, criteri ANT diversi nello stesso episodio, selezione del record, grafici, Ignora, conferma di rimozione, PDF/CSV/XLSX, isolamento in Manuale, mobile, PER malformato e nuova importazione. Safari macOS non è stato provato direttamente.
 
+**Pubblicazione.** La v0.4.9 è stata pubblicata dal commit `555bc74`. [Test sintetici](https://github.com/Siriusmac/gestore-misure-ht/actions/runs/49259023214) e [GitHub Pages](https://github.com/Siriusmac/gestore-misure-ht/actions/runs/49259020770) completati con successo. La pagina, gli script modificati e la documentazione verificata coincidono byte per byte con il rilascio. Chrome 159 ha ripetuto il collaudo degli episodi sul sito pubblico con dati sintetici.
+
 ## v0.4.8 — PDF del periodo e PDF completo
 
 In Manuale i due PDF del riepilogo sono affiancati ai due CSV. Il PDF del periodo usa i campi Da e A anche prima di applicare l’intervallo al grafico. Il PDF completo usa il primo e l’ultimo record della registrazione. Entrambi mantengono curve, statistiche e soglie del confronto e calcolano le scale per l’intervallo esportato. Il periodo a video e il cursore restano disponibili nella posizione corrente. Sotto le esportazioni, Gestione eventi introduce il pannello degli eventi isolati. Il bordo del pannello è di 2 px, quello del dettaglio è verde menta e quello del grafico contestuale è verde scuro.
