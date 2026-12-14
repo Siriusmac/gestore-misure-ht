@@ -6,6 +6,8 @@ Assistita confronta la stessa statistica e soglia sulle tre fasi o sulle coppie 
 
 **Collaudo locale.** 40 test Node e 11 Python superati. Chrome 159.0.8154.58 e WebKit 26.5 automatizzato con dati sintetici hanno verificato conteggi per fase, cambio del periodo, condizioni ANT, assenza di campioni valutabili, scale degli istogrammi, vista desktop e mobile, gestione degli episodi ed esportazioni PDF/CSV/XLSX. Verificati anche isolamento in Manuale, PER malformato e nuova importazione. Safari macOS non è stato provato direttamente.
 
+**Pubblicazione.** La v0.4.10 è stata pubblicata dal commit `686a7a6`. [Test sintetici](https://github.com/Siriusmac/gestore-misure-ht/actions/runs/49264228430) e [GitHub Pages](https://github.com/Siriusmac/gestore-misure-ht/actions/runs/49264226589) completati con successo. La pagina, i moduli modificati, lo stile e la documentazione verificata coincidono byte per byte con il rilascio. Chrome 159 ha ripetuto sul sito pubblico il collaudo con dati sintetici.
+
 ## v0.4.9 — Episodi consecutivi
 
 Assistita e ANT raggruppano i record segnalati consecutivi entro il periodo analizzato. Un record non segnalato interrompe la sequenza. In ANT il criterio può variare tra record dello stesso episodio. La durata copre i periodi di integrazione dal primo timestamp fino alla fine esclusa dell’ultimo record. Il grafico mostra l’intera fascia con contesto e cursore sul record scelto. Il selettore aggiorna misure e criteri del singolo record.
